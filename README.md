@@ -1,1 +1,107 @@
-# Nuit-de-l-Informatique-03-12-26-
+# 2046 — Les archives de l'oubli · partie 2014 → 2042
+
+Jeu narratif de la Nuit de l'Info 2026. Delbo voyage dans le temps grâce à la roue de Valchat.
+Cette partie couvre : **2014 (Malala) → 2034 → 2012 → 2006 → 2042** (transition seulement).
+
+Stack : HTML, CSS et JavaScript vanilla (modules ES), sans framework.
+
+## Lancer le jeu
+
+```bash
+npm start
+```
+
+Puis ouvrir **http://localhost:8080** (le serveur utilise `python3 -m http.server`).
+Il faut passer par un serveur : les modules ES ne se chargent pas en ouvrant `index.html` directement.
+
+Pour démarrer directement sur une scène (pratique pour tester ou brancher) :
+`http://localhost:8080/?scene=kyoto-2006`. Si l'id est inconnu, on démarre sur 2014.
+
+Commandes : bouton **Continuer ▸**, clic sur la BD, ou **Entrée / Espace**.
+
+## Ajouter les images de Delbo
+
+Déposer des PNG à fond transparent dans `assets/delbo/` :
+
+| Fichier | Utilisé quand |
+|---|---|
+| `default.png` | par défaut (obligatoire) |
+| `content.png` | Delbo est content |
+| `choque.png` | Delbo est choqué |
+| `reflechit.png` | Delbo réfléchit / pense |
+
+Si une pose manque, le jeu affiche `default.png`. S'il n'y a aucune image,
+une silhouette « image à venir » s'affiche. La pose d'une réplique se règle
+dans `js/story-data.js` avec `pose: 'choque'`, etc.
+
+## Tests
+
+Tests unitaires (runner intégré de Node, aucune dépendance) :
+
+```bash
+npm test
+```
+
+Tests end-to-end (Chromium, formats ordi 1366×768 et téléphone 390×844) :
+
+```bash
+npm i -D playwright && npx playwright install chromium
+npm run test:e2e
+```
+
+Le test e2e lance son propre petit serveur HTTP, pas besoin de `npm start`.
+On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refactor.
+
+## Organisation du code
+
+| Fichier | Rôle |
+|---|---|
+| `js/story-data.js` | tout le texte de l'histoire (scènes, répliques, figurants) |
+| `js/story-engine.js` | enchaînement des répliques et des voyages |
+| `js/wheel.js` | calculs de la roue (angle, sens, arrêt exact) |
+| `js/typewriter.js` | effet machine à écrire |
+| `js/svg.js` | décors par époque, figurants, disque de la roue |
+| `js/layout.js` | `bubbleShift` : garde les bulles des figurants dans la scène |
+| `js/parts.js` | assemblage avec les parties des coéquipiers |
+| `js/main.js` | branchement au DOM (couvert par les tests e2e) |
+
+Tous les modules sauf `main.js` sont purs (sans DOM) et testés avec `node --test`.
+
+## Brancher avec les autres parties
+
+`js/story-data.js` exporte :
+
+- `SCENES` : les scènes de cette partie ;
+- `PART_ENTRY = 'intro-2014'` : la scène où l'on arrive depuis la partie précédente ;
+- `PART_EXIT = 'monde-2042'` : la dernière scène, **sans sortie** pour l'instant
+  (le jeu affiche « À suivre… »).
+
+Chaque coéquipier exporte ses scènes au même format :
+
+```js
+{ id, year, title, theme, crowd: [{ id, name, x }],
+  steps: [{ who: 'narration'|'delbo'|'thought'|'valchat'|'crowd', text, crowd?, pose? }],
+  exit?: { to, label } }
+```
+
+Puis on assemble avec `js/parts.js` (dans `main.js` ou un fichier `js/all-scenes.js`) :
+
+```js
+import { mergeParts, linkScenes } from './parts.js';
+import * as p2014 from './story-data.js';        // cette partie
+import * as p2042 from './story-2042.js';        // partie d'un coéquipier (exemple)
+
+let scenes = mergeParts(p2046.SCENES, p2014.SCENES, p2042.SCENES); // erreur si deux ids identiques
+scenes = linkScenes(scenes, 'derniere-scene-2026', p2014.PART_ENTRY, 'Tourner la roue → 2014');
+scenes = linkScenes(scenes, p2014.PART_EXIT, p2042.PART_ENTRY, 'Suite → 2042');
+```
+
+À vérifier ensemble :
+
+- les ids de scène doivent être uniques entre toutes les parties (préfixer par l'année aide) ;
+- chaque année doit être sur la roue (`WHEEL_YEARS` dans `js/wheel.js`) ;
+- un `theme` sans décor dans `js/svg.js` affiche le décor par défaut ;
+- la scène `monde-2042` n'a que la transition : soit la partie 2042 la remplace,
+  soit on relie `PART_EXIT` à la première scène 2042 du coéquipier ;
+- le test « le parcours suit l'ordre » dans `tests/unit/story-data.test.js` ne
+  porte que sur cette partie.
