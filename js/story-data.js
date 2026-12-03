@@ -10,6 +10,12 @@
 
 export const START_SCENE = 'intro-2014';
 
+// Points de branchement avec les parties des coéquipiers (voir js/parts.js et le README) :
+//  - PART_ENTRY : la scène où l'on arrive depuis la partie précédente ;
+//  - PART_EXIT  : la dernière scène de ma partie, à relier à la partie 2042.
+export const PART_ENTRY = 'intro-2014';
+export const PART_EXIT = 'monde-2042';
+
 export const SCENES = [
   {
     id: 'intro-2014',

@@ -5,6 +5,7 @@ import { createTypewriter } from './typewriter.js';
 import { WHEEL_YEARS, indexOfYear, computeTargetRotation, travelDirection } from './wheel.js';
 import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
+import { startSceneFrom } from './parts.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,7 +20,7 @@ const el = {
   overlay: $('wheel-overlay'), disc: $('wheel-disc'), caption: $('wheel-caption'),
 };
 
-const engine = createStoryEngine(SCENES, START_SCENE);
+const engine = createStoryEngine(SCENES, startSceneFrom(location.search, SCENES, START_SCENE));
 let typer = null;
 let busy = false;
 let pendingTravel = null;

@@ -33,12 +33,12 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // reducedMotion : animations quasi instantanées → tests rapides et stables
-async function open(viewport) {
+async function open(viewport, query = '') {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(base);
+  await page.goto(base + query);
   return { page, errors, ctx };
 }
 
@@ -160,6 +160,15 @@ test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à
     const goingBack = year === 2012 || year === 2006;
     assert.ok(goingBack ? after < before : after > before, `sens de rotation vers ${year}`);
   }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('?scene=kyoto-2006 démarre directement sur la scène 2006 (pour brancher/tester)', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=kyoto-2006');
+  await page.waitForFunction(() => document.body.dataset.year === '2006');
+  const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
+  assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(2006));
   assert.deepEqual(errors, []);
   await ctx.close();
 });

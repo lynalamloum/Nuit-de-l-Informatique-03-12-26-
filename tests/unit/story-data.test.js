@@ -61,3 +61,11 @@ test('2012 parle de Charpentier et Doudna, 2006 de Yamanaka', () => {
   assert.match(text(2012), /Doudna/);
   assert.match(text(2006), /Yamanaka/);
 });
+
+test('points de branchement : entrée et sortie de ma partie', async () => {
+  const { PART_ENTRY, PART_EXIT } = await import('../../js/story-data.js');
+  assert.equal(PART_ENTRY, START_SCENE);
+  assert.equal(byId.get(PART_ENTRY).year, 2014);
+  assert.equal(byId.get(PART_EXIT).year, 2042);
+  assert.equal(byId.get(PART_EXIT).exit, undefined, 'la sortie est branchée par linkScenes, pas en dur');
+});
