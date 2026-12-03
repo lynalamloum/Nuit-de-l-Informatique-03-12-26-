@@ -88,6 +88,7 @@ Puis on assemble avec `js/parts.js` (dans `main.js` ou un fichier `js/all-scenes
 
 ```js
 import { mergeParts, linkScenes } from './parts.js';
+import * as p2046 from './story-2046.js';        // partie d'un coéquipier (exemple)
 import * as p2014 from './story-data.js';        // cette partie
 import * as p2042 from './story-2042.js';        // partie d'un coéquipier (exemple)
 
