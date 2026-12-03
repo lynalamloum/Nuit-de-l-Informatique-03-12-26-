@@ -4,6 +4,7 @@ import { createStoryEngine } from './story-engine.js';
 import { createTypewriter } from './typewriter.js';
 import { WHEEL_YEARS, indexOfYear, computeTargetRotation, travelDirection } from './wheel.js';
 import { decorFor, figurantSVG, wheelSVG } from './svg.js';
+import { bubbleShift } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +97,7 @@ function renderStep(step) {
       say.querySelector('b').textContent = fig.dataset.name;
       say.querySelector('span').textContent = step.text;
       fig.append(say);
+      fitCrowdBubble(fig, say);
       restartAnim(fig, 'is-speaking');
       break;
     }
@@ -103,6 +105,18 @@ function renderStep(step) {
       logLine(step.who, step.text, { typed: true });
   }
 }
+
+/* Recadre la bulle d'un figurant pour qu'elle ne sorte pas de la scène.
+   fig.offsetLeft = centre du figurant (il est centré via « translate », ignoré par offsetLeft). */
+const BUBBLE_MARGIN = 8;
+function fitCrowdBubble(fig, say) {
+  say.style.marginLeft = '0px';
+  const shift = bubbleShift(fig.offsetLeft, say.offsetWidth, el.crowd.clientWidth, BUBBLE_MARGIN);
+  say.style.marginLeft = `${shift}px`;
+}
+addEventListener('resize', () => {
+  el.crowd.querySelectorAll('.crowd-say').forEach((say) => fitCrowdBubble(say.parentElement, say));
+});
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {

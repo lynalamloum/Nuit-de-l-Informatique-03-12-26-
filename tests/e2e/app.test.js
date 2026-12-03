@@ -113,6 +113,24 @@ test('un figurant parle : sa petite bulle s’affiche au-dessus de lui', async (
   await ctx.close();
 });
 
+test('téléphone : la bulle de chaque figurant reste dans la scène', async () => {
+  const { page, errors, ctx } = await open({ width: 390, height: 844 });
+  await goTo2034(page);
+  for (const id of ['patient', 'mamie']) {
+    const sel = `[data-crowd="${id}"] .crowd-say`;
+    assert.ok(await nextUntil(page, sel, 20), `bulle de ${id} visible`);
+    // on attend la fin de l'animation « pop » (scale) avant de mesurer
+    await page.locator(sel).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+    const scene = await box(page, '#scene');
+    const say = await box(page, sel);
+    assert.ok(say.x >= scene.x - 0.5, `${id} : dépasse à gauche (${say.x} < ${scene.x})`);
+    assert.ok(say.x + say.width <= scene.x + scene.width + 0.5,
+      `${id} : dépasse à droite (${say.x + say.width} > ${scene.x + scene.width})`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à chaque arrêt', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 });
   for (const year of [2034, 2012, 2006, 2042]) {
