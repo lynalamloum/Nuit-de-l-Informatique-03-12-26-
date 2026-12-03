@@ -1,0 +1,138 @@
+// Tests de bout en bout : on ouvre vraiment la page dans Chromium (Playwright),
+// en format ordi (paysage) et téléphone (portrait).
+// Prérequis : npm i -D playwright && npx playwright install chromium
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { indexAtRotation, indexOfYear, WHEEL_YEARS } from '../../js/wheel.js';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+let server, browser, base;
+
+before(async () => {
+  server = createServer(async (req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    const file = join(ROOT, path === '/' ? 'index.html' : path);
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      res.end(body);
+    } catch { res.writeHead(404); res.end(); }
+  });
+  await new Promise((r) => server.listen(0, r));
+  base = `http://localhost:${server.address().port}/`;
+  browser = await chromium.launch();
+});
+
+after(async () => { await browser?.close(); server?.close(); });
+
+// reducedMotion : animations quasi instantanées → tests rapides et stables
+async function open(viewport) {
+  const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(base);
+  return { page, errors, ctx };
+}
+
+const box = (page, sel) => page.locator(sel).boundingBox();
+
+// Clique sur « Continuer » jusqu'à ce que `sel` soit visible (max `n` clics).
+async function nextUntil(page, sel, n = 12) {
+  const target = page.locator(sel);
+  for (let i = 0; i < n && !(await target.isVisible()); i++) await page.click('#next');
+  return target.isVisible();
+}
+
+async function goTo2034(page) {
+  assert.ok(await nextUntil(page, '#travel'), 'bouton de voyage visible');
+  await page.click('#travel');
+  await page.waitForFunction(() => document.body.dataset.year === '2034');
+}
+
+test('ordi : la scène BD est au-dessus du terminal, en format panoramique', async () => {
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 });
+  const scene = await box(page, '#scene');
+  const term = await box(page, '#terminal');
+  assert.ok(scene.y + scene.height <= term.y + 1, 'scène au-dessus du terminal');
+  assert.ok(scene.width / scene.height > 1.6, `panoramique (ratio ${scene.width / scene.height})`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('téléphone : scène puis terminal empilés, sans défilement horizontal', async () => {
+  const { page, errors, ctx } = await open({ width: 390, height: 844 });
+  const scene = await box(page, '#scene');
+  const term = await box(page, '#terminal');
+  assert.ok(scene.y + scene.height <= term.y + 1);
+  assert.ok(scene.width <= 390 && term.width <= 390);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  assert.equal(overflow, false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('la première réplique (narration 2014) s’affiche dans le terminal', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 });
+  await page.locator('#terminal').getByText('Malala', { exact: false }).first().waitFor();
+  await ctx.close();
+});
+
+test('« Continuer » fait avancer : la réplique de Delbo apparaît dans la bulle', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 });
+  assert.equal(await page.locator('#bubble').isVisible(), false, 'pas de bulle pendant la narration');
+  assert.ok(await nextUntil(page, '#bubble'));
+  await page.locator('#bubble').getByText('Vingt ans', { exact: false }).waitFor();
+  await ctx.close();
+});
+
+test('fin de scène → bouton de roue → la roue s’arrête sur 2034 et la scène change', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 });
+  await goTo2034(page);
+  const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
+  assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(2034));
+  assert.match(await page.locator('#year').innerText(), /2034/);
+  await page.locator('#terminal').getByText('grand hall', { exact: false }).first().waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('un figurant parle : sa petite bulle s’affiche au-dessus de lui', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 });
+  await goTo2034(page);
+  const say = page.locator('[data-crowd="patient"] .crowd-say');
+  assert.ok(await nextUntil(page, '[data-crowd="patient"] .crowd-say'));
+  await say.getByText('Aïe', { exact: false }).waitFor();
+  await ctx.close();
+});
+
+test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à chaque arrêt', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 });
+  for (const year of [2034, 2012, 2006, 2042]) {
+    assert.ok(await nextUntil(page, '#travel', 30), `voyage vers ${year} proposé`);
+    const before = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
+    await page.click('#travel');
+    await page.waitForFunction((y) => document.body.dataset.year === String(y), year);
+    const after = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
+    assert.equal(indexAtRotation(after, WHEEL_YEARS.length), indexOfYear(year));
+    const goingBack = year === 2012 || year === 2006;
+    assert.ok(goingBack ? after < before : after > before, `sens de rotation vers ${year}`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('la touche Entrée fait aussi avancer le dialogue', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 });
+  await page.keyboard.press('Enter'); // termine la frappe
+  await page.keyboard.press('Enter'); // réplique suivante
+  await page.locator('#terminal').getByText('une adolescente', { exact: false }).first().waitFor();
+  await ctx.close();
+});

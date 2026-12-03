@@ -1,0 +1,12 @@
+{
+  "name": "nuit-info-2046-archives-de-l-oubli",
+  "version": "0.1.0",
+  "description": "Jeu narratif — 2046, Les archives de l'oubli (Nuit de l'Info 2026)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:e2e": "node --test \"tests/e2e/**/*.test.js\"",
+    "start": "python3 -m http.server 8080"
+  }
+}
