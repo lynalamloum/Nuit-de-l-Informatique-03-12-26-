@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2046 — Les archives de l'oubli</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-year="2014">
+  <main class="app">
+    <!-- ===== Haut : la case de BD ===== -->
+    <section id="scene" class="scene" aria-label="Scène">
+      <div id="decor" class="decor" aria-hidden="true"></div>
+      <div id="crowd" class="crowd"></div>
+
+      <header class="scene-head">
+        <span id="year" class="year-badge">2014</span>
+        <span id="scene-title" class="scene-title"></span>
+      </header>
+
+      <!-- Emplacement de Delbo : assets/delbo/<pose>.png (repli : default.png) -->
+      <figure id="delbo" class="delbo" data-pose="default">
+        <img id="delbo-img" src="assets/delbo/default.png" alt="Delbo">
+      </figure>
+
+      <div id="bubble" class="bubble" hidden>
+        <p id="bubble-text"></p>
+      </div>
+
+      <div id="warp" class="warp" aria-hidden="true"></div>
+    </section>
+
+    <!-- ===== Bas : le terminal de Valchat ===== -->
+    <section id="terminal" class="terminal" aria-label="Terminal Valchat">
+      <div class="term-bar">
+        <span class="dot dot--r"></span><span class="dot dot--y"></span><span class="dot dot--g"></span>
+        <span class="term-title">valchat@roue-du-temps:~</span>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+      <div class="controls">
+        <button id="next" class="btn" type="button">Continuer ▸</button>
+        <button id="travel" class="btn btn--travel" type="button" hidden>Tourner la roue</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== La roue du temps (s'affiche pendant le voyage) ===== -->
+  <div id="wheel-overlay" class="wheel-overlay" hidden>
+    <div class="wheel">
+      <div class="wheel-pointer" aria-hidden="true"></div>
+      <svg id="wheel-disc" class="wheel-disc" viewBox="-100 -100 200 200" data-rotation="0" role="img" aria-label="Roue du temps"></svg>
+      <div class="wheel-hub">⏳</div>
+    </div>
+    <p id="wheel-caption" class="wheel-caption"></p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
