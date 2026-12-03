@@ -131,6 +131,23 @@ test('téléphone : la bulle de chaque figurant reste dans la scène', async () 
   await ctx.close();
 });
 
+test('téléphone : la bulle du figurant passe devant Delbo', async () => {
+  const { page, ctx } = await open({ width: 390, height: 844 });
+  await goTo2034(page);
+  const sel = '[data-crowd="patient"] .crowd-say';
+  assert.ok(await nextUntil(page, sel));
+  await page.locator(sel).evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+  const b = await box(page, sel);
+  // la couche des figurants ignore la souris : on la rend « touchable » le temps de sonder
+  await page.addStyleTag({ content: '.crowd, .crowd * { pointer-events: auto !important; }' });
+  for (const fx of [0.25, 0.5, 0.75, 0.95]) {
+    const onTop = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.crowd-say'),
+      [b.x + b.width * fx, b.y + b.height / 2]);
+    assert.ok(onTop, `bulle cachée à ${fx * 100} % de sa largeur`);
+  }
+  await ctx.close();
+});
+
 test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à chaque arrêt', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 });
   for (const year of [2034, 2012, 2006, 2042]) {
