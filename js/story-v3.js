@@ -4,7 +4,10 @@
 // Pas encore ici : objets à examiner, énigmes et défis partenaires (étape suivante).
 import { parseScript } from './script.js';
 
-const scene = (id, year, title, script, places) => ({ id, year, title, ...parseScript(script, { places }) });
+// Décors dessinés déjà existants (js/svg.js), en attendant des décors propres au scénario v3.
+// 2026 n'en a pas besoin : les photos des locaux défilent (js/staging.js).
+const THEMES = { 2014: 't2014', 2025: 't2012', 2046: 't2042' };
+const scene = (id, year, title, script, places) => ({ id, year, title, theme: THEMES[year], ...parseScript(script, { places }) });
 
 export const V3_SCENES = [
   scene('s01-batiment-g', 2026, "La Nuit de l'Info, bâtiment G", `

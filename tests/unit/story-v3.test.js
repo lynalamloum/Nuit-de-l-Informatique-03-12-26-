@@ -82,3 +82,10 @@ test('S18 : la conclusion de Delbot dépend du premier choix, puis « Le futur n
   assert.deepEqual(conds, ENUMS.position_societe);
   assert.equal(steps.at(-1).text, 'Le futur n\'est pas écrit.');
 });
+
+test('décors : on réutilise les décors existants (Oslo 2014, ville future pour 2046, labo pour 2025)', () => {
+  const themes = Object.fromEntries(V3_SCENES.map((s) => [s.id, s.theme]));
+  assert.equal(themes['s09-oslo'], 't2014');
+  assert.equal(themes['s11-2025'], 't2012');
+  for (const s of V3_SCENES.filter((x) => x.year === 2046)) assert.equal(s.theme, 't2042', s.id);
+});
