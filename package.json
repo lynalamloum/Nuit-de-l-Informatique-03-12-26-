@@ -9,6 +9,9 @@
     "test:e2e": "node --test \"tests/e2e/**/*.test.js\"",
     "start": "python3 -m http.server 8080"
   },
+  "dependencies": {
+    "picocolors": "^1.1.1"
+  },
   "devDependencies": {
     "playwright": "^1.50.0"
   }
