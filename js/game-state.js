@@ -25,7 +25,7 @@ export const ENUMS = {
 export const BOOLEANS = ['objet_montre', 'curiosite_connor', 'course_faite'];
 
 NUMBER_RANGES.relation_margaret = [0, 2];
-NUMBER_RANGES.pieces = [0, 999]; // pièces temporelles : il en faut pour tourner la roue
+NUMBER_RANGES.pieces = [0, 999]; // pièces gagnées avec la mission de Valchat (énigmes)
 
 /** Listes d'identifiants (pas de doublon) : archives, pages lues, cartes mémoire, énigmes résolues. */
 const LISTS = ['archives', 'pagesLues', 'cartes', 'enigmes'];
@@ -47,7 +47,7 @@ export const INITIAL_VARIABLES = {
   course_faite: false, // la course de Delbo a-t-elle déjà eu lieu en S10 ?
   relation_margaret: 0,
   pagesLues: [],
-  pieces: 2,
+  pieces: 0,
   cartes: [],
   enigmes: [],
 };
