@@ -74,12 +74,26 @@ Effets possibles entre crochets : `nom+1`, `nom-1`, `nom=valeur`, `archive:id`.
 - Une option entre « » est ensuite dite par Delbot.
 - `[position_societe=humain] Delbot : …` ne s'affiche que si la variable a cette valeur.
 - Des effets à la fin d'une réplique s'appliquent quand elle s'affiche (ex. `[archive:P00]`).
+- `Jeu : consigne` lance la course de Delbo ; `[A] Jeu : …` seulement si l'option A a été prise.
+
+## Mini-jeu : la course de Delbo
+
+En S10, si Delbot esquive Connor ou cache la Roue, une course se lance (0 à 2 courses selon les choix).
+Espace, ↑ ou un toucher sur l'écran : démarrer puis sauter par-dessus les bornes, robots et drones.
+Objectif : 500 points. Après 3 chutes, un bouton « Passer la course » apparaît.
+`?objectif=50` raccourcit la course (pour tester).
+
+| Fichier | Rôle |
+|---|---|
+| `js/runner.js` | règles : saut, gravité, obstacles, vitesse, score, objectif (testé) |
+| `js/pixel-art.js` | petit Delbo en pixel art (16 × 23) |
+| `js/runner-ui.js` | dessin sur le canvas et commandes |
 
 ## Images
 
 | Dossier | Contenu |
 |---|---|
-| `assets/delbo/`, `assets/connor/`, `assets/valentin/` | 8 poses : `default`, `content`, `reflechit`, `choque`, `sceptique`, `serieux`, `depite`, `fier` |
+| `assets/delbo/`, `assets/connor/`, `assets/valentin/`, `assets/margaret/` | 8 poses : `default`, `content`, `reflechit`, `choque`, `sceptique`, `serieux`, `depite`, `fier` |
 | `assets/decors/` | 4 vues des locaux de la Nuit de l'Info, qui défilent dans les scènes de 2026 |
 
 Les personnages changent de pose tout seuls toutes les quelques secondes ; quand Delbo
