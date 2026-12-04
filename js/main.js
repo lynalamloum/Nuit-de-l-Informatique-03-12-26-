@@ -6,6 +6,9 @@ import { WHEEL_YEARS, indexOfYear, computeTargetRotation, travelDirection } from
 import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
+import { createGameState } from './game-state.js';
+import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
+import { createCarnetUI } from './carnet-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,11 +19,14 @@ const restartAnim = (el, cls) => { el.classList.remove(cls); void el.offsetWidth
 const el = {
   scene: $('scene'), decor: $('decor'), crowd: $('crowd'), year: $('year'), title: $('scene-title'),
   delbo: $('delbo'), img: $('delbo-img'), bubble: $('bubble'), bubbleText: $('bubble-text'),
-  warp: $('warp'), log: $('log'), next: $('next'), travel: $('travel'),
+  warp: $('warp'), log: $('log'), next: $('next'), travel: $('travel'), back: $('back'), choices: $('choices'),
   overlay: $('wheel-overlay'), disc: $('wheel-disc'), caption: $('wheel-caption'),
 };
 
-const engine = createStoryEngine(SCENES, startSceneFrom(location.search, SCENES, START_SCENE));
+const startId = startSceneFrom(location.search, SCENES, START_SCENE);
+const game = createGameState({ startScene: startId });
+const engine = createStoryEngine(SCENES, startId, { game });
+const carnet = createCarnetUI(game);
 let typer = null;
 let busy = false;
 let pendingTravel = null;
@@ -61,17 +67,50 @@ function renderScene(scene) {
   el.year.textContent = scene.year;
   restartAnim(el.year, 'bump');
   el.title.textContent = scene.title;
-  el.decor.innerHTML = decorFor(scene.theme);
-  el.crowd.innerHTML = (scene.crowd ?? []).map((c, i) =>
-    `<div class="figurant" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${figurantSVG(i)}</div>`).join('');
+  showDecor(scene);
+  el.crowd.innerHTML = (scene.crowd ?? []).map((c, i) => {
+    const dir = spriteDir(c.id);
+    const look = dir ? `<img class="sprite" alt="${c.name}" src="${dir}/${idlePose(c.id, tick)}.png">` : figurantSVG(i);
+    return `<div class="figurant${dir ? ' figurant--sprite' : ''}" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${look}</div>`;
+  }).join('');
   restartAnim(el.scene, 'is-entering');
   logLine('sep', `── ${scene.year} · ${scene.title} ──`);
   setPose('default');
 }
 
+/* ---------- Décor : photos qui défilent toutes seules (2026), sinon décor dessiné ---------- */
+let slideTimer = null;
+function showDecor(scene) {
+  clearInterval(slideTimer);
+  const photos = decorImages(scene);
+  if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); return; }
+  el.decor.innerHTML = photos.map((src, i) =>
+    `<img class="photo${i === 0 ? ' is-shown' : ''}" src="${src}" alt="">`).join('');
+  let i = 0;
+  slideTimer = setInterval(() => {
+    const imgs = el.decor.querySelectorAll('.photo');
+    imgs[i].classList.remove('is-shown');
+    i = (i + 1) % imgs.length;
+    imgs[i].classList.add('is-shown');
+  }, SLIDE_MS);
+}
+
+/* ---------- Poses « au repos » : les personnages bougent sans qu'on clique ---------- */
+const SLIDE_MS = 6000;
+const IDLE_MS = 4500;
+let tick = 0;
+setInterval(() => {
+  tick += 1;
+  el.crowd.querySelectorAll('.figurant--sprite:not(.is-speaking) .sprite').forEach((img) => {
+    img.src = `${spriteDir(img.parentElement.dataset.crowd)}/${idlePose(img.parentElement.dataset.crowd, tick)}.png`;
+  });
+  if (!el.delbo.classList.contains('is-speaking')) setPose(idlePose('delbo', tick));
+}, IDLE_MS);
+
 function clearSpeakers() {
   el.bubble.hidden = true;
   el.delbo.classList.remove('is-speaking');
+  el.delbo.classList.add('is-back');
   el.crowd.querySelectorAll('.figurant').forEach((f) => {
     f.classList.remove('is-speaking');
     f.querySelector('.crowd-say')?.remove();
@@ -87,7 +126,8 @@ function renderStep(step) {
       el.bubbleText.textContent = step.text;
       el.bubble.hidden = false;
       restartAnim(el.bubble, 'pop');
-      setPose(step.pose ?? 'default');
+      setPose(poseFor(step));
+      el.delbo.classList.remove('is-back');
       restartAnim(el.delbo, 'is-speaking');
       break;
     case 'crowd': {
@@ -99,12 +139,84 @@ function renderStep(step) {
       say.querySelector('span').textContent = step.text;
       fig.append(say);
       fitCrowdBubble(fig, say);
+      const sprite = fig.querySelector('.sprite');
+      if (sprite) sprite.src = `${spriteDir(step.crowd)}/${poseFor(step)}.png`;
       restartAnim(fig, 'is-speaking');
       break;
     }
+    case 'choice':
+      logLine('choice', step.text);
+      showChoices(step);
+      break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
   }
+  updateControls();
+}
+
+/* ---------- Choix et retour en arrière ---------- */
+function showChoices(step) {
+  el.choices.innerHTML = '';
+  const q = document.createElement('p');
+  q.className = 'choices-q';
+  q.textContent = step.text;
+  el.choices.append(q);
+  step.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn--choice';
+    b.textContent = `${i + 1}. ${o.label}`;
+    b.addEventListener('click', () => choose(o.key));
+    el.choices.append(b);
+  });
+}
+
+function updateControls() {
+  const choosing = engine.awaitingChoice();
+  el.choices.hidden = !choosing;
+  if (!choosing) el.choices.innerHTML = '';
+  if (!pendingTravel) el.next.hidden = choosing;
+  el.back.disabled = !engine.canGoBack() || busy;
+  const v = game.variables();
+  document.body.dataset.confianceConnor = v.confianceConnor;
+  document.body.dataset.confianceMina = v.confianceMina;
+  document.body.dataset.visionProgres = v.visionProgres;
+  carnet.refresh();
+}
+
+function choose(key) {
+  if (busy || !engine.awaitingChoice()) return;
+  logLine('answer', engine.step().options.find((o) => o.key === key).label);
+  handle(engine.choose(key));
+}
+
+function goBack() {
+  if (busy) return;
+  typer?.skip();
+  const r = engine.back();
+  if (!r) return;
+  pendingTravel = null;
+  el.travel.hidden = true;
+  el.next.hidden = false;
+  el.next.disabled = false;
+  el.next.textContent = 'Continuer ▸';
+  if (r.sceneChanged) enterSceneDirectly();
+  logLine('sep', '◂ retour');
+  renderStep(r.step);
+}
+
+/* Nouveau lieu sans passer par la roue (même année, ou retour en arrière). */
+function enterSceneDirectly() {
+  const scene = engine.scene();
+  renderScene(scene);
+  setRotation(computeTargetRotation(0, indexOfYear(scene.year), WHEEL_YEARS.length, { turns: 0 }), false);
+}
+
+function handle(r) {
+  if (r.sceneChanged) enterSceneDirectly();
+  if (r.type === 'step' || r.type === 'choice') renderStep(r.step);
+  else if (r.type === 'travel') offerTravel(r);
+  else if (r.type === 'end') { el.next.disabled = true; el.next.textContent = 'À suivre…'; updateControls(); }
 }
 
 /* Recadre la bulle d'un figurant pour qu'elle ne sorte pas de la scène.
@@ -121,12 +233,9 @@ addEventListener('resize', () => {
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {
-  if (busy || pendingTravel) return;
+  if (busy || pendingTravel || engine.awaitingChoice()) return;
   if (typer && !typer.isDone()) { typer.skip(); return; }
-  const r = engine.next();
-  if (r.type === 'step') renderStep(r.step);
-  else if (r.type === 'travel') offerTravel(r);
-  else if (r.type === 'end') { el.next.disabled = true; el.next.textContent = 'À suivre…'; }
+  handle(engine.next());
 }
 
 function offerTravel(r) {
@@ -135,6 +244,7 @@ function offerTravel(r) {
   el.travel.textContent = `🎡 ${r.label}`;
   el.travel.hidden = false;
   el.travel.focus({ preventScroll: true });
+  updateControls();
 }
 
 /* ---------- La roue ---------- */
@@ -186,9 +296,9 @@ async function doTravel() {
   renderStep(engine.step());
   await wait(reduced ? 0 : 400);
   el.overlay.hidden = true;
-  el.next.hidden = false;
-  el.next.focus({ preventScroll: true });
   busy = false;
+  updateControls();
+  if (!el.next.hidden) el.next.focus({ preventScroll: true });
 }
 
 /* ---------- Effet d'appui sur les boutons ---------- */
@@ -206,12 +316,19 @@ function pressEffect(btn) {
 el.disc.innerHTML = wheelSVG(WHEEL_YEARS);
 setRotation(computeTargetRotation(0, indexOfYear(engine.scene().year), WHEEL_YEARS.length, { turns: 0 }), false);
 
-[el.next, el.travel].forEach(pressEffect);
+[el.next, el.travel, el.back].forEach(pressEffect);
 el.next.addEventListener('click', advance);
+el.back.addEventListener('click', goBack);
 el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
+  if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace
+  if (engine.awaitingChoice() && /^[1-9]$/.test(e.key)) {
+    el.choices.querySelectorAll('button')[Number(e.key) - 1]?.click();
+    return;
+  }
+  if (e.key === 'Backspace' || e.key === 'ArrowLeft') { e.preventDefault(); goBack(); return; }
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     if (pendingTravel) doTravel(); else advance();

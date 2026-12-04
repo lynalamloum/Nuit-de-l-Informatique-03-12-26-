@@ -18,6 +18,8 @@ Pour démarrer directement sur une scène (pratique pour tester ou brancher) :
 `http://localhost:8080/?scene=kyoto-2006`. Si l'id est inconnu, on démarre sur 2014.
 
 Commandes : bouton **Continuer ▸**, clic sur la BD, ou **Entrée / Espace**.
+**◂ Retour** (ou flèche gauche / retour arrière) revient à la réplique précédente, et annule un choix.
+Pendant un choix : cliquer sur une option, ou taper **1**, **2** ou **3**.
 
 ## Ajouter les images de Delbo
 
@@ -52,6 +54,37 @@ npm run test:e2e
 Le test e2e lance son propre petit serveur HTTP, pas besoin de `npm start`.
 On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refactor.
 
+## Écrire un dialogue, un choix
+
+Les scènes du scénario v3 (`js/story-v3.js`) s'écrivent comme un script :
+
+```
+Delbot : Une réplique de Delbot.
+Narration : Une phrase du narrateur.
+Connor : Un autre personnage (il devient un figurant de la scène).
+Choix : Delbot fait-il confiance à Connor ?
+A) « Je vous crois. » [confianceConnor+1]
+B) « Je veux vérifier. » [preuvesValentin+1]
+C) « Vous êtes une IA. »
+[C] Connor : Cette réplique ne s'affiche que si on a pris l'option C.
+```
+
+Effets possibles entre crochets : `nom+1`, `nom-1`, `nom=valeur`, `archive:id`.
+
+- Une option entre « » est ensuite dite par Delbot.
+- `[position_societe=humain] Delbot : …` ne s'affiche que si la variable a cette valeur.
+- Des effets à la fin d'une réplique s'appliquent quand elle s'affiche (ex. `[archive:P00]`).
+
+## Images
+
+| Dossier | Contenu |
+|---|---|
+| `assets/delbo/`, `assets/connor/`, `assets/valentin/` | 8 poses : `default`, `content`, `reflechit`, `choque`, `sceptique`, `serieux`, `depite`, `fier` |
+| `assets/decors/` | 4 vues des locaux de la Nuit de l'Info, qui défilent dans les scènes de 2026 |
+
+Les personnages changent de pose tout seuls toutes les quelques secondes ; quand Delbo
+parle, sa pose suit la réplique (`pose:` si elle est écrite, sinon d'après la ponctuation).
+
 ## Organisation du code
 
 | Fichier | Rôle |
@@ -63,8 +96,12 @@ On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refact
 | `js/svg.js` | décors par époque, figurants, disque de la roue |
 | `js/layout.js` | `bubbleShift` : garde les bulles des figurants dans la scène |
 | `js/parts.js` | assemblage avec les parties des coéquipiers |
-| `js/story-bible.js` | scènes de la bible autour de cette partie (prologue, actes I, II, III, VII, VIII, épilogue) |
-| `js/histoire.js` | histoire complète dans l'ordre du PDF (c'est ce que charge `main.js`) |
+| `js/story-v3.js` | scènes S01 à S18 du scénario v3 (dialogues et choix) |
+| `js/histoire.js` | histoire complète dans l'ordre du scénario v3 (c'est ce que charge `main.js`) |
+| `js/carnet.js` | pages du carnet (P00, A01 à A04), frise par date, notifications, musée |
+| `js/carnet-ui.js` | affichage du carnet : bouton, badge, notifications, pages, salles |
+| `js/script.js` | lit les dialogues écrits comme un script (répliques, choix) |
+| `js/staging.js` | mise en scène : poses, images des personnages et des décors |
 | `js/game-state.js` | variables des choix, archives, scène courante, sauvegarde |
 | `js/main.js` | branchement au DOM (couvert par les tests e2e) |
 
@@ -72,7 +109,9 @@ Tous les modules sauf `main.js` sont purs (sans DOM) et testés avec `node --tes
 
 ## Choix, variables et sauvegarde (`js/game-state.js`)
 
-Moteur décrit dans la bible (§5 et §9). Il n'est pas encore branché aux scènes.
+Les effets des choix et des répliques modifient ces variables pendant la partie.
+Variables du scénario v3 : `position_societe`, `vision_ia`, `regulation`, `vision_ia_finale`,
+`objet_montre`, `curiosite_connor`, `relation_margaret`, et `pagesLues` (carnet).
 
 | Variable | Valeurs |
 |---|---|
@@ -107,14 +146,15 @@ d'une nouvelle partie, ou les valeurs sont remises dans leurs bornes.
 
 ## Ordre de l'histoire
 
-`js/histoire.js` suit l'ordre de la bible (§3) :
+`js/histoire.js` suit le scénario v3, scène par scène :
 
-Prologue 2026 → I 2046 → II 2042 → III 2018 → **2014 → 2034 → 2012 → 2006** (cette partie)
-→ VII 2038 → VIII 2046 → Épilogue 2026.
+S01 bâtiment G 2026 → S02 prompt → S03 à S08 en 2046 → S09 Oslo 2014 → S10 Connor 2046
+→ S11 2025 → S12 2023 → S13 2022 → S14 à S17 en 2046 → S18 révélation 2026.
 
-Les textes de cette partie ne changent pas : seule la sortie de 2006 mène maintenant à 2038.
-La scène `monde-2042` reste dans `story-data.js` mais n'est plus sur le parcours.
-Le jeu démarre au prologue ; `?scene=intro-2014` ouvre directement cette partie.
+Dans une même année, on passe au lieu suivant avec « Continuer » ; la roue ne sert que
+pour changer d'année. La partie 2014 → 2042 de `story-data.js` n'est pas modifiée :
+elle n'est plus sur le parcours, mais `?scene=intro-2014` l'ouvre directement.
+`?scene=<id>` ouvre n'importe quelle scène (ex. `?scene=s10-connor`).
 
 ## Brancher avec les autres parties
 

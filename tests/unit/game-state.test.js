@@ -6,7 +6,9 @@ import { createGameState, loadGameState, hasSave, clearSave, SAVE_KEY } from '..
 
 test('état initial : variables de la bible à leur valeur de départ', () => {
   const g = createGameState();
-  assert.deepEqual(g.variables(), {
+  const v = g.variables();
+  const bible = ['confianceConnor', 'confianceMina', 'visionProgres', 'archives', 'equilibreNuit', 'preuvesValentin'];
+  assert.deepEqual(Object.fromEntries(bible.map((k) => [k, v[k]])), {
     confianceConnor: 0,
     confianceMina: 0,
     visionProgres: 'equilibre',
@@ -271,4 +273,68 @@ test('une archive invalide dans la sauvegarde n’efface pas les autres', () => 
   const g = loadGameState(storage);
   assert.deepEqual(g.get('archives'), ['a', 'b']);
   assert.equal(g.get('confianceMina'), 0);
+});
+
+// --- snapshot / restore (pour revenir en arrière) ---
+
+test('restore remet la partie exactement comme au moment du snapshot', () => {
+  const g = createGameState();
+  g.setVariable('confianceConnor', 1);
+  const snap = g.snapshot();
+  g.addVariable('confianceConnor', 2);
+  g.unlockArchive('x');
+  g.nextScene('ailleurs');
+  g.setVariable('visionProgres', 'liberte');
+  g.restore(snap);
+  assert.deepEqual(g.snapshot(), snap);
+  assert.equal(g.get('confianceConnor'), 1);
+  assert.deepEqual(g.get('archives'), []);
+});
+
+test('snapshot est une copie : la modifier ne change pas le jeu', () => {
+  const g = createGameState();
+  const snap = g.snapshot();
+  snap.variables.archives.push('triche');
+  assert.deepEqual(g.get('archives'), []);
+});
+
+// --- Variables du scénario v3 (§9.1) ---
+
+test('v3 : variables de choix à « non choisi » au départ', () => {
+  const g = createGameState();
+  for (const name of ['position_societe', 'vision_ia', 'regulation', 'vision_ia_finale']) assert.equal(g.get(name), null, name);
+  assert.equal(g.get('objet_montre'), false);
+  assert.equal(g.get('curiosite_connor'), false);
+  assert.equal(g.get('relation_margaret'), 0);
+  assert.deepEqual(g.get('pagesLues'), []);
+});
+
+test('v3 : les choix n’acceptent que leurs valeurs (§9.1)', () => {
+  const g = createGameState();
+  g.setVariable('position_societe', 'humain');
+  g.setVariable('vision_ia', 'innovation_responsable');
+  g.setVariable('regulation', 'encadrement');
+  g.setVariable('vision_ia_finale', 'dependance');
+  assert.equal(g.get('vision_ia'), 'innovation_responsable');
+  assert.throws(() => g.setVariable('regulation', 'chaos'), /regulation/);
+});
+
+test('v3 : objet_montre et curiosite_connor sont vrai/faux, relation_margaret va de 0 à 2', () => {
+  const g = createGameState();
+  g.setVariable('objet_montre', true);
+  assert.equal(g.get('objet_montre'), true);
+  assert.throws(() => g.setVariable('curiosite_connor', 'oui'), /curiosite_connor/);
+  g.setVariable('relation_margaret', 5);
+  assert.equal(g.get('relation_margaret'), 2);
+});
+
+test('v3 : markRead marque une page lue, une seule fois', () => {
+  const g = createGameState();
+  g.unlockArchive('A01');
+  assert.equal(g.markRead('A01'), true);
+  assert.equal(g.markRead('A01'), false);
+  assert.deepEqual(g.get('pagesLues'), ['A01']);
+  const back = createGameState();
+  back.restore(g.snapshot());
+  assert.deepEqual(back.get('pagesLues'), ['A01']);
 });
