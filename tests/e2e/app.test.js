@@ -34,12 +34,14 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // reducedMotion : animations quasi instantanées → tests rapides et stables
 // Par défaut on ouvre la partie de Jessy (2014 → 2042) ; passer '' pour démarrer en S01.
-async function open(viewport, query = '?scene=intro-2014') {
+async function open(viewport, query = '?scene=intro-2014', { keepMenu = false } = {}) {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + query);
+  // l'écran d'accueil s'ouvre au lancement : on commence une nouvelle partie (sauf pour le tester lui-même)
+  if (!keepMenu && await page.locator('#accueil').isVisible()) await page.click('#accueil [data-menu="nouvelle"]');
   return { page, errors, ctx };
 }
 
@@ -541,6 +543,61 @@ test('pas de fond gris : chaque scène de l’histoire fait défiler plusieurs i
   await page.goto(`${base}?scene=f04-oslo`);
   const first = await page.locator('#decor').getAttribute('data-decor');
   await page.waitForFunction((src) => document.querySelector('#decor').dataset.decor !== src, first, { timeout: 12000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------- Écran d'accueil ----------
+
+test('accueil : titre, ville de 2046 et six boutons ; « Nouvelle partie » lance le prologue', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '', { keepMenu: true });
+  assert.ok(await page.locator('#accueil').isVisible());
+  await page.locator('#accueil-titre').getByText('2046').waitFor();
+  await page.locator('#accueil-titre').getByText('archives de l\'oubli', { exact: false }).waitFor();
+  assert.equal(await page.locator('#accueil-menu button').count(), 6);
+  assert.equal(await page.locator('[data-menu="charger"]').isDisabled(), true, 'pas encore de sauvegarde');
+  assert.equal(await page.locator('#terminal .line').count(), 0, 'le jeu attend');
+  // clavier : le premier bouton a le focus, flèche bas puis haut, Entrée lance
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.menu), 'nouvelle');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.menu), 'parametres', '« Charger » grisé est sauté');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#accueil').isVisible(), false);
+  await page.locator('#terminal').getByText('16h35', { exact: false }).first().waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('accueil : « Charger une partie » reprend à la scène sauvegardée', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f04-oslo');
+  await page.goto(base);
+  assert.equal(await page.locator('[data-menu="charger"]').isDisabled(), false);
+  await page.click('[data-menu="charger"]');
+  await page.waitForURL(/charger=1/);
+  await page.locator('#scene-title').getByText('La lumière d\'Oslo', { exact: false }).waitFor();
+  assert.equal(await page.locator('#accueil').isVisible(), false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('accueil : Paramètres (réduire les animations), Archives, Crédits ; téléphone sans débordement', async () => {
+  const { page, errors, ctx } = await open({ width: 390, height: 844 }, '', { keepMenu: true });
+  await page.click('[data-menu="parametres"]');
+  // le navigateur des tests demande déjà moins d'animations : la case est cochée d'office
+  assert.equal(await page.isChecked('#opt-reduce'), true);
+  await page.uncheck('#opt-reduce');
+  assert.equal(await page.evaluate(() => 'reduce' in document.documentElement.dataset), false);
+  await page.check('#opt-reduce');
+  assert.equal(await page.evaluate(() => 'reduce' in document.documentElement.dataset), true);
+  await page.click('[data-menu="archives"]');
+  assert.ok(await page.locator('#carnet').isVisible(), 'le carnet / musée s’ouvre');
+  await page.click('#carnet-close');
+  await page.click('[data-menu="credits"]');
+  await page.locator('#accueil-panneau').getByText('Nuit de l\'Info 2026', { exact: false }).waitFor();
+  const last = await box(page, '[data-menu="quitter"]');
+  assert.ok(last.y + last.height <= 844, 'tous les boutons tiennent dans l’écran');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
