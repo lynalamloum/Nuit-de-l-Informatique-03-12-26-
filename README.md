@@ -97,6 +97,24 @@ Après 3 essais ratés, un bouton « Passer » apparaît. `?objectif=0` fait gag
 | `js/draw-course.js`, `js/draw-vol.js`, `js/draw-serpent.js` | dessin sur le canvas |
 | `js/minijeux-ui.js` | écran commun : clavier, toucher, flèches, score |
 
+## Mission de Valchat (énigmes et pièces)
+
+Le bouton 🎯 Mission en haut de l'écran ouvre la liste des énigmes ; le compteur 🪙 montre les pièces gagnées.
+Chaque énigme rapporte 4 pièces, une seule fois. Elle se débloque quand le joueur atteint sa scène :
+
+| Énigme | Apparaît à | Réponse |
+|---|---|---|
+| La date du panneau | S03 (esplanade) | 03/12/2046 |
+| Les archives en désordre (cliquer dans l'ordre) | S13 (2022) | Malala, ChatGPT, alertes, comportements inattendus |
+| Le message chiffré de Valentin (César, décalage 3) | S16 (salle technique) | possibilité |
+
+Règles dans `js/enigmes.js` (testées), affichage dans `js/mission-ui.js`.
+
+## Changement d'époque
+
+Quand la Roue arrive sur une année, l'écran tremble légèrement (« remous sous la Manche »).
+Désactivé si le système demande moins d'animations.
+
 ## Images
 
 | Dossier | Contenu |
