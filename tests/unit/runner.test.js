@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRunner, RUNNER } from '../../js/runner.js';
+import { createRunner, RUNNER, canSkip } from '../../js/runner.js';
 
 // Mini-jeu de course : logique pure (sans dessin), avancée à pas de temps fixes.
 const DT = 1 / 60;
@@ -113,4 +113,11 @@ test('state() renvoie une copie : la modifier ne change pas la course', () => {
   const r = createRunner({ seed: 1 });
   r.state().player.y = 99;
   assert.equal(r.state().player.y, 0);
+});
+
+test('canSkip : après 3 chutes, on peut passer la course (pour ne jamais bloquer l’histoire)', () => {
+  assert.equal(canSkip({ phase: 'over', tries: 2 }), false);
+  assert.equal(canSkip({ phase: 'over', tries: 3 }), true);
+  assert.equal(canSkip({ phase: 'running', tries: 5 }), false);
+  assert.equal(canSkip({ phase: 'ready', tries: 4 }), true, 'aussi entre deux essais');
 });
