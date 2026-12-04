@@ -39,7 +39,7 @@ const engine = createStoryEngine(SCENES, startId, { game });
 const carnet = createCarnetUI(game);
 const mission = createMissionUI(game, {
   sceneId: () => engine.scene().id,
-  onNew: (e) => logLine('choice', `Nouvelle énigme dans la mission de Valchat : « ${e.titre} » (bouton 🎯 Mission).`),
+  onNew: (e) => logLine('choice', `Nouvelle énigme du Cyber Escape Challenge : « ${e.titre} » (bouton 🔐 en haut).`),
 });
 // ?objectif=0 : mini-jeux gagnés tout de suite (tests, démonstration)
 const objectif = new URLSearchParams(location.search).get('objectif');

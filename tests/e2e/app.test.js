@@ -448,9 +448,9 @@ test('S18 : le vol de Valentin ; sans coup d’aile il tombe, puis on gagne et l
   await won.ctx.close();
 });
 
-// ---------- Mission de Valchat (énigmes) et secousse du voyage ----------
+// ---------- Cyber Escape Challenge (énigmes) et secousse du voyage ----------
 
-test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces', async () => {
+test('Cyber Escape : rien au début, puis la borne 1202 rapporte 4 pièces ; indice après 2 erreurs, solution après 3', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f01-prologue');
   assert.equal(await page.locator('#pieces').textContent(), '0');
   await page.click('#mission-btn');
@@ -458,12 +458,17 @@ test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces',
   await page.click('#mission-close');
   await ctx.close();
 
-  const { page: p2, ctx: c2 } = await open({ width: 1280, height: 720 }, '?scene=f02-esplanade');
+  const { page: p2, ctx: c2 } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret');
   await p2.click('#mission-btn');
+  await p2.locator('#mission-titre').getByText('Cyber Escape Challenge').waitFor();
   const e1 = p2.locator('#mission [data-enigme="E1"]');
-  await e1.locator('input').fill('01/01/2000');
-  await e1.locator('button[type="submit"]').click();
-  await e1.getByText('Pas tout à fait', { exact: false }).waitFor();
+  for (let i = 1; i <= 3; i++) {
+    await e1.locator('input').fill('01/01/2000');
+    await e1.locator('button[type="submit"]').click();
+    await e1.getByText('Pas tout à fait', { exact: false }).waitFor();
+    assert.equal(await e1.locator('details[open]').count(), i >= 2 ? 1 : 0, `indice ouvert après ${i} erreur(s)`);
+    assert.equal(await e1.locator('.enigme-solution').count(), i >= 3 ? 1 : 0, `solution après ${i} erreur(s)`);
+  }
   await e1.locator('input').fill('03/12/2046');
   await e1.locator('button[type="submit"]').click();
   await e1.getByText('Résolue', { exact: false }).waitFor();
@@ -472,13 +477,22 @@ test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces',
   await c2.close();
 });
 
-test('mission : remettre les archives dans l’ordre (E3) en cliquant', async () => {
+test('Cyber Escape : César (ORPHEUS) et tableau d’enquête (relier chaque difficulté à sa solution)', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f13-2025');
   await page.click('#mission-btn');
-  const e2 = page.locator('#mission [data-enigme="E3"]');
-  for (const id of ['A01', 'A02', 'A03', 'A04']) await e2.locator(`[data-item="${id}"]`).click();
+  const e2 = page.locator('#mission [data-enigme="E2"]');
+  await e2.locator('input').fill('orphéus');
+  await e2.locator('button[type="submit"]').click();
   await e2.getByText('Résolue', { exact: false }).waitFor();
-  assert.equal(await page.locator('#pieces').textContent(), '4');
+  const e3 = page.locator('#mission [data-enigme="E3"]');
+  const pairs = { apollo: 'hamilton', savoir: 'malala', maladies: 'ips', oceans: 'cleanup' };
+  for (const [k, v] of Object.entries(pairs)) await e3.locator(`select[name="${k}"]`).selectOption(v === 'malala' ? 'ips' : v);
+  await e3.locator('button[type="submit"]').click();
+  await e3.getByText('Pas tout à fait', { exact: false }).waitFor();
+  for (const [k, v] of Object.entries(pairs)) await e3.locator(`select[name="${k}"]`).selectOption(v);
+  await e3.locator('button[type="submit"]').click();
+  await e3.getByText('Résolue', { exact: false }).waitFor();
+  assert.equal(await page.locator('#pieces').textContent(), '8');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -1,6 +1,6 @@
-// Affichage de la mission de Valchat : bouton, compteur de pièces, panneau des énigmes.
-// Les règles (énigmes disponibles, bonnes réponses, pièces) sont dans enigmes.js, testées à part.
-import { ENIGMES, REWARD, available, solve } from './enigmes.js';
+// Affichage du Cyber Escape Challenge (mission de Valchat) : bouton, compteur de pièces, panneau des énigmes.
+// Les règles (énigmes disponibles, bonnes réponses, pièces, aide graduée) sont dans enigmes.js, testées à part.
+import { ENIGMES, REWARD, available, solve, aide } from './enigmes.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,23 +17,26 @@ export function createMissionUI(game, { sceneId, onNew = () => {} }) {
     panel: $('mission'), close: $('mission-close'), list: $('mission-list'),
   };
   let known = new Set(available(sceneId()).map((e) => e.id));
-  const ordre = {}; // E2 : archives déjà cliquées, dans l'ordre
   const feedback = {}; // message sous chaque énigme
+  const erreurs = {}; // mauvaises réponses par énigme (aide graduée)
 
   const solved = (id) => game.get('enigmes').includes(id);
 
   function body(e) {
     if (solved(e.id)) return `<p class="enigme-ok">✓ Résolue : +${REWARD} pièces</p>`;
     const msg = feedback[e.id] ? `<p class="enigme-msg">${esc(feedback[e.id])}</p>` : '';
-    const indice = `<details class="enigme-indice"><summary>Indice</summary><p>${esc(e.indice)}</p></details>`;
-    if (e.type === 'ordre') {
-      const picked = ordre[e.id] ?? [];
-      const buttons = e.items.map((it) => `<button type="button" class="btn btn--choice" data-item="${it.id}"${picked.includes(it.id) ? ' disabled' : ''}>`
-        + `${picked.includes(it.id) ? `${picked.indexOf(it.id) + 1}. ` : ''}${esc(it.label)}</button>`).join('');
-      return `<div class="enigme-items">${buttons}</div>${msg}${indice}`;
+    const niveau = aide(erreurs[e.id] ?? 0);
+    const indice = `<details class="enigme-indice"${niveau === 'aucune' ? '' : ' open'}><summary>Indice</summary><p>${esc(e.indice)}</p></details>`;
+    const solution = niveau === 'solution' ? `<p class="enigme-solution">Solution accompagnée : ${esc(e.solutionTexte)}</p>` : '';
+    const valider = '<button type="submit" class="btn">Valider</button>';
+    if (e.type === 'relier') {
+      const choix = `<option value="">— choisir —</option>${e.options.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join('')}`;
+      const lignes = e.items.map((it) => `<label class="enigme-lien"><span>${esc(it.label)}</span>`
+        + `<select name="${it.id}" aria-label="${esc(it.label)}">${choix}</select></label>`).join('');
+      return `<form class="enigme-form enigme-form--relier">${lignes}${valider}</form>${msg}${indice}${solution}`;
     }
     return `<form class="enigme-form"><input type="text" name="reponse" autocomplete="off" aria-label="Réponse" placeholder="Votre réponse">`
-      + `<button type="submit" class="btn">Valider</button></form>${msg}${indice}`;
+      + `${valider}</form>${msg}${indice}${solution}`;
   }
 
   function render() {
@@ -46,6 +49,7 @@ export function createMissionUI(game, { sceneId, onNew = () => {} }) {
 
   function answer(id, value) {
     const r = solve(game, id, value);
+    if (!r.ok) erreurs[id] = (erreurs[id] ?? 0) + 1;
     feedback[id] = r.ok ? '' : 'Pas tout à fait… Relisez l’indice et réessayez.';
     refresh();
     render();
@@ -75,22 +79,13 @@ export function createMissionUI(game, { sceneId, onNew = () => {} }) {
 
   el.btn.addEventListener('click', (e) => { e.stopPropagation(); open(); });
   el.close.addEventListener('click', close);
-  el.panel.addEventListener('click', (e) => {
-    if (e.target === el.panel) { close(); return; }
-    const item = e.target.closest('button[data-item]');
-    if (!item) return;
-    const id = item.closest('[data-enigme]').dataset.enigme;
-    const picked = [...(ordre[id] ?? []), item.dataset.item];
-    ordre[id] = picked;
-    const total = ENIGMES.find((x) => x.id === id).items.length;
-    if (picked.length < total) { feedback[id] = ''; render(); return; }
-    ordre[id] = [];
-    answer(id, picked);
-  });
+  el.panel.addEventListener('click', (e) => { if (e.target === el.panel) close(); });
   el.panel.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target;
-    answer(form.closest('[data-enigme]').dataset.enigme, form.elements.reponse.value);
+    const id = form.closest('[data-enigme]').dataset.enigme;
+    const value = form.elements.reponse ? form.elements.reponse.value : Object.fromEntries(new FormData(form));
+    answer(id, value);
   });
 
   return { refresh, open, close, isOpen: () => !el.panel.hidden };
