@@ -46,3 +46,15 @@ test('les choix peuvent ajouter des courses : esquiver Connor ET cacher la Roue 
   const { games } = play([0, 2, 0, 0, 0, 0]);
   assert.deepEqual(games.filter((g) => g.endsWith('course')), ['s10-connor:course', 's10-connor:course']);
 });
+
+test('objectif 0 (démo, tests du navigateur) : chaque mini-jeu est gagné dès le départ', async () => {
+  const { createRunner } = await import('../../js/runner.js');
+  const { createFlyer } = await import('../../js/flyer.js');
+  const { createSnake } = await import('../../js/snake.js');
+  for (const create of [createRunner, createFlyer, createSnake]) {
+    const g = create({ seed: 1, goal: 0 });
+    g.press();
+    g.step(0.2);
+    assert.equal(g.state().phase, 'won', create.name);
+  }
+});

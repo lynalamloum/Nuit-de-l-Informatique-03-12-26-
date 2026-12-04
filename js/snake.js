@@ -67,6 +67,7 @@ export function createSnake({ seed = Date.now(), goal = 12, length = 3 } = {}) {
 
     step(dt) {
       if (s.phase !== 'running') return;
+      if (s.score >= goal) { s.phase = 'won'; return; } // objectif 0 : démo
       s.clock += dt;
       while (s.clock >= SNAKE.tick - 1e-9 && s.phase === 'running') {
         s.clock -= SNAKE.tick;
