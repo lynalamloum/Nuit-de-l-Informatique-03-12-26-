@@ -74,6 +74,7 @@ Delbot (reflechit) : Comment je fais pour leur rappeler ce qu'est la vraie valeu
 Valchat : L'algorithme temporel de Valentin Bouquet est instable, François. Vous devez injecter de l'énergie dans le moteur chronologique en misant vos premiers Jetons Mémoriels. J'ai pondéré les secteurs pour maximiser nos chances d'atteindre un point d'ancrage historique majeur lié à l'éducation libre.
 Delbot (sceptique) : Une roue de la fortune ? Tu me demandes de jouer l'avenir de l'éducation à la roulette ?!
 Valchat : Probabilité validée. Jackpot historique atteint : 10 décembre 2014 (Oslo). Attention toutefois : notre trajectoire spatio-temporelle traverse le tunnel sous la Manche. Connexion dégradée imminente…
+Jeu manche : Traversée sous la Manche : cinq événements avant Oslo. Valchat va perdre la connexion.
 `, { places: { Margaret: 78 }, fonds: ['2042-controle', '2038-frise'] }),
 
   scene('f04-oslo', 2014, "La lumière d'Oslo : le combat de Malala Yousafzai", `

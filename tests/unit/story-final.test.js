@@ -78,7 +78,7 @@ test('final : choix gardés (société, Connor, 2022, 2023, 2025), sans répliqu
 
 test('final : mini-jeux (serpent avec Margaret, « Rendre la nuit » en 2042, course avec Connor, vol au retour)', () => {
   const games = all.filter((st) => st.who === 'game' || st.who === 'minigame').map((st) => `${st.scene}:${st.game ?? st.id}`);
-  assert.deepEqual(games, ['f03-margaret:serpent', 'f08-2042:rendre-la-nuit', 'f10-connor:course', 'f10-connor:course', 'f14-retour:vol']);
+  assert.deepEqual(games, ['f03-margaret:serpent', 'f03-margaret:traversee', 'f08-2042:rendre-la-nuit', 'f10-connor:course', 'f10-connor:course', 'f14-retour:vol']);
 });
 
 test('final : chaque page du carnet est obtenue quelque part', () => {
