@@ -84,7 +84,7 @@ export const DECORS_2042 = {
   <path d="M0 560 Q400 540 800 566 T1600 552 L1600 610 Q1200 626 800 618 T0 612 Z" fill="url(#env-allee)"/>
   <g class="env-banc" transform="translate(700 520)"><rect x="0" y="20" width="120" height="10" rx="3" fill="#6b4a33"/><rect x="0" y="0" width="120" height="8" rx="3" fill="#7a573d"/>
     <rect x="10" y="30" width="8" height="24" fill="#2a2e3a"/><rect x="102" y="30" width="8" height="24" fill="#2a2e3a"/></g>
-  ${[90, 400, 760, 1100, 1440].map(lampadaire).join('')}
+  ${[90, 400, 760, 1100, 1440].map((x, i) => lampadaire(x, i)).join('')}
   <g class="env-insectes" transform="translate(440 380)">${repeat(14, (i) => `<g class="env-insecte" style="--i:${i % 9}"><path d="M0 0 q-7 -6 -9 1 q4 3 9 -1 q7 -6 9 1 q-4 3 -9 -1" fill="#f6ecd0"/></g>`)}</g>
   <g class="env-oiseaux">${repeat(7, (i) => `<path class="env-oiseau" d="M0 0 q8 -8 16 0 q8 -8 16 0" stroke="#2a2440" stroke-width="3" fill="none" style="--i:${i}"/>`)}</g>
   <g class="env-luciole"><circle r="14" fill="#d9ff6b" opacity=".35" filter="url(#env-flou-leger-ville-2042)"/><circle r="4" fill="#f2ffb8"/></g>

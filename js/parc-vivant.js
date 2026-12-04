@@ -24,7 +24,7 @@ export const ENSEIGNE_BARRAGE = 20;
 export const SEUILS = Object.freeze({ ciel: 30, energie: 60 }); // pollution ≤ 30 ; énergie ≥ 60
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, Math.round(v)));
-const lien = (a, b) => [a, b].sort().join('-');
+const lien = (a, b) => [a, b].sort((x, y) => x.localeCompare(y)).join('-');
 
 /** Parc de 2042 : tout est allumé, les faisceaux partent vers le ciel. */
 export function creerParc() {

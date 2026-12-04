@@ -21,9 +21,9 @@ export const LIEN_D = Object.freeze({
   'B-C': 'M470 600 Q780 520 1090 600',
 });
 export const SPHERES = Object.freeze({
-  l1: { x: 405, y: 372, label: 'Lampadaire 1 : faire pivoter la tête, régler l’interrupteur' },
-  l2: { x: 745, y: 372, label: 'Lampadaire 2 : faire pivoter la tête, régler l’interrupteur' },
-  l3: { x: 1005, y: 372, label: 'Lampadaire 3 : faire pivoter la tête, régler l’interrupteur' },
+  l1: { x: 380, y: 495, label: 'Lampadaire 1 : faire pivoter la tête, régler l’interrupteur' },
+  l2: { x: 720, y: 495, label: 'Lampadaire 2 : faire pivoter la tête, régler l’interrupteur' },
+  l3: { x: 980, y: 495, label: 'Lampadaire 3 : faire pivoter la tête, régler l’interrupteur' },
   enseigne: { x: 742, y: 252, label: 'Enseigne lumineuse : baisser le variateur' },
   bureaux: { x: 1150, y: 262, label: 'Bureaux vides : éteindre les fenêtres' },
   corridor: { x: 470, y: 548, label: 'Corridor écologique : relier les zones naturelles' },
@@ -244,7 +244,7 @@ const place = (svg, x, y, w, h) => svg.replace('<svg ', `<svg x="${x}" y="${y}" 
 
 /** Scène complète du parc de 2042, à l'état de départ. */
 export function parcSVG() {
-  const lampes = LAMPES.map(lampadaire).join('');
+  const lampes = LAMPES.map((id) => lampadaire(id)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Le parc de 2042, en pleine nuit">
 ${defs()}${ciel()}${ville()}${sol()}${faune()}${corridor()}${lampes}${passant()}
 <g id="pv-famille">

@@ -119,7 +119,7 @@ for (const [nom, viewport] of [['ordi', { width: 1366, height: 768 }], ['télép
       await page.click(`.pv-zone[data-zone="${b}"]`);
     }
     assert.equal(await page.locator('.pv-lucioles.is-actif').count(), 2);
-    assert.match(await page.locator('#parc-vue svg').getAttribute('class'), /has-herisson/);
+    assert.match(await page.locator('#parc-vue > svg').getAttribute('class'), /has-herisson/);
 
     // 6. Cassiopée
     await sphere(page, 'ciel');

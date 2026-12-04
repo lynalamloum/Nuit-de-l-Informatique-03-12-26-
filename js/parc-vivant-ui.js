@@ -175,7 +175,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     choixZone = null;
     if (r.ok) { s = r.etat; dire('Passage ouvert : les lucioles et les papillons de nuit circulent à nouveau.'); return; }
     if (r.obstacles[0] === 'distance') { dire('Ces deux zones ne sont pas voisines : passe par la mare.'); return; }
-    const flash = q(`.pv-lien[data-lien="${[a, z].sort().join('-')}"]`);
+    const flash = q(`.pv-lien[data-lien="${[a, z].sort((x, y) => x.localeCompare(y)).join('-')}"]`);
     flash?.classList.add('is-bloque');
     r.obstacles.forEach((o) => q(o === 'enseigne' ? '#pv-enseigne' : `.pv-lampe[data-lampe="${o}"]`)?.classList.add('is-obstacle'));
     setTimeout(() => qa('.is-obstacle, .is-bloque').forEach((n) => n.classList.remove('is-obstacle', 'is-bloque')), 2400);
