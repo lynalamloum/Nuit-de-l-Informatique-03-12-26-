@@ -185,7 +185,7 @@ test('la touche Entrée fait aussi avancer le dialogue', async () => {
 test('sans ?scene, le jeu commence au prologue 2026 de la Nuit de l’Info', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
   await page.waitForFunction(() => document.body.dataset.year === '2026');
-  await page.locator('[data-crowd="etudiant1"] .crowd-say').getByText('défi cybersécurité', { exact: false }).waitFor();
+  await page.locator('[data-crowd="etudiant-1"] .crowd-say').getByText('défi cybersécurité', { exact: false }).waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });
