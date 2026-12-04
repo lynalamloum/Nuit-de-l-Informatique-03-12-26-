@@ -7,9 +7,10 @@
 //   [A] Nom : réplique             réplique affichée seulement si l'option A du dernier choix a été prise
 //   [variable=valeur] Nom : …      réplique affichée seulement si la variable a cette valeur
 //   Nom : réplique [effets]         effets appliqués quand la réplique s'affiche
+//   Jeu : consigne                 lance le mini-jeu de course de Delbo (js/runner.js)
 // Une option écrite entre « » est ensuite dite par Delbot (si elle est choisie).
 
-const SPEAKERS = { Delbot: 'delbo', Valchat: 'valchat', Narration: 'narration' };
+const SPEAKERS = { Delbot: 'delbo', Valchat: 'valchat', Narration: 'narration', Jeu: 'game' };
 const POSITIONS = { 1: [78], 2: [20, 80], 3: [15, 50, 85] };
 
 const slug = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '')
