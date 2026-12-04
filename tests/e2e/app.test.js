@@ -48,7 +48,11 @@ const box = (page, sel) => page.locator(sel).boundingBox();
 // Clique sur « Continuer » jusqu'à ce que `sel` soit visible (max `n` clics).
 async function nextUntil(page, sel, n = 12) {
   const target = page.locator(sel);
-  for (let i = 0; i < n && !(await target.isVisible()); i++) await page.click('#next');
+  for (let i = 0; i < n && !(await target.isVisible()); i++) {
+    // un choix bloque « Continuer » : on prend la première option (sauf si c'est le choix qu'on attend)
+    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    else await page.click('#next');
+  }
   return target.isVisible();
 }
 
@@ -199,8 +203,78 @@ test('histoire complète dans l’ordre du PDF, du prologue à l’épilogue', a
     const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
     assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(year));
   }
-  for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) await page.click('#next');
+  for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) {
+    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    else await page.click('#next');
+  }
   await page.locator('#terminal').getByText('Fondu au noir', { exact: false }).first().waitFor();
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------- Choix, retour en arrière, mise en scène ----------
+
+test('choix 1 : trois boutons, un clic choisit et l’histoire continue', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte1-2046');
+  assert.ok(await nextUntil(page, '#choices', 80), 'les choix apparaissent');
+  assert.equal(await page.locator('#choices button').count(), 3);
+  assert.equal(await page.locator('#next').isVisible(), false, 'pas de « Continuer » pendant un choix');
+  await page.locator('#choices').getByText('Comment Delbot répond-il à Connor', { exact: false }).waitFor();
+  await page.locator('#choices button').first().click();
+  assert.equal(await page.locator('#choices').isVisible(), false);
+  assert.equal(await page.locator('body').getAttribute('data-confiance-connor'), '1');
+  await page.locator('[data-crowd="connor"] .crowd-say').getByText('déclaration extraordinaire', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('choix 4, option C : la réplique spéciale de Connor s’affiche', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte7-2038');
+  assert.ok(await nextUntil(page, '#choices', 80));
+  await page.locator('#choices button').nth(2).click();
+  await page.locator('[data-crowd="connor"] .crowd-say').getByText('Vous avez raison de poser la question', { exact: false }).waitFor();
+  await ctx.close();
+});
+
+test('« Retour » revient à la réplique précédente, et annule un choix', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte1-2046');
+  assert.equal(await page.locator('#back').isDisabled(), true, 'rien avant la première réplique');
+  assert.ok(await nextUntil(page, '#choices', 80));
+  await page.locator('#choices button').first().click();
+  await page.click('#back');
+  assert.ok(await page.locator('#choices').isVisible(), 'le choix revient');
+  assert.equal(await page.locator('body').getAttribute('data-confiance-connor'), '0');
+  await page.click('#back');
+  assert.equal(await page.locator('#choices').isVisible(), false);
+  await page.locator('[data-crowd="connor"] .crowd-say').getByText('apprentissage', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('« Retour » au début d’une époque ramène à l’époque d’avant', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 });
+  await goTo2034(page);
+  await page.click('#back');
+  await page.waitForFunction(() => document.body.dataset.year === '2014');
+  await ctx.close();
+});
+
+test('prologue : les photos des locaux défilent toutes seules, sans cliquer', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
+  const shown = () => page.locator('#decor img.is-shown').getAttribute('src');
+  const first = await shown();
+  assert.match(first, /assets\/decors\/nuit-info-/);
+  await page.waitForFunction((src) => document.querySelector('#decor img.is-shown')?.getAttribute('src') !== src, first, { timeout: 12000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('Connor et Valentin ont leurs images ; Delbo passe derrière quand un autre parle', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '');
+  assert.match(await page.locator('[data-crowd="valentin"] img').getAttribute('src'), /assets\/valentin\//);
+  // l'étudiant parle en premier : Delbo est en retrait
+  assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), true);
+  assert.ok(await nextUntil(page, '#bubble'));
+  assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), false, 'Delbo devant quand il parle');
   await ctx.close();
 });

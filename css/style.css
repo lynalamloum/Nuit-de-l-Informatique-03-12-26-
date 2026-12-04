@@ -64,6 +64,17 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .decor, .decor svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .scene.is-entering .decor { animation: scene-in 900ms cubic-bezier(.2,.8,.2,1); }
 @keyframes scene-in { from { transform: scale(1.12); filter: blur(6px) saturate(2); opacity: 0; } }
+/* Le décor dessiné dérive lentement : la scène n'est jamais tout à fait immobile */
+.decor svg { animation: drift 24s ease-in-out infinite alternate; transform-origin: 50% 80%; }
+@keyframes drift { to { transform: scale(1.06) translateX(-1.5%); } }
+/* Photos des locaux (2026) : fondu enchaîné + lent zoom (effet « Ken Burns ») */
+.decor .photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 1.2s ease;
+  animation: ken-burns 14s ease-in-out infinite alternate;
+}
+.decor .photo.is-shown { opacity: 1; }
+@keyframes ken-burns { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-2%, -1%); } }
 
 .scene-head {
   position: absolute; top: 10px; left: 12px; right: 12px;
@@ -91,6 +102,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
   display: flex; align-items: flex-end;
 }
 .delbo img { height: 100%; width: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
+/* Delbo passe en retrait quand il ne parle pas, et respire doucement */
+.delbo { transition: transform .5s ease, filter .5s ease, z-index 0s .25s; transform-origin: 50% 100%; }
+.delbo.is-back { transform: translateX(-50%) scale(.82); filter: brightness(.72) saturate(.8); z-index: 0; }
+.delbo img { animation: breathe 5s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes breathe { 50% { transform: scaleY(1.012) translateY(-1px); } }
 .delbo.is-speaking img { animation: talk 420ms ease; }
 @keyframes talk { 30% { transform: translateY(-6px) scale(1.02); } }
 /* Si l'image de la pose manque : silhouette de remplacement */
@@ -148,6 +164,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
   filter: saturate(.7) brightness(.9);
 }
 .figurant svg { height: 100%; width: auto; }
+/* Personnages dessinés (Connor, Valentin) : plus grands, mêmes règles de retrait */
+.figurant--sprite { height: 66%; }
+.figurant--sprite .sprite { height: 100%; width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); animation: breathe 5.5s ease-in-out infinite; transform-origin: 50% 100%; }
 .figurant.is-speaking { opacity: 1; filter: none; z-index: 3; animation: talk 420ms ease; }
 /* Quand un figurant parle, sa couche passe devant Delbo (z 2) pour que sa bulle ne soit pas cachée. */
 .crowd:has(.is-speaking) { z-index: 3; }
@@ -163,6 +182,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .crowd-say b { display: block; font-size: .75em; color: #7a5b00; }
 @media (orientation: portrait), (max-width: 700px) {
   .figurant { height: 38%; }
+  .figurant--sprite { height: 58%; }
   .crowd-say { max-width: 62vw; }
 }
 
@@ -188,7 +208,16 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .line.is-typing::after { content: "▋"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
 @keyframes blink { 50% { opacity: 0; } }
 
-.controls { display: flex; gap: 10px; justify-content: flex-end; padding: 10px 16px 14px; flex-wrap: wrap; }
+.controls { display: flex; gap: 10px; justify-content: flex-end; align-items: flex-start; padding: 10px 16px 14px; flex-wrap: wrap; }
+.btn--back { margin-right: auto; background: #2a3a31; color: var(--term-fg); box-shadow: 0 4px 0 #13201a; }
+.btn--back:disabled { opacity: .4; cursor: default; }
+.choices { display: flex; flex-direction: column; gap: 8px; flex: 1 1 320px; max-width: 760px; }
+.choices-q { margin: 0; color: var(--accent); font: 700 15px var(--font-term); }
+.choices .btn--choice { text-align: left; font-size: 14px; line-height: 1.35; white-space: normal; background: #fffbe6; color: var(--ink); box-shadow: 0 4px 0 #a07a1a; }
+.line--choice { color: var(--accent); font-weight: 700; }
+.line--choice::before { content: "? "; }
+.line--answer { color: #fff; }
+.line--answer::before { content: "→ "; color: var(--accent); }
 
 /* ===== Boutons + transitions au clic ===== */
 .btn {
