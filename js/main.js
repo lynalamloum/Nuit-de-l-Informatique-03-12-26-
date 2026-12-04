@@ -6,7 +6,8 @@ import { WHEEL_YEARS, indexOfYear, computeTargetRotation, travelDirection } from
 import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
-import { createGameState } from './game-state.js';
+import { createGameState, loadGameState, hasSave } from './game-state.js';
+import { menuItems, showAccueil, savedStart, readReduce, writeReduce } from './accueil.js';
 import { poseFor, idlePose, spriteFor, decorImages, decorFocus } from './staging.js';
 import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
 import { vueNuitSVG } from './rendre-la-nuit-svg.js';
@@ -17,7 +18,9 @@ import { createMissionUI } from './mission-ui.js';
 import { createMiniGamesUI } from './minijeux-ui.js';
 
 const $ = (id) => document.getElementById(id);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = (() => { try { return localStorage; } catch { return null; } })(); // null si le navigateur le bloque
+let reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || readReduce(store);
+if (readReduce(store)) document.documentElement.dataset.reduce = '';
 const cssMs = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const restartAnim = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
@@ -29,8 +32,11 @@ const el = {
   overlay: $('wheel-overlay'), disc: $('wheel-disc'), caption: $('wheel-caption'),
 };
 
-const startId = startSceneFrom(location.search, SCENES, START_SCENE);
-const game = createGameState({ startScene: startId });
+// ?charger=1 (bouton « Charger une partie ») : reprend la partie sauvegardée.
+const loading = new URLSearchParams(location.search).has('charger') && store && hasSave(store);
+const game = loading ? loadGameState(store, { startScene: START_SCENE }) : createGameState({ startScene: START_SCENE });
+const startId = loading ? savedStart(game.snapshot(), SCENES, START_SCENE) : startSceneFrom(location.search, SCENES, START_SCENE);
+game.nextScene(startId);
 const engine = createStoryEngine(SCENES, startId, { game });
 const carnet = createCarnetUI(game);
 const mission = createMissionUI(game, {
@@ -91,6 +97,7 @@ function renderScene(scene) {
   }).join('');
   restartAnim(el.scene, 'is-entering');
   logLine('sep', `── ${scene.year} · ${scene.title} ──`);
+  if (store) game.save(store); // sauvegarde à chaque nouvelle scène (« Charger une partie »)
   setPose('default');
   envStage.enter(scene);
 }
@@ -479,6 +486,8 @@ el.back.addEventListener('click', goBack);
 el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
+  if (carnet.isOpen() && !acc.root.hidden) { if (e.key === 'Escape') carnet.close(); return; }
+  if (!acc.root.hidden) { accueilKey(e); return; }
   if (miniGames.isOpen()) { miniGames.key(e); return; }
   if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
   if (parc.isOpen()) { parc.key(e); return; } // le mini-jeu de 2042 garde ses touches
@@ -496,5 +505,83 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-renderScene(engine.scene());
-renderStep(engine.step());
+/* ---------- Écran d'accueil ---------- */
+const acc = { root: $('accueil'), menu: $('accueil-menu'), panel: $('accueil-panneau') };
+let accTimer = null;
+let started = false;
+
+function startGame() {
+  if (started) return;
+  started = true;
+  renderScene(engine.scene());
+  renderStep(engine.step());
+}
+
+function accPanel(html) {
+  acc.panel.innerHTML = html;
+  acc.panel.hidden = false;
+}
+
+const ACTIONS = {
+  nouvelle() {
+    clearInterval(accTimer);
+    acc.root.hidden = true;
+    startGame();
+    el.next.focus({ preventScroll: true });
+  },
+  charger() { location.search = '?charger=1'; },
+  parametres() {
+    accPanel(`<h2>Paramètres</h2>
+      <label><input type="checkbox" id="opt-reduce"${reduced ? ' checked' : ''}> Réduire les animations (roue, tremblement, zoom)</label>
+      <label>Langue <select disabled aria-label="Langue"><option>Français</option><option>English (bientôt)</option></select></label>`);
+    $('opt-reduce').addEventListener('change', (e) => {
+      reduced = e.target.checked || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      writeReduce(store, e.target.checked);
+      if (e.target.checked) document.documentElement.dataset.reduce = '';
+      else delete document.documentElement.dataset.reduce;
+    });
+  },
+  archives() { carnet.open(); },
+  credits() {
+    accPanel(`<h2>Crédits</h2>
+      <p>« 2046 : Les archives de l'oubli », un jeu de l'équipe LYNA pour la Nuit de l'Info 2026, Université Paris Nanterre.</p>
+      <p>Scénario, dialogues et illustrations : l'équipe. Les sources des archives historiques sont dans le carnet.</p>`);
+  },
+  quitter() {
+    accPanel('<h2>À bientôt !</h2><p>Merci d\'avoir joué. Vous pouvez fermer cet onglet.</p>');
+    window.close();
+  },
+};
+
+function openAccueil() {
+  acc.menu.innerHTML = menuItems({ hasSave: Boolean(store && hasSave(store)) }).map((m) =>
+    `<button type="button" class="accueil-btn" data-menu="${m.id}"${m.disabled ? ' disabled' : ''}>`
+    + `<span class="accueil-icone" aria-hidden="true">${m.icon}</span>${m.label}</button>`).join('');
+  acc.root.hidden = false;
+  acc.menu.querySelector('button').focus({ preventScroll: true });
+  let i = 0;
+  const photos = acc.root.querySelectorAll('.accueil-fond .photo');
+  accTimer = setInterval(() => {
+    photos[i].classList.remove('is-shown');
+    i = (i + 1) % photos.length;
+    photos[i].classList.add('is-shown');
+  }, 7000);
+}
+
+acc.menu.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-menu]');
+  if (b && !b.disabled) ACTIONS[b.dataset.menu]();
+});
+
+/** Clavier sur l'accueil : flèches haut/bas entre les boutons (Entrée les active). */
+function accueilKey(e) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const btns = [...acc.menu.querySelectorAll('button:not(:disabled)')];
+  const at = btns.indexOf(document.activeElement);
+  const next = e.key === 'ArrowDown' ? at + 1 : at - 1 + btns.length;
+  btns[next % btns.length].focus();
+}
+
+if (showAccueil(location.search)) openAccueil();
+else startGame();

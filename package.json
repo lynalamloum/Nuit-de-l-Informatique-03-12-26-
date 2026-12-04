@@ -5,14 +5,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "vitest run --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage-artifacts",
-    "test:node": "node --test \"tests/unit/**/*.test.js\"",
+    "test": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage-artifacts/lcov.info \"tests/unit/**/*.test.js\"",
     "test:e2e": "node --test \"tests/e2e/**/*.test.js\"",
     "start": "python3 -m http.server 8080"
   },
   "devDependencies": {
-    "playwright": "^1.50.0",
-    "vitest": "^2.1.0",
-    "@vitest/coverage-v8": "^2.1.0"
+    "playwright": "^1.50.0"
   }
 }
