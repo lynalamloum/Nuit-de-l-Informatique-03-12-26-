@@ -58,6 +58,16 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
       if (!(name in NUMBER_RANGES)) throw new Error(`${name} n’est pas un nombre`);
       return game.setVariable(name, vars[name] + delta);
     },
+
+    /** Débloque une archive. Renvoie true si elle est nouvelle, false si déjà là. */
+    unlockArchive(id) {
+      if (typeof id !== 'string' || id === '') throw new Error('Identifiant d’archive vide');
+      if (vars.archives.includes(id)) return false;
+      vars.archives.push(id);
+      return true;
+    },
+
+    hasArchive: (id) => vars.archives.includes(id),
   };
   return game;
 }
