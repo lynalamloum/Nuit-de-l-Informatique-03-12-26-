@@ -169,7 +169,7 @@ function playRunner(text) {
     logLine('answer', r.skipped ? 'Course passée.' : `Course réussie : ${r.score} points (record ${r.best}).`);
     busy = false;
     handle(engine.next());
-  });
+  }).catch((err) => { busy = false; updateControls(); console.error(err); });
 }
 
 /* ---------- Choix et retour en arrière ---------- */
