@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGameState } from '../../js/game-state.js';
+import { createGameState, loadGameState, hasSave, clearSave, SAVE_KEY } from '../../js/game-state.js';
 
 // --- État initial (bible §9 « Variables minimales ») ---
 
@@ -176,4 +176,99 @@ test('applyEffects sans effet ne change rien', () => {
   g.applyEffects();
   g.applyEffects({});
   assert.deepEqual(g.variables(), createGameState().variables());
+});
+
+// --- Sauvegarde (stockage local, bible annexe §7) ---
+
+/** Faux localStorage pour les tests. */
+function fakeStorage(initial = {}) {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (k) => (k in data ? data[k] : null),
+    setItem: (k, v) => { data[k] = String(v); },
+    removeItem: (k) => { delete data[k]; },
+  };
+}
+
+test('save puis loadGameState retrouve la scène, les variables et les archives', () => {
+  const storage = fakeStorage();
+  const g = createGameState();
+  g.nextScene('acte3_2018');
+  g.setVariable('confianceMina', 2);
+  g.setVariable('visionProgres', 'prudence');
+  g.unlockArchive('malala-2014');
+  g.save(storage);
+
+  const back = loadGameState(storage);
+  assert.equal(back.currentScene(), 'acte3_2018');
+  assert.deepEqual(back.variables(), g.variables());
+});
+
+test('la sauvegarde est du JSON sous une seule clé', () => {
+  const storage = fakeStorage();
+  createGameState().save(storage);
+  assert.deepEqual(Object.keys(storage.data), [SAVE_KEY]);
+  assert.doesNotThrow(() => JSON.parse(storage.data[SAVE_KEY]));
+});
+
+test('sans sauvegarde, loadGameState démarre une nouvelle partie', () => {
+  const g = loadGameState(fakeStorage(), { startScene: 'intro-2014' });
+  assert.equal(g.currentScene(), 'intro-2014');
+  assert.deepEqual(g.variables(), createGameState().variables());
+});
+
+test('une sauvegarde abîmée ne bloque pas le jeu : nouvelle partie', () => {
+  const g = loadGameState(fakeStorage({ [SAVE_KEY]: '{pas du json' }));
+  assert.equal(g.currentScene(), 'prologue_2026');
+});
+
+test('une sauvegarde trafiquée est remise dans les bornes', () => {
+  const storage = fakeStorage({
+    [SAVE_KEY]: JSON.stringify({
+      currentScene: 'acte2_2042',
+      variables: { confianceConnor: 99, visionProgres: 'chaos', archives: ['a', 'a', 'b'], inconnue: 1 },
+    }),
+  });
+  const g = loadGameState(storage);
+  assert.equal(g.currentScene(), 'acte2_2042');
+  assert.equal(g.get('confianceConnor'), 3);
+  assert.equal(g.get('visionProgres'), 'equilibre');
+  assert.deepEqual(g.get('archives'), ['a', 'b']);
+});
+
+test('hasSave et clearSave', () => {
+  const storage = fakeStorage();
+  assert.equal(hasSave(storage), false);
+  createGameState().save(storage);
+  assert.equal(hasSave(storage), true);
+  clearSave(storage);
+  assert.equal(hasSave(storage), false);
+});
+
+test('si le stockage est indisponible (navigation privée), rien ne plante', () => {
+  const broken = {
+    getItem() { throw new Error('bloqué'); },
+    setItem() { throw new Error('bloqué'); },
+    removeItem() { throw new Error('bloqué'); },
+  };
+  assert.equal(createGameState().save(broken), false);
+  assert.equal(loadGameState(broken).currentScene(), 'prologue_2026');
+  assert.equal(hasSave(broken), false);
+  assert.doesNotThrow(() => clearSave(broken));
+});
+
+test('setVariable refuse un nombre qui n’en est pas un', () => {
+  const g = createGameState();
+  assert.throws(() => g.setVariable('confianceConnor', 'beaucoup'), /nombre/);
+  assert.equal(g.get('confianceConnor'), 0);
+});
+
+test('une archive invalide dans la sauvegarde n’efface pas les autres', () => {
+  const storage = fakeStorage({
+    [SAVE_KEY]: JSON.stringify({ variables: { archives: ['a', '', 42, 'b'], confianceMina: 'x' } }),
+  });
+  const g = loadGameState(storage);
+  assert.deepEqual(g.get('archives'), ['a', 'b']);
+  assert.equal(g.get('confianceMina'), 0);
 });
