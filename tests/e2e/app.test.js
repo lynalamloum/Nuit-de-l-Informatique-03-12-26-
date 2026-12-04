@@ -57,10 +57,11 @@ async function nextUntil(page, sel, n = 12) {
   return target.isVisible();
 }
 
-// Un pas dans l'histoire : gagne un mini-jeu, passe « Rendre la nuit », prend le 1er choix, ou « Continuer ».
+// Un pas dans l'histoire : gagne un mini-jeu, passe « Rendre la nuit » ou la traversée, prend le 1er choix, ou « Continuer ».
 async function step(page) {
   if (await page.locator('#runner').isVisible()) await winRace(page);
   else if (await page.locator('#minigame').isVisible()) await page.click('#mg-skip');
+  else if (await page.locator('#traversee').isVisible()) await page.click('#tr-next');
   else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
   else await page.click('#next');
 }
@@ -527,6 +528,48 @@ test('2018 : le décor change au bon moment, et l’expression de Delbot change 
   }
   assert.notEqual(await page.locator('#decor').getAttribute('data-decor'), 'assets/decors/2018-lancement.jpg');
   assert.ok(poses.size >= 3, `expressions vues : ${[...poses]}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('traversée sous la Manche : remous, tunnel sombre, contrôle en anglais, retour en français, défi bilingue', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret&objectif=0');
+  for (let i = 0; i < 40 && !(await page.locator('#traversee').isVisible()); i++) await step(page);
+  const tr = page.locator('#traversee');
+  assert.ok(await tr.isVisible(), 'la traversée s’ouvre avant Oslo');
+  const html = page.locator('html');
+  // 🌊 remous : l'écran tremble
+  assert.equal(await tr.getAttribute('data-evenement'), 'remous');
+  assert.ok(await page.locator('.app.is-shaking').count());
+  // 🌑 tunnel : mode sombre
+  await page.click('#tr-next');
+  assert.equal(await tr.getAttribute('data-evenement'), 'tunnel');
+  assert.equal(await html.getAttribute('data-tunnel'), '');
+  // 🇬🇧 contrôle britannique : l'interface passe en anglais
+  await page.click('#tr-next');
+  assert.equal(await html.getAttribute('lang'), 'en');
+  assert.equal(await page.locator('#next').textContent(), 'Continue ▸');
+  assert.equal(await page.locator('#carnet-btn [data-i18n]').textContent(), 'Notebook');
+  assert.equal(await page.locator('#tr-title').textContent(), '🚄 Crossing the Channel');
+  // 🇫🇷 retour côté français : français et lumière reviennent
+  await page.click('#tr-next');
+  assert.equal(await html.getAttribute('lang'), 'fr');
+  assert.equal(await html.getAttribute('data-tunnel'), null);
+  assert.equal(await page.locator('#next').textContent(), 'Continuer ▸');
+  // 🎲 pause en famille : défi bilingue hors connexion, une pièce par bonne réponse
+  await page.click('#tr-next');
+  const quiz = page.locator('#tr-quiz');
+  await quiz.locator('input[name="q1"]').fill('School');
+  await quiz.locator('input[name="q2"]').fill('livre');
+  await quiz.locator('input[name="q3"]').fill('freedom');
+  await quiz.locator('button[type="submit"]').click();
+  await quiz.getByText('2 / 3', { exact: false }).waitFor();
+  assert.equal(await page.locator('#pieces').textContent(), '2');
+  await quiz.locator('button[type="submit"]').click(); // pas de pièces en double
+  assert.equal(await page.locator('#pieces').textContent(), '2');
+  await page.click('#tr-next'); // « Arriver à Oslo »
+  assert.equal(await tr.isVisible(), false);
+  assert.ok(await nextUntil(page, '#travel', 4), 'la roue vers Oslo est proposée');
   assert.deepEqual(errors, []);
   await ctx.close();
 });

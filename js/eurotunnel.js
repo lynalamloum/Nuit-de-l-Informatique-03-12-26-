@@ -82,7 +82,7 @@ export const PIECES_QUIZ = 1; // par bonne réponse, une seule fois
 export const QUIZ = [
   { id: 'q1', question: 'Comment dit-on « école » en anglais ?', reponses: ['school', 'theschool'], solution: 'school' },
   { id: 'q2', question: 'Comment dit-on « livre » en anglais ?', reponses: ['book', 'abook', 'thebook'], solution: 'book' },
-  { id: 'q3', question: 'Comment dit-on « liberté » en anglais ?', reponses: ['freedom', 'liberty'], solution: 'freedom (ou liberty)' },
+  { id: 'q3', question: 'Comment dit-on « liberté » en anglais ?', reponses: ['freedom', 'liberty'], solution: 'freedom ou liberty' },
 ];
 export function verifierQuiz(question, reponse) {
   return question.reponses.includes(normalize(reponse));
