@@ -7,7 +7,9 @@ import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
 import { createGameState } from './game-state.js';
-import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
+import { poseFor, idlePose, spriteFor, decorImages, decorFocus } from './staging.js';
+import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
+import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createParcUI } from './parc-vivant-ui.js';
 import { createEnvStage } from './env-scene.js';
 import { createCarnetUI } from './carnet-ui.js';
@@ -80,11 +82,12 @@ function renderScene(scene) {
   el.year.textContent = scene.year;
   restartAnim(el.year, 'bump');
   el.title.textContent = scene.title;
-  showDecor(scene);
+  decorKey = null;
+  showDecor(scene, scene.steps?.[0]);
   el.crowd.innerHTML = (scene.crowd ?? []).map((c, i) => {
-    const dir = spriteDir(c.id);
-    const look = dir ? `<img class="sprite" alt="${c.name}" src="${dir}/${idlePose(c.id, tick)}.png">` : figurantSVG(i);
-    return `<div class="figurant${dir ? ' figurant--sprite' : ''}" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${look}</div>`;
+    const src = spriteFor(c.id, idlePose(c.id, tick));
+    const look = src ? `<img class="sprite" alt="${c.name}" src="${src}">` : figurantSVG(i);
+    return `<div class="figurant${src ? ' figurant--sprite' : ''}" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${look}</div>`;
   }).join('');
   restartAnim(el.scene, 'is-entering');
   logLine('sep', `── ${scene.year} · ${scene.title} ──`);
@@ -92,21 +95,42 @@ function renderScene(scene) {
   envStage.enter(scene);
 }
 
-/* ---------- Décor : photos qui défilent toutes seules (2026), sinon décor dessiné ---------- */
+/* ---------- Décor : plusieurs images qui défilent (fondu + lent zoom), sinon décor dessiné ---------- */
+// « Décor : … » dans le script met une image en avant à la bonne réplique ; le diaporama repart de là.
 let slideTimer = null;
-function showDecor(scene) {
+let decorKey = null;
+let decorShown = null;
+let lastFocus = null; // l'image demandée par la réplique précédente
+function showSlide(i) {
+  const imgs = el.decor.querySelectorAll('.photo');
+  imgs.forEach((img, k) => img.classList.toggle('is-shown', k === i));
+  decorShown = i;
+  el.decor.dataset.decor = imgs[i].getAttribute('src'); // tests e2e
+}
+function startSlides() {
   clearInterval(slideTimer);
-  const photos = decorImages(scene);
-  if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); return; }
-  el.decor.innerHTML = photos.map((src, i) =>
-    `<img class="photo${i === 0 ? ' is-shown' : ''}" src="${src}" alt="">`).join('');
-  let i = 0;
   slideTimer = setInterval(() => {
-    const imgs = el.decor.querySelectorAll('.photo');
-    imgs[i].classList.remove('is-shown');
-    i = (i + 1) % imgs.length;
-    imgs[i].classList.add('is-shown');
+    const n = el.decor.querySelectorAll('.photo').length;
+    if (n > 1) showSlide((decorShown + 1) % n);
   }, SLIDE_MS);
+}
+function showDecor(scene, step) {
+  const photos = decorImages(scene);
+  const key = `${scene.id}|${photos.join()}`;
+  if (key !== decorKey) {
+    decorKey = key;
+    lastFocus = null;
+    clearInterval(slideTimer);
+    if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); el.decor.dataset.decor = scene.theme; return; }
+    el.decor.innerHTML = photos.map((src) => `<img class="photo" src="${src}" alt="">`).join('');
+    showSlide(0);
+    startSlides();
+  }
+  const wanted = decorFocus(step);
+  if (wanted === lastFocus) return; // même « Décor : … » qu'avant : on laisse défiler
+  lastFocus = wanted;
+  const i = photos.indexOf(wanted);
+  if (i !== -1 && i !== decorShown) { showSlide(i); startSlides(); }
 }
 
 /* ---------- Poses « au repos » : les personnages bougent sans qu'on clique ---------- */
@@ -116,7 +140,7 @@ let tick = 0;
 setInterval(() => {
   tick += 1;
   el.crowd.querySelectorAll('.figurant--sprite:not(.is-speaking) .sprite').forEach((img) => {
-    img.src = `${spriteDir(img.parentElement.dataset.crowd)}/${idlePose(img.parentElement.dataset.crowd, tick)}.png`;
+    img.src = spriteFor(img.parentElement.dataset.crowd, idlePose(img.parentElement.dataset.crowd, tick));
   });
   if (!el.delbo.classList.contains('is-speaking')) setPose(idlePose('delbo', tick));
 }, IDLE_MS);
@@ -133,6 +157,7 @@ function clearSpeakers() {
 
 function renderStep(step) {
   clearSpeakers();
+  showDecor(engine.scene(), step);
   contempler(envStage.step(engine.scene(), step));
   switch (step.who) {
     case 'delbo':
@@ -155,7 +180,7 @@ function renderStep(step) {
       fig.append(say);
       fitCrowdBubble(fig, say);
       const sprite = fig.querySelector('.sprite');
-      if (sprite) sprite.src = `${spriteDir(step.crowd)}/${poseFor(step)}.png`;
+      if (sprite) sprite.src = spriteFor(step.crowd, poseFor(step));
       restartAnim(fig, 'is-speaking');
       break;
     }
@@ -169,7 +194,8 @@ function renderStep(step) {
       break;
     case 'minigame':
       logLine('narration', step.text);
-      playParc();
+      if (step.id === 'parc-vivant') playParc(); // partie Environnement (?scene=environnement-2042)
+      else openMinigame(); // « Jeu nuit » de la version finale
       break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
@@ -233,7 +259,7 @@ function choose(key) {
 }
 
 function goBack() {
-  if (busy || parc.isOpen() || miniGames.isOpen()) return;
+  if (busy || minigameOpen || parc.isOpen() || miniGames.isOpen()) return;
   typer?.skip();
   const r = engine.back();
   if (!r) return;
@@ -275,7 +301,7 @@ addEventListener('resize', () => {
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {
-  if (busy || pendingTravel || parc.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
+  if (busy || pendingTravel || minigameOpen || parc.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
   if (typer && !typer.isDone()) { typer.skip(); return; }
   handle(engine.next());
 }
@@ -385,6 +411,64 @@ function contempler(ms) {
   setTimeout(() => { busy = false; el.next.disabled = false; updateControls(); }, ms);
 }
 
+/* ---------- Mini-jeu « Rendre la nuit » (2042) ---------- */
+// Remplace un choix d'éclairage A/B/C : « Valider » écrit equilibreNuit (0 à 4,
+// un point par indicateur au-dessus de son seuil). « Passer » ne change rien.
+const mg = {
+  root: $('minigame'), form: $('mg-form'), view: $('mg-view'), gauges: $('mg-gauges'),
+  hint: $('mg-hint'), skip: $('mg-skip'), done: $('mg-done'),
+};
+const GAUGES = [
+  ['securite', '🛡️ Sécurité'], ['biodiversite', '🦋 Biodiversité'],
+  ['etoiles', '✨ Étoiles visibles'], ['energie', "⚡ Économie d'énergie"],
+];
+let minigameOpen = false;
+
+function lireReglages() {
+  const f = mg.form.elements;
+  return {
+    zones: Object.fromEntries(ZONES.map((z) => [z, f[z].checked])),
+    orientation: f.orientation.value,
+    couleur: f.couleur.value,
+    coupureNuit: f.coupureNuit.checked,
+  };
+}
+
+function majMinigame() {
+  const reglages = lireReglages();
+  const ind = calculerIndicateurs(reglages);
+  mg.view.innerHTML = vueNuitSVG(reglages, ind);
+  mg.gauges.innerHTML = GAUGES.map(([k, label]) => `<li class="gauge${ind[k] >= SEUILS[k] ? ' is-ok' : ''}" data-gauge="${k}">
+    <span class="gauge-label"><span>${label}</span><span>${ind[k]} / 100</span></span>
+    <div class="gauge-bar" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ind[k]}">
+      <i style="width:${ind[k]}%"></i><b style="left:${SEUILS[k]}%"></b></div></li>`).join('');
+  mg.hint.textContent = `Delbot : « ${conseilDelbo(ind)} »`;
+  mg.done.textContent = estReussi(ind) ? 'Continuer ▸' : 'Valider ces réglages ▸';
+  mg.done.classList.toggle('is-ok', estReussi(ind));
+}
+
+function openMinigame() {
+  minigameOpen = true;
+  mg.form.reset(); // revient à la ville de 2042 (tout allumé, blanc, vers le ciel)
+  majMinigame();
+  mg.root.hidden = false;
+  mg.form.querySelector('input').focus({ preventScroll: true });
+}
+
+function closeMinigame({ valider }) {
+  if (!minigameOpen) return;
+  if (valider) game.setVariable('equilibreNuit', scoreEquilibreNuit(calculerIndicateurs(lireReglages())));
+  minigameOpen = false;
+  mg.root.hidden = true;
+  el.next.focus({ preventScroll: true });
+  advance();
+}
+
+mg.form.addEventListener('change', majMinigame);
+mg.skip.addEventListener('click', () => closeMinigame({ valider: false }));
+mg.done.addEventListener('click', () => closeMinigame({ valider: true }));
+[mg.skip, mg.done].forEach(pressEffect);
+
 /* ---------- Démarrage ---------- */
 el.disc.innerHTML = wheelSVG(WHEEL_YEARS);
 setRotation(computeTargetRotation(0, indexOfYear(engine.scene().year), WHEEL_YEARS.length, { turns: 0 }), false);
@@ -396,6 +480,7 @@ el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
   if (miniGames.isOpen()) { miniGames.key(e); return; }
+  if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
   if (parc.isOpen()) { parc.key(e); return; } // le mini-jeu de 2042 garde ses touches
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (mission.isOpen()) { if (e.key === 'Escape') mission.close(); return; }

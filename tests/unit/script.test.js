@@ -172,3 +172,42 @@ Jeu serpent : Aide Margaret.
 test('un mini-jeu inconnu est une erreur claire', () => {
   assert.throws(() => parseScript('Jeu tetris : non'), /Script, ligne 1 : mini-jeu inconnu « tetris »/);
 });
+
+test('Nom (pose) : réplique fixe l’expression du personnage pour cette réplique', () => {
+  const { steps } = parseScript(`
+    Delbot (choque) : Où sont les amphis ?!
+    Margaret (depite) : Encore refusé…
+    Delbot : Bon.
+  `);
+  assert.deepEqual(steps, [
+    { who: 'delbo', text: 'Où sont les amphis ?!', pose: 'choque' },
+    { who: 'crowd', crowd: 'margaret', text: 'Encore refusé…', pose: 'depite' },
+    { who: 'delbo', text: 'Bon.' },
+  ]);
+  assert.throws(() => parseScript('Delbot (furieux) : Non !'), /ligne 1 : pose inconnue « furieux »/);
+});
+
+test('Décor : nom change l’image de fond à partir de la réplique suivante', () => {
+  const { steps } = parseScript(`
+    Décor : 2018-lancement
+    Valchat : Nous sommes en 2018.
+    Delbot : Bien.
+    Décor : 2018-ocean
+    Delbot : La mer !
+  `);
+  assert.deepEqual(steps.map((s) => s.decor), ['2018-lancement', '2018-lancement', '2018-ocean']);
+});
+
+test('Présents : des personnages visibles qui ne parlent pas (encore)', () => {
+  const { steps, crowd } = parseScript(`
+    Présents : Geoffrey Hinton, Sam Altman
+    Valchat : En 2023…
+  `);
+  assert.deepEqual(steps, [{ who: 'valchat', text: 'En 2023…' }]);
+  assert.deepEqual(crowd.map((c) => c.id), ['geoffrey-hinton', 'sam-altman']);
+});
+
+test('Jeu nuit : lance le mini-jeu « Rendre la nuit » de la partie environnement', () => {
+  const { steps } = parseScript('Jeu nuit : Règle les lampadaires.');
+  assert.deepEqual(steps, [{ who: 'minigame', id: 'rendre-la-nuit', text: 'Règle les lampadaires.' }]);
+});

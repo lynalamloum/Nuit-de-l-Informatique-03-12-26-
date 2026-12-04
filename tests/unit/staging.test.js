@@ -44,3 +44,26 @@ test('decorImages : les locaux de la Nuit de l’Info pour les scènes de 2026',
   assert.ok(imgs.every((src) => src.startsWith('assets/decors/nuit-info-')));
   assert.deepEqual(decorImages({ year: 2014 }), []);
 });
+
+test('spriteFor : image d’un personnage pour une pose (planche de 8 poses, ou portrait unique)', async () => {
+  const { spriteFor } = await import('../../js/staging.js');
+  assert.equal(spriteFor('delbo', 'choque'), 'assets/delbo/choque.png');
+  assert.equal(spriteFor('malala', 'content'), 'assets/personnages/malala.png');
+  assert.equal(spriteFor('geoffrey-hinton', 'default'), 'assets/personnages/hinton.png');
+  assert.equal(spriteFor('le-pere', 'default'), 'assets/personnages/pere.png');
+  assert.equal(spriteFor('mina', 'default'), null);
+});
+
+test('decorImages : toutes les images de la scène défilent ; en 2026 sans image, les locaux', async () => {
+  assert.deepEqual(decorImages({ year: 2018, decors: ['2018-lancement', '2018-ocean'] }),
+    ['assets/decors/2018-lancement.jpg', 'assets/decors/2018-ocean.jpg']);
+  assert.equal(decorImages({ year: 2026 }).length, 4);
+  assert.deepEqual(decorImages({ year: 2014 }), []);
+});
+
+test('decorFocus : l’image mise en avant par « Décor : … » dans la réplique, sinon aucune', async () => {
+  const { decorFocus } = await import('../../js/staging.js');
+  assert.equal(decorFocus({ decor: '2018-ocean' }), 'assets/decors/2018-ocean.jpg');
+  assert.equal(decorFocus({}), null);
+  assert.equal(decorFocus(undefined), null);
+});

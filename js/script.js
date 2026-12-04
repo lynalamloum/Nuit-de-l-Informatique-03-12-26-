@@ -8,11 +8,17 @@
 //   [variable=valeur] Nom : …      réplique affichée seulement si la variable a cette valeur
 //   Nom : réplique [effets]         effets appliqués quand la réplique s'affiche
 //   Jeu course : consigne          lance un mini-jeu : course (Delbo), vol (Valentin) ou serpent (Margaret)
+//   Jeu nuit : consigne            lance le mini-jeu « Rendre la nuit » (partie environnement, 2042)
+//   Delbot (choque) : réplique     expression du personnage pour cette réplique (voir POSES dans staging.js)
+//   Décor : 2018-ocean             image de fond (assets/decors/2018-ocean.jpg) à partir de la réplique suivante
+//   Présents : Malala, Eli         personnages visibles dès le début de la scène, même s'ils ne parlent pas
 // Une option écrite entre « » est ensuite dite par Delbot (si elle est choisie).
 
 const SPEAKERS = { Delbot: 'delbo', Valchat: 'valchat', Narration: 'narration' };
 const GAMES = ['course', 'vol', 'serpent']; // js/runner.js, js/flyer.js, js/snake.js
 const POSITIONS = { 1: [78], 2: [20, 80], 3: [15, 50, 85] };
+
+import { POSES } from './staging.js';
 
 const slug = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -47,6 +53,7 @@ export function parseScript(script, { places = {} } = {}) {
   const names = new Map();
   const steps = [];
   let choice = null;
+  let decor;
   let said = []; // répliques de Delbot à ajouter après les options entre « »
   const flushSaid = () => { steps.push(...said); said = []; };
 
@@ -79,7 +86,18 @@ export function parseScript(script, { places = {} } = {}) {
 
     const sep = line.indexOf(' : ');
     if (sep < 1) fail('« Nom : réplique » attendu');
-    const name = line.slice(0, sep);
+    let name = line.slice(0, sep);
+    let pose;
+    const posed = name.match(/^(.*) \((\w+)\)$/);
+    if (posed) {
+      [, name, pose] = posed;
+      if (!POSES.includes(pose)) fail(`pose inconnue « ${pose} »`);
+    }
+    if (name === 'Décor') { decor = line.slice(sep + 3); return; }
+    if (name === 'Présents') {
+      line.slice(sep + 3).split(',').map((n) => n.trim()).forEach((n) => { if (!names.has(n)) names.set(n, slug(n)); });
+      return;
+    }
     let text = line.slice(sep + 3);
     let effects;
     const withEffects = text.match(/^(.*) \[([^\]]*)\]$/);
@@ -92,6 +110,8 @@ export function parseScript(script, { places = {} } = {}) {
     if (name === 'Choix') {
       choice = { who: 'choice', id: `choix${steps.filter((s) => s.who === 'choice').length + 1}`, text, options: [] };
       step = choice;
+    } else if (name === 'Jeu nuit') {
+      step = { who: 'minigame', id: 'rendre-la-nuit', text };
     } else if (name.startsWith('Jeu ')) {
       const game = name.slice(4);
       if (!GAMES.includes(game)) fail(`mini-jeu inconnu « ${game} »`);
@@ -102,6 +122,8 @@ export function parseScript(script, { places = {} } = {}) {
       if (!names.has(name)) names.set(name, slug(name));
       step = { who: 'crowd', crowd: names.get(name), text };
     }
+    if (pose) step.pose = pose;
+    if (decor) step.decor = decor;
     if (effects) step.effects = effects;
     steps.push(only ? { ...step, only } : step);
   });

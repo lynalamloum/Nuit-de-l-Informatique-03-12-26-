@@ -6,7 +6,8 @@ import { createGameState } from '../../js/game-state.js';
 
 // Règle de Jessy : quels que soient les choix, chaque partie contient au moins une fois
 // la course de Delbo, le vol de Valentin et le serpent de Margaret.
-// On joue l'histoire pour TOUTES les combinaisons de choix (3 options × 6 choix = 729 parties).
+// (« Rendre la nuit », le mini-jeu de la partie environnement, est aussi joué en 2042.)
+// On joue l'histoire pour TOUTES les combinaisons de choix (3 options × 5 choix = 243 parties).
 
 function play(picks) {
   const game = createGameState({ startScene: START_SCENE });
@@ -26,25 +27,25 @@ function play(picks) {
 
 const combos = (n) => (n === 0 ? [[]] : combos(n - 1).flatMap((c) => [0, 1, 2].map((k) => [...c, k])));
 
-test('l’histoire a 6 choix', () => {
-  assert.equal(play([0, 0, 0, 0, 0, 0]).choices, 6);
+test('l’histoire a 5 choix', () => {
+  assert.equal(play([0, 0, 0, 0, 0]).choices, 5);
 });
 
 test('chaque chemin contient la course, le vol et le serpent au moins une fois', () => {
-  for (const picks of combos(6)) {
+  for (const picks of combos(5)) {
     const kinds = new Set(play(picks).games.map((g) => g.split(':')[1]));
     assert.deepEqual([...kinds].sort(), ['course', 'serpent', 'vol'], `choix ${picks.join('')}`);
   }
 });
 
-test('placement choisi par Jessy : serpent en S06, vol en S18, course en S10', () => {
-  const { games } = play([0, 0, 0, 0, 0, 0]);
-  assert.deepEqual(games, ['s06-margaret:serpent', 's10-connor:course', 's18-revelation:vol']);
+test('placement : serpent avec Margaret, course avec Connor, vol au retour en 2026', () => {
+  const { games } = play([0, 0, 0, 0, 0]);
+  assert.deepEqual(games, ['f03-margaret:serpent', 'f10-connor:course', 'f14-retour:vol']);
 });
 
-test('les choix peuvent ajouter des courses : esquiver Connor ET cacher la Roue = 2 courses, pas 3', () => {
-  const { games } = play([0, 2, 0, 0, 0, 0]);
-  assert.deepEqual(games.filter((g) => g.endsWith('course')), ['s10-connor:course', 's10-connor:course']);
+test('esquiver Connor lance la course tout de suite, sans course de secours ensuite', () => {
+  const { games } = play([0, 2, 0, 0, 0]);
+  assert.deepEqual(games.filter((g) => g.endsWith('course')), ['f10-connor:course']);
 });
 
 test('objectif 0 (démo, tests du navigateur) : chaque mini-jeu est gagné dès le départ', async () => {

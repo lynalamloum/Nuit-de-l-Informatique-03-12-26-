@@ -56,7 +56,7 @@ On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refact
 
 ## Écrire un dialogue, un choix
 
-Les scènes du scénario v3 (`js/story-v3.js`) s'écrivent comme un script :
+Les scènes de la version finale (`js/story-final.js`) s'écrivent comme un script :
 
 ```
 Delbot : Une réplique de Delbot.
@@ -75,17 +75,23 @@ Effets possibles entre crochets : `nom+1`, `nom-1`, `nom=valeur`, `archive:id`.
 - `[position_societe=humain] Delbot : …` ne s'affiche que si la variable a cette valeur.
 - Des effets à la fin d'une réplique s'appliquent quand elle s'affiche (ex. `[archive:P00]`).
 - `Jeu course : …`, `Jeu vol : …` ou `Jeu serpent : …` lance un mini-jeu ; `[A] Jeu course : …` seulement si l'option A a été prise.
+  `Jeu nuit : …` lance « Rendre la nuit » (2042).
+- `Delbot (choque) : …` choisit l'expression du personnage pour cette réplique :
+  `default`, `content`, `reflechit`, `choque`, `sceptique`, `serieux`, `depite`, `fier`.
+- `Décor : 2018-ocean` change l'image de fond (`assets/decors/2018-ocean.jpg`) à partir de la réplique suivante.
+- `Présents : Le père, Eli` affiche des personnages dès le début, même s'ils ne parlent pas.
+  Leurs images sont dans `assets/personnages/` (liste dans `js/staging.js`).
 
 ## Mini-jeux
 
 Règle de Jessy : chaque partie contient au moins une fois les trois mini-jeux, quels que soient les choix
-(`tests/unit/minijeux.test.js` joue les 729 combinaisons de choix pour le vérifier).
+(`tests/unit/minijeux.test.js` joue les 243 combinaisons de choix pour le vérifier).
 
 | Jeu | Où | Commandes | Objectif |
 |---|---|---|---|
-| Serpent de Margaret : guider le câble dans la borne et ramasser les fragments de mémoire | S06, toujours | flèches, ZQSD, glisser le doigt, flèches à l'écran sur téléphone | 12 fragments |
-| Course de Delbo : sauter par-dessus les bornes, robots et drones | S10 : si Delbot esquive Connor ou cache la Roue, sinon une course juste avant que la Roue s'active | Espace, ↑, toucher | 500 points |
-| Vol de Valentin : passer dans les portes temporelles pour ramener Delbo | S18, toujours | Espace, ↑, toucher | 10 portes |
+| Serpent de Margaret : guider le câble dans la borne et ramasser les fragments de mémoire | 2046, quand la borne refuse le badge 1202 de Margaret | flèches, ZQSD, glisser le doigt, flèches à l'écran sur téléphone | 12 fragments |
+| Course de Delbo : sauter par-dessus les bornes, robots et drones | 2038 : si Delbot esquive Connor, sinon à la fin de la scène (le système central le repère) | Espace, ↑, toucher | 500 points |
+| Vol de Valentin : passer dans les portes temporelles pour ramener Delbo | retour en 2026, toujours | Espace, ↑, toucher | 10 portes |
 
 Après 3 essais ratés, un bouton « Passer » apparaît. `?objectif=0` fait gagner les mini-jeux tout de suite (tests, démo).
 
@@ -104,9 +110,9 @@ Chaque énigme rapporte 4 pièces, une seule fois. Elle se débloque quand le jo
 
 | Énigme | Apparaît à | Réponse |
 |---|---|---|
-| La date du panneau | S03 (esplanade) | 03/12/2046 |
-| Les archives en désordre (cliquer dans l'ordre) | S13 (2022) | Malala, ChatGPT, alertes, comportements inattendus |
-| Le message chiffré de Valentin (César, décalage 3) | S16 (salle technique) | possibilité |
+| La date de l'arrivée | 2046 (esplanade) | 03/12/2046 |
+| Le dossier chiffré de Connor (César, décalage 3) | 2038 (Connor) | ORPHEUS |
+| Les archives en désordre (cliquer dans l'ordre) | 2025 | Malala, ChatGPT, alertes, comportements inattendus |
 
 Règles dans `js/enigmes.js` (testées), affichage dans `js/mission-ui.js`.
 
@@ -136,8 +142,8 @@ parle, sa pose suit la réplique (`pose:` si elle est écrite, sinon d'après la
 | `js/svg.js` | décors par époque, figurants, disque de la roue |
 | `js/layout.js` | `bubbleShift` : garde les bulles des figurants dans la scène |
 | `js/parts.js` | assemblage avec les parties des coéquipiers |
-| `js/story-v3.js` | scènes S01 à S18 du scénario v3 (dialogues et choix) |
-| `js/histoire.js` | histoire complète dans l'ordre du scénario v3 (c'est ce que charge `main.js`) |
+| `js/story-final.js` | version finale des dialogues (séquences 1 à 10), décors, expressions et choix |
+| `js/histoire.js` | histoire complète dans l'ordre de la version finale (c'est ce que charge `main.js`) |
 | `js/carnet.js` | pages du carnet (P00, A01 à A04), frise par date, notifications, musée |
 | `js/carnet-ui.js` | affichage du carnet : bouton, badge, notifications, pages, salles |
 | `js/script.js` | lit les dialogues écrits comme un script (répliques, choix) |
@@ -150,7 +156,7 @@ Tous les modules sauf `main.js` sont purs (sans DOM) et testés avec `node --tes
 ## Choix, variables et sauvegarde (`js/game-state.js`)
 
 Les effets des choix et des répliques modifient ces variables pendant la partie.
-Variables du scénario v3 : `position_societe`, `vision_ia`, `regulation`, `vision_ia_finale`,
+Variables des choix : `position_societe`, `vision_ia`, `regulation`, `vision_ia_finale`,
 `objet_montre`, `curiosite_connor`, `relation_margaret`, et `pagesLues` (carnet).
 
 | Variable | Valeurs |
@@ -186,10 +192,10 @@ d'une nouvelle partie, ou les valeurs sont remises dans leurs bornes.
 
 ## Ordre de l'histoire
 
-`js/histoire.js` suit le scénario v3, scène par scène :
+`js/histoire.js` suit la version finale des dialogues, séquence par séquence :
 
-S01 bâtiment G 2026 → S02 prompt → S03 à S08 en 2046 → S09 Oslo 2014 → S10 Connor 2046
-→ S11 2025 → S12 2023 → S13 2022 → S14 à S17 en 2046 → S18 révélation 2026.
+2026 bâtiment G → 2046 esplanade puis Margaret → 2014 Oslo → 2034 → 2006 Kyoto → 2012 CRISPR
+→ 2042 → 2018 → 2038 Connor → 2022 → 2023 → 2025 → 2026 retour, puis ouverture du musée.
 
 Dans une même année, on passe au lieu suivant avec « Continuer » ; la roue ne sert que
 pour changer d'année. La partie 2014 → 2042 de `story-data.js` n'est pas modifiée :

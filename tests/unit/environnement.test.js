@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES_ENVIRONNEMENT, SCENE_2042, SCENE_2018 } from '../../js/environnement.js';
-import { V3_SCENES } from '../../js/story-v3.js';
+import { FINAL_SCENES } from '../../js/story-final.js';
 import { SCENES, START_SCENE } from '../../js/histoire.js';
 import { decorFor } from '../../js/svg.js';
 import { WHEEL_YEARS } from '../../js/wheel.js';
@@ -38,11 +38,11 @@ test('environnement : Eli (2042) et l’astronome (2018) sont des figurants', ()
   assert.deepEqual(trouver(SCENES_ENVIRONNEMENT, SCENE_2018).crowd.map((c) => c.id), ['astronome']);
 });
 
-test('environnement : partie à part, le parcours S01 → S18 n’est pas modifié', () => {
+test('environnement : partie à part, le parcours de la version finale n’est pas modifié', () => {
   const byId = new Map(SCENES.map((s) => [s.id, s]));
   const parcours = [];
   for (let s = byId.get(START_SCENE); s && !parcours.includes(s.id); s = s.exit && byId.get(s.exit.to)) parcours.push(s.id);
-  assert.deepEqual(parcours, V3_SCENES.map((s) => s.id));
+  assert.deepEqual(parcours, FINAL_SCENES.map((s) => s.id));
   assert.ok(!SCENES.some((s) => s.exit && [SCENE_2042, SCENE_2018].includes(s.exit.to) && s.id !== SCENE_2042), 'personne ne mène à la partie');
 });
 
