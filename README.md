@@ -63,6 +63,8 @@ On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refact
 | `js/svg.js` | décors par époque, figurants, disque de la roue |
 | `js/layout.js` | `bubbleShift` : garde les bulles des figurants dans la scène |
 | `js/parts.js` | assemblage avec les parties des coéquipiers |
+| `js/story-bible.js` | scènes de la bible autour de cette partie (prologue, actes I, II, III, VII, VIII, épilogue) |
+| `js/histoire.js` | histoire complète dans l'ordre du PDF (c'est ce que charge `main.js`) |
 | `js/game-state.js` | variables des choix, archives, scène courante, sauvegarde |
 | `js/main.js` | branchement au DOM (couvert par les tests e2e) |
 
@@ -102,6 +104,17 @@ game.save(localStorage);                         // false si le stockage est blo
 
 Une sauvegarde abîmée ou modifiée à la main ne bloque jamais le jeu : on repart
 d'une nouvelle partie, ou les valeurs sont remises dans leurs bornes.
+
+## Ordre de l'histoire
+
+`js/histoire.js` suit l'ordre de la bible (§3) :
+
+Prologue 2026 → I 2046 → II 2042 → III 2018 → **2014 → 2034 → 2012 → 2006** (cette partie)
+→ VII 2038 → VIII 2046 → Épilogue 2026.
+
+Les textes de cette partie ne changent pas : seule la sortie de 2006 mène maintenant à 2038.
+La scène `monde-2042` reste dans `story-data.js` mais n'est plus sur le parcours.
+Le jeu démarre au prologue ; `?scene=intro-2014` ouvre directement cette partie.
 
 ## Brancher avec les autres parties
 
