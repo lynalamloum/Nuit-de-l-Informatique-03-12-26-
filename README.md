@@ -74,20 +74,28 @@ Effets possibles entre crochets : `nom+1`, `nom-1`, `nom=valeur`, `archive:id`.
 - Une option entre « » est ensuite dite par Delbot.
 - `[position_societe=humain] Delbot : …` ne s'affiche que si la variable a cette valeur.
 - Des effets à la fin d'une réplique s'appliquent quand elle s'affiche (ex. `[archive:P00]`).
-- `Jeu : consigne` lance la course de Delbo ; `[A] Jeu : …` seulement si l'option A a été prise.
+- `Jeu course : …`, `Jeu vol : …` ou `Jeu serpent : …` lance un mini-jeu ; `[A] Jeu course : …` seulement si l'option A a été prise.
 
-## Mini-jeu : la course de Delbo
+## Mini-jeux
 
-En S10, si Delbot esquive Connor ou cache la Roue, une course se lance (0 à 2 courses selon les choix).
-Espace, ↑ ou un toucher sur l'écran : démarrer puis sauter par-dessus les bornes, robots et drones.
-Objectif : 500 points. Après 3 chutes, un bouton « Passer la course » apparaît.
-`?objectif=50` raccourcit la course (pour tester).
+Règle de Jessy : chaque partie contient au moins une fois les trois mini-jeux, quels que soient les choix
+(`tests/unit/minijeux.test.js` joue les 729 combinaisons de choix pour le vérifier).
+
+| Jeu | Où | Commandes | Objectif |
+|---|---|---|---|
+| Serpent de Margaret : guider le câble dans la borne et ramasser les fragments de mémoire | S06, toujours | flèches, ZQSD, glisser le doigt, flèches à l'écran sur téléphone | 12 fragments |
+| Course de Delbo : sauter par-dessus les bornes, robots et drones | S10 : si Delbot esquive Connor ou cache la Roue, sinon une course juste avant que la Roue s'active | Espace, ↑, toucher | 500 points |
+| Vol de Valentin : passer dans les portes temporelles pour ramener Delbo | S18, toujours | Espace, ↑, toucher | 10 portes |
+
+Après 3 essais ratés, un bouton « Passer » apparaît. `?objectif=0` fait gagner les mini-jeux tout de suite (tests, démo).
 
 | Fichier | Rôle |
 |---|---|
-| `js/runner.js` | règles : saut, gravité, obstacles, vitesse, score, objectif (testé) |
-| `js/pixel-art.js` | petit Delbo en pixel art (16 × 23) |
-| `js/runner-ui.js` | dessin sur le canvas et commandes |
+| `js/runner.js`, `js/flyer.js`, `js/snake.js` | règles de chaque jeu (testées) |
+| `js/rng.js` | hasard reproductible et bouton « Passer » |
+| `js/pixel-art.js` | petits Delbo, Valentin et Margaret en pixel art |
+| `js/draw-course.js`, `js/draw-vol.js`, `js/draw-serpent.js` | dessin sur le canvas |
+| `js/minijeux-ui.js` | écran commun : clavier, toucher, flèches, score |
 
 ## Images
 
