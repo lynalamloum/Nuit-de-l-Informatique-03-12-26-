@@ -103,18 +103,26 @@ Après 3 essais ratés, un bouton « Passer » apparaît. `?objectif=0` fait gag
 | `js/draw-course.js`, `js/draw-vol.js`, `js/draw-serpent.js` | dessin sur le canvas |
 | `js/minijeux-ui.js` | écran commun : clavier, toucher, flèches, score |
 
-## Mission de Valchat (énigmes et pièces)
+## Cyber Escape Challenge (énigmes et pièces)
 
-Le bouton 🎯 Mission en haut de l'écran ouvre la liste des énigmes ; le compteur 🪙 montre les pièces gagnées.
+Le bouton 🔐 Cyber Escape en haut de l'écran ouvre la mission ; le compteur 🪙 montre les pièces gagnées.
 Chaque énigme rapporte 4 pièces, une seule fois. Elle se débloque quand le joueur atteint sa scène :
 
-| Énigme | Apparaît à | Réponse |
+| Énigme | Apparaît après | Réponse |
 |---|---|---|
-| La date de l'arrivée | 2046 (esplanade) | 03/12/2046 |
-| Le dossier chiffré de Connor (César, décalage 3) | 2038 (Connor) | ORPHEUS |
-| Les archives en désordre (cliquer dans l'ordre) | 2025 | Malala, ChatGPT, alertes, comportements inattendus |
+| La borne de maintenance 1202 | Margaret (2046) | 03/12/2046 |
+| Le dossier chiffré de Connor (César, décalage 3) | Connor (2038) | ORPHEUS |
+| Le tableau d'enquête (relier) | 2025 | voir `docs/cyber-escape.md` |
 
-Règles dans `js/enigmes.js` (testées), affichage dans `js/mission-ui.js`.
+Indice après 2 erreurs, solution après 3. Règles dans `js/enigmes.js` (testées), affichage dans `js/mission-ui.js`.
+Solutions détaillées et comment tester : [`docs/cyber-escape.md`](docs/cyber-escape.md).
+
+## Traversée sous la Manche (défi Eurotunnel)
+
+Entre 2046 et Oslo 2014 (ligne `Jeu manche : …` du script), 5 événements : 🌊 remous (l'écran tremble),
+🌑 tunnel (mode sombre), 🇬🇧 contrôle britannique (interface en anglais), 🇫🇷 retour côté français,
+🎲 pause en famille (défi bilingue hors connexion, 1 pièce par bonne réponse).
+Règles dans `js/eurotunnel.js` (testées), affichage dans `js/traversee-ui.js`. Détails : [`docs/cyber-escape.md`](docs/cyber-escape.md).
 
 ## Changement d'époque
 
