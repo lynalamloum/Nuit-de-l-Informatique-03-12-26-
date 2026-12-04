@@ -4,10 +4,11 @@
 import { mergeParts, linkScenes } from './parts.js';
 import { V3_SCENES } from './story-v3.js';
 import * as partie from './story-data.js';
+import { SCENES_ENVIRONNEMENT } from './environnement.js'; // partie Environnement 2042 → 2018 (?scene=environnement-2042)
 
 export const START_SCENE = V3_SCENES[0].id;
 
-let scenes = mergeParts(V3_SCENES, partie.SCENES);
+let scenes = mergeParts(V3_SCENES, partie.SCENES, SCENES_ENVIRONNEMENT);
 for (let i = 0; i < V3_SCENES.length - 1; i++) {
   const [from, to] = [V3_SCENES[i], V3_SCENES[i + 1]];
   const label = to.year === from.year ? 'Continuer ▸' : `Tourner la roue → ${to.year}`;
