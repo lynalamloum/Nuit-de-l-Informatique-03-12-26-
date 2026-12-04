@@ -108,42 +108,24 @@
     <p id="wheel-caption" class="wheel-caption"></p>
   </div>
 
-  <!-- ===== Mini-jeu « Rendre la nuit » (2042) ===== -->
-  <div id="minigame" class="minigame" role="dialog" aria-modal="true" aria-labelledby="mg-title" hidden>
-    <div class="mg-panel">
-      <h2 id="mg-title" class="mg-title">🌙 Rendre la nuit</h2>
-      <p class="mg-intro">Règle l'éclairage de la ville : les habitants doivent rester en sécurité, et la nuit doit revenir.</p>
-      <div id="mg-view" class="mg-view"></div>
-
-      <form id="mg-form" class="mg-form">
-        <fieldset>
-          <legend>Zones éclairées</legend>
-          <label><input type="checkbox" name="commerces" checked> Commerces</label>
-          <label><input type="checkbox" name="residentiel" checked> Quartiers</label>
-          <label><input type="checkbox" name="parcs" checked> Parcs</label>
-        </fieldset>
-        <fieldset>
-          <legend>Orientation</legend>
-          <label><input type="radio" name="orientation" value="ciel" checked> Vers le ciel</label>
-          <label><input type="radio" name="orientation" value="sol"> Vers le sol</label>
-        </fieldset>
-        <fieldset>
-          <legend>Couleur</legend>
-          <label><input type="radio" name="couleur" value="blanc" checked> Blanc froid</label>
-          <label><input type="radio" name="couleur" value="ambre"> Ambré</label>
-        </fieldset>
-        <fieldset>
-          <legend>Horaires</legend>
-          <label><input type="checkbox" name="coupureNuit"> Éteindre de 1 h à 5 h</label>
-        </fieldset>
-      </form>
-
-      <ul id="mg-gauges" class="mg-gauges"></ul>
-      <p id="mg-hint" class="mg-hint" aria-live="polite"></p>
-      <p class="mg-note">Indicateurs pédagogiques simulés : valeurs de jeu simplifiées, pas une mesure scientifique.</p>
-      <div class="mg-actions">
-        <button id="mg-skip" class="btn btn--ghost" type="button">Passer</button>
-        <button id="mg-done" class="btn btn--travel" type="button">Valider ces réglages ▸</button>
+  <!-- ===== Mini-jeu « Parc vivant » (2042, partie Environnement) : on agit directement sur le paysage ===== -->
+  <div id="parc" class="parc" role="dialog" aria-modal="true" aria-labelledby="parc-titre" hidden>
+    <div class="parc-cadre">
+      <header class="parc-head">
+        <h2 id="parc-titre" class="parc-titre">🌙 Mission : rendre la nuit au parc</h2>
+        <ul id="parc-objectifs" class="parc-objectifs" aria-label="Objectifs (indicateurs pédagogiques simulés)"></ul>
+      </header>
+      <p class="parc-aide">Touche les sphères lumineuses pour agir sur le parc. Clavier : Tab, Entrée, flèches. Projection pédagogique simplifiée.</p>
+      <div id="parc-vue" class="parc-vue"></div>
+      <footer class="parc-pied">
+        <p id="parc-conseil" class="parc-conseil" aria-live="polite"></p>
+        <button id="parc-skip" class="btn btn--ghost" type="button">Passer</button>
+      </footer>
+      <div id="parc-fin" class="parc-fin" hidden>
+        <h3>✨ La nuit est revenue au-dessus du parc</h3>
+        <ul id="parc-fin-objectifs" class="parc-objectifs"></ul>
+        <p id="parc-fin-texte" class="parc-fin-texte"></p>
+        <div class="mg-actions"><button id="parc-done" class="btn btn--travel" type="button">Continuer ▸</button></div>
       </div>
     </div>
   </div>

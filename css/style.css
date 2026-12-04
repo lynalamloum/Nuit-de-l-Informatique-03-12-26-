@@ -290,35 +290,254 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 }
 @keyframes warp { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(2.4); } }
 
-/* ===== Mini-jeu « Rendre la nuit » (2042) ===== */
-.minigame {
-  position: fixed; inset: 0; z-index: 60;
-  display: flex; align-items: center; justify-content: center; padding: 12px;
-  background: rgba(2, 4, 15, .88); animation: fade-in 300ms ease;
+/* ===== Partie Environnement (2042 → 2018) : mise en scène des répliques ===== */
+/* L'état visuel est écrit par js/env-scene.js dans #scene[data-env] (ex. « nuit famille montre »). */
+[data-theme="ville-2042"] .env-ciel-nuit,
+[data-theme="ville-2042"] .env-etoile,
+[data-theme="ville-2042"] .env-voie,
+[data-theme="ville-2042"] .env-cone-sol,
+.env-constel, .env-luciole, .env-insectes, .env-oiseaux, .env-filante { opacity: 0; }
+[data-theme="ville-2042"] .env-ciel-nuit { transition: opacity 4s ease; }
+[data-theme="ville-2042"] .env-etoile { transition: opacity 1.6s ease calc(1s + var(--d, 0s)); }
+.env-voie { transition: opacity 4s ease 2s; }
+.env-halo { transition: opacity 1.4s ease calc(var(--i, 0) * .45s); }
+.env-cone-sol { transition: opacity 1.4s ease calc(var(--i, 0) * .45s + .5s); }
+.env-fenetre { transition: opacity 1.5s ease var(--d, 0s); }
+.env-brume { transition: opacity 3s ease; }
+.env-neon, .env-neon-reflet { transition: opacity 2s ease; }
+.env-insectes, .env-oiseaux { transition: opacity 1s ease; }
+.env-plan-loin { animation: env-parallaxe 40s ease-in-out infinite alternate; }
+.env-premier-plan { animation: env-parallaxe-avant 40s ease-in-out infinite alternate; }
+@keyframes env-parallaxe { to { transform: translateX(-18px); } }
+@keyframes env-parallaxe-avant { to { transform: translateX(26px); } }
+
+/* La ville a remplacé ses lampadaires : les LED brillent encore plus fort */
+.scene[data-env~="led"] .env-halo { animation: env-led 2.6s ease-in-out 2; }
+@keyframes env-led { 50% { filter: brightness(1.6); } }
+/* Les insectes tournent autour d'une lampe ; les oiseaux migrateurs tournent dans le halo */
+.scene[data-env~="insectes"] .env-insectes, .scene[data-env~="oiseaux"] .env-oiseaux { opacity: 1; }
+.env-insecte { animation: env-orbite calc(1.3s + var(--i) * .22s) linear infinite; }
+@keyframes env-orbite { from { transform: rotate(0deg) translateX(calc(18px + var(--i) * 6px)); } to { transform: rotate(360deg) translateX(calc(18px + var(--i) * 6px)); } }
+.env-oiseau { animation: env-vol 7s linear infinite; animation-delay: calc(var(--i) * -1s); }
+@keyframes env-vol {
+  from { transform: translate(760px, 170px) rotate(0deg) translateX(150px); }
+  to { transform: translate(760px, 170px) rotate(360deg) translateX(150px); }
 }
-.mg-panel {
-  width: min(720px, 100%); max-height: 100%; overflow-y: auto;
-  background: #10162b; color: #e8ecff; border: 2px solid var(--accent); border-radius: 14px;
-  padding: 16px 18px; font-family: var(--font-ui);
+
+/* La nuit revient : ciel, halos, fenêtres, enseigne, puis étoiles une à une */
+.scene[data-env~="nuit"] .env-ciel-nuit { opacity: 1; }
+.scene[data-env~="nuit"] .env-etoile { opacity: .9; }
+.scene[data-env~="nuit"] .env-voie { opacity: .3; }
+.scene[data-env~="nuit"] .env-halo, .scene[data-env~="nuit"] .env-brume { opacity: 0; }
+.scene[data-env~="nuit"] .env-cone-sol { opacity: 1; }
+.scene[data-env~="nuit"] .env-fenetre { opacity: .06; }
+.scene[data-env~="nuit"] .env-neon, .scene[data-env~="nuit"] .env-neon-reflet { opacity: .08; }
+.env-scintille { animation: env-scintille 4.5s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes env-scintille { 50% { opacity: .35; } }
+/* Une luciole traverse l'écran (une fois pendant la séquence, puis lentement en boucle) */
+.scene[data-env~="cinematique"] .env-luciole { opacity: 1; animation: env-luciole 8s ease-in-out 2.2s both; }
+.scene[data-env~="nuit"]:not([data-env~="cinematique"]) .env-luciole { opacity: 1; animation: env-luciole 14s ease-in-out infinite; }
+@keyframes env-luciole {
+  0% { transform: translate(120px, 540px); opacity: 0; }
+  10% { opacity: 1; }
+  30% { transform: translate(480px, 430px); }
+  55% { transform: translate(860px, 500px); }
+  80% { transform: translate(1180px, 400px); opacity: 1; }
+  100% { transform: translate(1520px, 330px); opacity: 0; }
 }
-.mg-title { margin: 0 0 4px; font: 700 22px var(--font-term); color: var(--accent); }
-.mg-intro, .mg-note { margin: 4px 0 10px; font-size: 14px; }
-.mg-note { color: #9aa4c7; font-size: 12px; }
-.mg-view svg { display: block; width: 100%; height: auto; border-radius: 10px; }
-.mg-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
-.mg-form fieldset { border: 1px solid #34406a; border-radius: 8px; padding: 6px 10px; margin: 0; }
-.mg-form legend { font-weight: 700; font-size: 13px; color: var(--accent); }
-.mg-form label { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 0; cursor: pointer; }
-.mg-form input { width: 18px; height: 18px; accent-color: var(--accent); }
-.mg-gauges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.gauge-label { display: flex; justify-content: space-between; font-size: 13px; }
-.gauge-bar { position: relative; height: 10px; background: #2a3354; border-radius: 6px; overflow: hidden; }
-.gauge-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: #ff6b6b; transition: width 300ms ease; }
-.gauge.is-ok .gauge-bar i { background: #55efc4; }
-.gauge-bar b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; opacity: .7; }
-.mg-hint { min-height: 2.6em; margin: 10px 0 4px; font: 700 15px var(--font-bd); }
+/* Le cadrage se rapproche doucement d'Eli et de son père */
+.scene[data-env-scene] .decor, .scene[data-env-scene] .crowd { transition: transform 3.5s cubic-bezier(.3,.6,.3,1); transform-origin: 77% 92%; }
+.scene[data-env~="zoom"] .decor, .scene[data-env~="zoom"] .crowd { transform: scale(1.16); }
+.scene[data-env-scene] .delbo { transition: transform .5s ease, filter .5s ease, opacity 2s ease; }
+.scene[data-env~="zoom"] .delbo.is-back { filter: brightness(.4) saturate(.6); }
+.scene[data-env~="regard-ciel"] .delbo img { rotate: -4deg; translate: 0 -4px; }
+.scene[data-env-scene] .delbo img { transition: rotate 1s ease, translate 1s ease; }
+/* Archive : Cassiopée se dessine dans le ciel */
+.scene[data-env~="archive"] .env-constel { opacity: 1; transition: opacity 1s; }
+.scene[data-env~="archive"] .env-constel path { stroke-dasharray: 600; animation: env-trace 2.5s ease-out both; }
+@keyframes env-trace { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+/* 2018 : les Perséides */
+.scene[data-env~="perseides"] .env-filante { animation: env-filante 6s ease-in infinite; animation-delay: calc(var(--i) * 1.5s); }
+@keyframes env-filante {
+  0% { opacity: 0; transform: translate(-60px, -30px); }
+  5% { opacity: .95; }
+  14% { opacity: 0; transform: translate(80px, 40px); }
+  100% { opacity: 0; transform: translate(80px, 40px); }
+}
+
+/* Personnages dessinés : grands, au premier plan, bien contrastés */
+.figurant.env-perso { opacity: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.figurant.env-eli { height: 54%; z-index: 2; }
+.figurant.env-pere { height: 84%; }
+.figurant.env-astronome { height: 68%; }
+.figurant.env-perso svg { overflow: visible; }
+.env-famille { transition: opacity 1s ease, transform 1.4s cubic-bezier(.3,.7,.3,1); }
+.scene[data-env-scene]:not([data-env~="famille"]) .env-famille { opacity: 0; transform: translateX(70px); }
+.scene[data-env~="nuit"] .env-perso { filter: drop-shadow(0 0 7px rgba(150,180,255,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.perso :is(.eli-bras-d, .eli-tete, .pere-tete, .pere-bras, .astro-tete) { transform-box: fill-box; transition: transform 1.1s cubic-bezier(.3,.7,.3,1); }
+.perso :is(.eli-bouche, .eli-bouche-o, .eli-doigt) { transition: opacity .8s ease; }
+.eli-bras-d { transform-origin: 50% 8%; }
+.eli-tete, .pere-tete, .astro-tete { transform-origin: 50% 92%; }
+.pere-bras { transform-origin: 50% 4%; }
+[data-pose="tablette"] .eli-tete { transform: rotate(7deg); }
+[data-pose="cherche"] .eli-tete { transform: rotate(-12deg) translateY(-2px); }
+[data-pose="montre"] .eli-tete { transform: rotate(-16deg) translateY(-3px); }
+[data-pose="montre"] .eli-bras-d { transform: rotate(-150deg); }
+.eli-bouche-o, .eli-doigt { opacity: 0; }
+[data-pose="montre"] .eli-bouche-o, [data-pose="montre"] .eli-doigt { opacity: 1; }
+[data-pose="montre"] .eli-bouche { opacity: 0; }
+[data-pose="tablette"] .eli-tablette circle { animation: env-ecran 3s ease-in-out infinite; }
+@keyframes env-ecran { 50% { opacity: .5; } }
+[data-pose="regarde"] .pere-tete { transform: rotate(-14deg); }
+[data-pose="regarde"] .pere-bras { transform: rotate(26deg); }
+[data-pose="observe"] .astro-tete { transform: rotate(-12deg); }
+
+@media (orientation: portrait), (max-width: 700px) {
+  .figurant.env-eli { height: 36%; }
+  .figurant.env-pere { height: 56%; }
+  .figurant.env-astronome { height: 50%; }
+}
+
+/* ===== Mini-jeu « Parc vivant » (2042) ===== */
+.parc {
+  position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 10px;
+  background: rgba(2, 4, 14, .9); animation: fade-in 300ms ease;
+}
+.parc-cadre {
+  width: min(1180px, 100%); max-height: calc(100dvh - 20px); overflow: auto; position: relative;
+  display: flex; flex-direction: column; gap: 6px;
+  background: #0b1024; color: #e8ecff; border: 2px solid #2f3b66; border-radius: 16px; padding: 10px 12px;
+}
+.parc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.parc-titre { margin: 0; font: 700 clamp(16px, 2.2vw, 22px) var(--font-term); color: var(--accent); }
+.parc-objectifs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.parc-objectif {
+  font-size: 12px; padding: 3px 9px; border-radius: 999px;
+  background: #161d3a; color: #8e98bd; border: 1px solid #2f3b66; transition: background .6s, color .6s, border-color .6s;
+}
+.parc-objectif.is-ok { background: #113a2b; color: #7cf0a8; border-color: #2f8a5f; }
+.parc-aide { margin: 0; font-size: 12px; color: #8e98bd; }
+.parc-vue svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 180px); border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.parc-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.parc-conseil { margin: 0; min-height: 2.7em; font: 700 clamp(13px, 1.5vw, 16px)/1.35 var(--font-bd); color: #fff4cc; }
+.parc-fin {
+  position: absolute; left: 12px; bottom: 12px; width: min(520px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 10px;
+  background: rgba(11, 16, 36, .95); border: 2px solid var(--accent); border-radius: 14px; padding: 16px; animation: fade-in .6s ease;
+}
+.parc-fin h3 { margin: 0; font: 700 20px var(--font-term); color: var(--accent); }
+.parc-fin-texte { margin: 0; font: 700 15px/1.4 var(--font-bd); }
 .mg-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .btn--ghost { background: transparent; color: #e8ecff; box-shadow: none; border: 2px solid #5b6894; }
+
+/* Dans le dessin : tout réagit à --pollution (0 à 1) et --enseigne (0 à 1) */
+.parc svg [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Le décor ne capte pas les clics : seuls les éléments manipulables réagissent */
+.parc svg :is(#pv-halo-ciel, .pv-voie-lactee, .pv-etoile-fond, .pv-reflet, .pv-reflet-sol, .pv-reflet-etoiles, .pv-lueur, .pv-cone,
+  .pv-flaque, .pv-insectes, .pv-lien, .pv-lucioles, .pv-trace, #pv-passant, #pv-famille, #pv-herisson, #pv-chouette, #pv-papillons-nuit) { pointer-events: none; }
+#pv-halo-ciel { opacity: calc(var(--pollution, 1) * .95); transition: opacity 1.2s ease; }
+.pv-voie-lactee { opacity: calc(.2 - var(--pollution, 1) * .5); transition: opacity 1.5s ease; }
+.pv-reflet-etoiles { opacity: calc(.3 - var(--pollution, 1) * .6); transition: opacity 1.5s ease; }
+.pv-etoile-fond { opacity: 0; transition: opacity 1.4s ease; }
+.pv-etoile-fond.is-visible { opacity: .9; }
+.pv-etoile-fond.is-visible.is-scintille { animation: env-scintille 4.5s ease-in-out infinite; }
+.pv-neon { opacity: calc(.12 + var(--enseigne, 1) * .88); transition: opacity .3s ease; }
+.pv-reflet, .pv-reflet-sol { opacity: calc(var(--enseigne, 1) * .38); transition: opacity .6s ease; }
+.pv-fenetre { cursor: pointer; }
+.pv-fenetre-lumiere { opacity: 0; transition: opacity 1.2s ease; }
+.pv-fenetre.is-allumee .pv-fenetre-lumiere { opacity: .85; }
+.pv-fenetre:hover rect:first-child { stroke: #6ee7ff; stroke-width: 3; }
+/* Lampadaires */
+.pv-tete, .pv-prise { cursor: grab; }
+/* la grande zone de prise n'existe que pour le lampadaire choisi (elle recouvrirait sinon les fenêtres) */
+.pv-prise { pointer-events: none; }
+.parc[data-cible="l1"] [data-lampe="l1"] .pv-prise, .parc[data-cible="l2"] [data-lampe="l2"] .pv-prise,
+.parc[data-cible="l3"] [data-lampe="l3"] .pv-prise { pointer-events: all; }
+.pv-cone { transition: opacity .5s ease; }
+.pv-flaque { opacity: calc(var(--force, 0) * .45); transition: opacity .6s ease; }
+.pv-flaque.is-vide { opacity: 0; }
+.pv-lueur { opacity: calc(var(--force, 0) * .6); transition: opacity .6s ease; }
+.pv-lampe[data-mode="detecteur"] .pv-cone { opacity: .1; }
+.pv-lampe[data-mode="detecteur"]:not(.is-presence) .pv-flaque { opacity: calc(var(--force, 0) * .12); }
+.pv-lampe[data-mode="detecteur"]:not(.is-presence) .pv-lueur { opacity: calc(var(--force, 0) * .15); }
+.pv-lampe[data-mode="detecteur"].is-presence .pv-cone { opacity: 1; }
+.pv-lampe[data-mode="eteint"] :is(.pv-cone, .pv-flaque, .pv-lueur) { opacity: 0; }
+.pv-lampe[data-mode="eteint"] .pv-ampoule { fill: #4a4f60; }
+.pv-poignee { opacity: 0; transition: opacity .4s; }
+.pv-inter, .pv-variateur, .pv-zone { display: none; }
+.parc[data-cible="l1"] [data-lampe="l1"] .pv-poignee, .parc[data-cible="l2"] [data-lampe="l2"] .pv-poignee,
+.parc[data-cible="l3"] [data-lampe="l3"] .pv-poignee { opacity: 1; animation: pv-pulse 2.4s ease-in-out infinite; }
+.parc[data-cible="l1"] .pv-inter[data-lampe="l1"], .parc[data-cible="l2"] .pv-inter[data-lampe="l2"],
+.parc[data-cible="l3"] .pv-inter[data-lampe="l3"], .parc[data-cible="enseigne"] .pv-variateur,
+.parc[data-cible="corridor"] .pv-zone { display: inline; }
+.pv-inter, .pv-zone, .pv-etoile { cursor: pointer; }
+.pv-variateur { cursor: ns-resize; }
+.pv-led { fill: #333a4d; transition: fill .3s; }
+.pv-lampe[data-mode="allume"] .pv-led--allume { fill: #ffe36b; }
+.pv-lampe[data-mode="detecteur"] .pv-led--detecteur { fill: #6ee7ff; }
+.pv-lampe[data-mode="eteint"] .pv-led--eteint { fill: #ff6b6b; }
+.pv-insectes { opacity: 0; transition: opacity 1s ease; }
+.pv-lampe.is-ciel:not([data-mode="eteint"]) .pv-insectes { opacity: 1; }
+.pv-papillon { transform-box: fill-box; transform-origin: center; animation: pv-orbite calc(1.4s + var(--i) * .3s) linear infinite; }
+@keyframes pv-orbite { from { transform: rotate(0deg) translateX(calc(22px + var(--i) * 5px)); } to { transform: rotate(360deg) translateX(calc(22px + var(--i) * 5px)); } }
+.is-obstacle .pv-cone, #pv-enseigne.is-obstacle { animation: pv-alerte 1.2s ease-in-out 2; }
+@keyframes pv-alerte { 50% { filter: drop-shadow(0 0 14px #ff4d4d); } }
+/* Corridor écologique */
+.pv-lien { fill: none; stroke: transparent; stroke-width: 5; stroke-dasharray: 10 10; stroke-linecap: round; transition: stroke .6s ease; }
+.parc[data-cible="corridor"] .pv-lien { stroke: rgba(124, 240, 168, .3); }
+.pv-lien.is-trace { stroke: rgba(124, 240, 168, .8); }
+.pv-lien.is-trace:not(.is-actif) { stroke: rgba(255, 138, 138, .6); }
+.pv-lien.is-bloque { stroke: #ff6b6b; stroke-width: 7; }
+.pv-lucioles { opacity: 0; transition: opacity 1.2s ease; }
+.pv-lucioles.is-actif { opacity: 1; }
+.pv-lucioles circle { filter: drop-shadow(0 0 5px #d9ff6b); }
+.pv-zone.is-choisie circle { stroke: var(--accent); stroke-width: 6; }
+#pv-herisson, #pv-chouette { opacity: 0; transition: opacity 1.5s ease, translate 7s ease-in-out; }
+svg.has-herisson #pv-herisson { opacity: 1; translate: 150px 0; }
+svg.has-chouette #pv-chouette { opacity: 1; }
+.pv-phalene { opacity: 0; transition: opacity 1s; }
+svg.has-phalenes .pv-phalene { opacity: .9; animation: pv-flotte calc(3s + var(--i) * .5s) ease-in-out infinite alternate; }
+@keyframes pv-flotte { to { translate: 12px -16px; } }
+/* Constellation */
+.pv-etoile, .pv-sphere[data-cible="ciel"] { display: none; }
+svg.has-constellation .pv-etoile, svg.has-constellation .pv-sphere[data-cible="ciel"] { display: inline; }
+.pv-etoile.is-choisie path { fill: var(--accent); }
+.parc[data-cible="ciel"] .pv-etoile-halo { transform-box: fill-box; transform-origin: center; animation: pv-pulse 2.4s ease-in-out infinite; }
+.pv-trace { stroke: #9fe3ff; stroke-width: 3; opacity: 0; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1s ease, opacity .3s ease; }
+.pv-trace.is-trace { opacity: 1; stroke-dashoffset: 0; }
+svg.is-fini .pv-trace { filter: drop-shadow(0 0 6px #9fe3ff); }
+/* Sphères : elles pulsent doucement, réagissent au survol, passent au vert quand c'est fait */
+.pv-sphere { cursor: pointer; }
+.pv-sphere-halo { transform-box: fill-box; transform-origin: center; animation: pv-pulse 2.6s ease-in-out infinite; transition: opacity .4s; }
+@keyframes pv-pulse { 50% { transform: scale(1.35); opacity: .55; } }
+.pv-sphere-coeur { transition: fill .3s; }
+.pv-sphere:hover .pv-sphere-coeur, .pv-sphere:focus-visible .pv-sphere-coeur { fill: #fff; }
+.pv-sphere:hover .pv-sphere-halo { opacity: 1; }
+.pv-sphere-ok { opacity: 0; transition: opacity .4s; }
+.pv-sphere.is-fait .pv-sphere-coeur { fill: #7cf0a8; }
+.pv-sphere.is-fait .pv-sphere-ok { opacity: 1; }
+.pv-sphere.is-fait .pv-sphere-halo { animation: none; opacity: .3; }
+.pv-sphere.is-cible .pv-sphere-coeur { fill: var(--accent); }
+/* Le passant */
+#pv-passant.is-absent { opacity: 0; }
+.pv-doute { opacity: 0; transition: opacity .3s; }
+#pv-passant.is-doute .pv-doute { opacity: 1; }
+
+#parc-skip { flex-shrink: 0; }
+@media (max-width: 700px) {
+  .parc { padding: 4px; }
+  .parc-cadre { padding: 8px; border-radius: 12px; }
+  .parc-vue svg { max-height: none; }
+  .parc-aide { display: none; }
+  /* zones tactiles plus larges que le dessin (le doigt est moins précis que la souris) */
+  .pv-sphere > circle:first-child { r: 48px; }
+  .pv-sphere-halo { r: 38px; }
+  .pv-prise { r: 80px; }
+  .pv-etoile > circle:first-child { r: 44px; }
+  .pv-zone circle { r: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene[data-env-scene] *, .scene[data-env-scene], .parc * { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
 /* ===== Carnet de découverte : bouton, badge, notifications ===== */
 .carnet-btn {
   margin-left: auto; position: relative; cursor: pointer;

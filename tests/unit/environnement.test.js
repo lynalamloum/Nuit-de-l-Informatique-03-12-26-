@@ -20,7 +20,8 @@ test('environnement : le mini-jeu se place juste avant le retour des étoiles, s
   const steps = trouver(SCENES_ENVIRONNEMENT, SCENE_2042).steps;
   const i = steps.findIndex((st) => st.who === 'minigame');
   assert.equal(steps.filter((st) => st.who === 'minigame').length, 1);
-  assert.equal(steps[i].id, 'rendre-la-nuit');
+  assert.equal(steps[i].id, 'parc-vivant');
+  assert.match(steps[i - 1].text, /^Mission pour toi/, 'Valchat confie la mission juste avant');
   assert.match(steps[i + 1].text, /^Le parc s'assombrit/);
   assert.equal(steps.filter((st) => st.who === 'choice').length, 0);
 });

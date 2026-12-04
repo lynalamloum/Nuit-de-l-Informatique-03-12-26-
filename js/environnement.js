@@ -1,8 +1,9 @@
 // Partie « Environnement » : 2042 « La nuit qui n'existait plus » → 2018 « Les gardiens de la nuit ».
 // Partie à part, comme la partie 2014 → 2042 de Jessy : elle n'est pas sur le parcours
 // S01 → S18 du scénario v3 (rien n'y est modifié) et s'ouvre avec ?scene=environnement-2042.
-//   - 2042 : le mini-jeu « Rendre la nuit » (js/rendre-la-nuit.js) remplace le choix d'éclairage ;
-//     « Valider » écrit equilibreNuit (0 à 4).
+//   - 2042 : Valchat confie une mission à Delbot, le mini-jeu « Parc vivant » (js/parc-vivant.js) ;
+//     la réussite écrit equilibreNuit (0 à 4). La mise en scène (décor animé, Eli et son père,
+//     ciel qui s'assombrit…) est dans js/env-cues.js et js/env-scene.js.
 //   - 2018 : Parc national des Cévennes, Réserve internationale de ciel étoilé.
 // Les pages A05 et P01 sont prêtes dans js/archives-environnement.js, pas encore dans le carnet.
 // Logique pure, sans DOM.
@@ -12,9 +13,13 @@ export const SCENE_2042 = 'environnement-2042';
 export const SCENE_2018 = 'environnement-2018';
 
 const REPERE = "Le parc s'assombrit";
-const MINI_JEU = { who: 'minigame', id: 'rendre-la-nuit', text: 'Mini-jeu : rendre la nuit à la ville.' };
+const MINI_JEU = { who: 'minigame', id: 'parc-vivant', text: 'Mission : rendre la nuit au parc de 2042.' };
 
-const scene = (id, year, title, theme, script, exit) => ({ id, year, title, theme, ...parseScript(script), ...(exit && { exit }) });
+// Eli (2042) et l'astronome (2018) se tiennent à droite de Delbot, bien visibles.
+const PLACES = { Eli: 70, Astronome: 74 };
+const scene = (id, year, title, theme, script, exit) => ({
+  id, year, title, theme, ...parseScript(script, { places: PLACES }), ...(exit && { exit }),
+});
 
 function avecMiniJeu(s) {
   const i = s.steps.findIndex((st) => st.text.startsWith(REPERE));
@@ -46,6 +51,7 @@ Delbot : Alors allons voir comment ils ont fait.
 Delbot : Si j'éteins tout, on va surtout gagner une ville où personne n'ose sortir.
 Valchat : L'objectif est de trouver un équilibre : éclairer les lieux utiles, limiter la lumière dirigée vers le ciel et réduire l'éclairage inutile.
 Delbot : Donc pas « tout allumer » ni « tout éteindre ». Ça me rappelle les réunions de projet.
+Valchat : Mission pour toi, Delbot : rendre la nuit à ce parc, dans ma projection de 2042. Ce n'est qu'une simulation : dans la réalité, un écosystème met des années à se rétablir.
 Narration : Le parc s'assombrit doucement. Quelques étoiles apparaissent. Une luciole traverse l'écran.
 Eli : Papa ! Regarde !
 Delbot : Tu vois ? On n'a pas besoin de fabriquer les étoiles. Il suffit parfois d'arrêter de les cacher.
