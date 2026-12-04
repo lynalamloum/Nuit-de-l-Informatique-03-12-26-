@@ -11,8 +11,8 @@ const rnd = (i, k) => {
 
 // Mélange deux couleurs hexadécimales (t = 0 → a, t = 1 → b).
 const mix = (a, b, t) => {
-  const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
-  const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
+  const pa = a.match(/\w\w/g).map((h) => Number.parseInt(h, 16));
+  const pb = b.match(/\w\w/g).map((h) => Number.parseInt(h, 16));
   return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 };
 

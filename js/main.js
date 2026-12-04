@@ -152,7 +152,7 @@ function renderStep(step) {
       break;
     case 'minigame':
       logLine('narration', step.text);
-      openMinigame(step.id);
+      openMinigame();
       break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
