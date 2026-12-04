@@ -90,10 +90,17 @@ test('décors : on réutilise les décors existants (Oslo 2014, ville future pou
   for (const s of V3_SCENES.filter((x) => x.year === 2046)) assert.equal(s.theme, 't2042', s.id);
 });
 
-test('S10 : la course de Delbo se lance seulement s’il esquive Connor ou cache la Roue (choix de Jessy)', () => {
+test('S10 : course si Delbot esquive Connor ou cache la Roue, sinon une course de secours (règle de Jessy)', () => {
   const games = byId.get('s10-connor').steps.filter((st) => st.who === 'game');
-  assert.deepEqual(games.map((g) => g.only), [{ choice: 'choix1', option: 'C' }, { choice: 'choix2', option: 'A' }]);
-  for (const s of V3_SCENES) {
-    if (s.id !== 's10-connor') assert.ok(!s.steps.some((st) => st.who === 'game'), s.id);
-  }
+  assert.ok(games.every((g) => g.game === 'course'));
+  assert.deepEqual(games.map((g) => g.only), [
+    { choice: 'choix1', option: 'C' },
+    { choice: 'choix2', option: 'A' },
+    { variable: 'course_faite', value: false },
+  ]);
+});
+
+test('mini-jeux : serpent en S06 et vol en S18 pour tout le monde (choix de Jessy)', () => {
+  const where = V3_SCENES.flatMap((s) => s.steps.filter((st) => st.who === 'game' && !st.only).map((st) => `${s.id}:${st.game}`));
+  assert.deepEqual(where, ['s06-margaret:serpent', 's18-revelation:vol']);
 });
