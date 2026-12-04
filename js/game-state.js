@@ -22,7 +22,7 @@ export const ENUMS = {
 };
 
 /** Variables vrai/faux (scénario v3, §9.1). */
-export const BOOLEANS = ['objet_montre', 'curiosite_connor'];
+export const BOOLEANS = ['objet_montre', 'curiosite_connor', 'course_faite'];
 
 NUMBER_RANGES.relation_margaret = [0, 2];
 
@@ -43,6 +43,7 @@ export const INITIAL_VARIABLES = {
   vision_ia_finale: null,
   objet_montre: false,
   curiosite_connor: false,
+  course_faite: false, // la course de Delbo a-t-elle déjà eu lieu en S10 ?
   relation_margaret: 0,
   pagesLues: [],
 };

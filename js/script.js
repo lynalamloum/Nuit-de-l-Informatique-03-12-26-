@@ -7,10 +7,11 @@
 //   [A] Nom : réplique             réplique affichée seulement si l'option A du dernier choix a été prise
 //   [variable=valeur] Nom : …      réplique affichée seulement si la variable a cette valeur
 //   Nom : réplique [effets]         effets appliqués quand la réplique s'affiche
-//   Jeu : consigne                 lance le mini-jeu de course de Delbo (js/runner.js)
+//   Jeu course : consigne          lance un mini-jeu : course (Delbo), vol (Valentin) ou serpent (Margaret)
 // Une option écrite entre « » est ensuite dite par Delbot (si elle est choisie).
 
-const SPEAKERS = { Delbot: 'delbo', Valchat: 'valchat', Narration: 'narration', Jeu: 'game' };
+const SPEAKERS = { Delbot: 'delbo', Valchat: 'valchat', Narration: 'narration' };
+const GAMES = ['course', 'vol', 'serpent']; // js/runner.js, js/flyer.js, js/snake.js
 const POSITIONS = { 1: [78], 2: [20, 80], 3: [15, 50, 85] };
 
 const slug = (name) => name.normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -91,6 +92,10 @@ export function parseScript(script, { places = {} } = {}) {
     if (name === 'Choix') {
       choice = { who: 'choice', id: `choix${steps.filter((s) => s.who === 'choice').length + 1}`, text, options: [] };
       step = choice;
+    } else if (name.startsWith('Jeu ')) {
+      const game = name.slice(4);
+      if (!GAMES.includes(game)) fail(`mini-jeu inconnu « ${game} »`);
+      step = { who: 'game', game, text };
     } else if (SPEAKERS[name]) {
       step = { who: SPEAKERS[name], text };
     } else {

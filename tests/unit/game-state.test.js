@@ -306,6 +306,7 @@ test('v3 : variables de choix à « non choisi » au départ', () => {
   assert.equal(g.get('objet_montre'), false);
   assert.equal(g.get('curiosite_connor'), false);
   assert.equal(g.get('relation_margaret'), 0);
+  assert.equal(g.get('course_faite'), false, 'la course de S10 n’a pas encore eu lieu');
   assert.deepEqual(g.get('pagesLues'), []);
 });
 
