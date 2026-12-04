@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { poseFor, idlePose, spriteDir, decorImages, POSES } from '../../js/staging.js';
+
+test('les 8 poses des planches de Jessy', () => {
+  assert.deepEqual(POSES, ['default', 'content', 'reflechit', 'choque', 'sceptique', 'serieux', 'depite', 'fier']);
+});
+
+test('poseFor : la pose écrite dans l’histoire est toujours respectée', () => {
+  assert.equal(poseFor({ text: 'Montre-moi.', pose: 'choque' }), 'choque');
+});
+
+test('poseFor : sans pose, on la devine d’après la ponctuation', () => {
+  assert.equal(poseFor({ text: 'Quoi ?!' }), 'choque');
+  assert.equal(poseFor({ text: 'Et les oiseaux ?' }), 'reflechit');
+  assert.equal(poseFor({ text: 'Marché conclu !' }), 'content');
+  assert.equal(poseFor({ text: 'Bon… Très bien.' }), 'sceptique');
+});
+
+test('poseFor : une phrase neutre donne une pose calme, toujours la même pour le même texte', () => {
+  const p = poseFor({ text: 'Je supervise.' });
+  assert.ok(['default', 'fier', 'serieux'].includes(p));
+  assert.equal(poseFor({ text: 'Je supervise.' }), p);
+});
+
+test('idlePose : les personnages changent doucement de pose sans qu’on clique', () => {
+  const seen = new Set([0, 1, 2, 3].map((t) => idlePose('connor', t)));
+  assert.ok(seen.size > 1, 'la pose change avec le temps');
+  assert.ok([...seen].every((p) => POSES.includes(p)));
+  assert.equal(idlePose('connor', 5), idlePose('connor', 5), 'même temps → même pose');
+});
+
+test('spriteDir : Delbo, Connor et Valentin ont des images, pas les autres', () => {
+  assert.equal(spriteDir('connor'), 'assets/connor');
+  assert.equal(spriteDir('valentin'), 'assets/valentin');
+  assert.equal(spriteDir('delbo'), 'assets/delbo');
+  assert.equal(spriteDir('mina'), null);
+});
+
+test('decorImages : les locaux de la Nuit de l’Info pour les scènes de 2026', () => {
+  const imgs = decorImages({ year: 2026 });
+  assert.equal(imgs.length, 4);
+  assert.ok(imgs.every((src) => src.startsWith('assets/decors/nuit-info-')));
+  assert.deepEqual(decorImages({ year: 2014 }), []);
+});
