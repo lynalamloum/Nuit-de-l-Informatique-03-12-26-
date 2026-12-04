@@ -54,8 +54,8 @@ test('seule la sortie de 2006 change : elle mène à l’acte VII 2038', () => {
 test('le choix 3 de la bible (progrès médical) est ajouté à la fin de la scène 2034', () => {
   const s = byId.get('hopital-2034');
   const original = partie.SCENES.find((x) => x.id === 'hopital-2034');
-  assert.equal(s.steps.length, original.steps.length + 1);
-  const choix = s.steps.at(-1);
+  assert.equal(s.steps.length, original.steps.length + 4, 'le choix, puis la réplique de Delbot selon l’option');
+  const choix = s.steps[original.steps.length];
   assert.equal(choix.who, 'choice');
   assert.equal(choix.text, 'Comment réagir au progrès médical ?');
   assert.deepEqual(choix.options.map((o) => o.effects), [

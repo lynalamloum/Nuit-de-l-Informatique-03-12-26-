@@ -64,7 +64,7 @@ test('un choix devient une étape « choice » avec ses options et leurs effets'
     B) « Je viens de 2026. » [preuvesValentin+1]
     C) Delbot se tait.
   `);
-  assert.deepEqual(steps, [{
+  assert.deepEqual(steps.slice(0, 1), [{
     who: 'choice', id: 'choix1', text: 'Comment Delbot répond-il ?',
     options: [
       { key: 'A', label: '« Je suis professeur. »', effects: { add: { confianceConnor: 1 } } },
@@ -112,4 +112,42 @@ test('erreurs : option sans choix, [X] sans choix, effet illisible', () => {
 test('places : on peut fixer la position d’un personnage (en % de la largeur)', () => {
   const { crowd } = parseScript('A : 1\nB : 2\nValentin : 3', { places: { Valentin: 84, A: 10 } });
   assert.deepEqual(crowd.map((c) => c.x), [10, 50, 84]);
+});
+
+// --- Scénario v3 ---
+
+test('v3 : une option entre « » est dite par Delbot juste après le choix', () => {
+  const { steps } = parseScript(`
+    Choix : Que faire ?
+    A) « Il faut remettre l’humain au centre. » [position_societe=humain]
+    B) Esquiver.
+    [A] Valchat : Vous privilégiez la responsabilité humaine.
+  `);
+  assert.deepEqual(steps.slice(1), [
+    { who: 'delbo', text: 'Il faut remettre l’humain au centre.', only: { choice: 'choix1', option: 'A' } },
+    { who: 'valchat', text: 'Vous privilégiez la responsabilité humaine.', only: { choice: 'choix1', option: 'A' } },
+  ]);
+});
+
+test('v3 : [variable=valeur] avant une réplique la fait dépendre d’une variable', () => {
+  const { steps } = parseScript(`
+    [position_societe=outil] Delbot : Une technologie peut être formidable.
+    [objet_montre=true] Connor : Cet objet…
+  `);
+  assert.deepEqual(steps[0].only, { variable: 'position_societe', value: 'outil' });
+  assert.deepEqual(steps[1].only, { variable: 'objet_montre', value: true });
+});
+
+test('v3 : des effets en fin de réplique s’appliquent quand elle s’affiche', () => {
+  const { steps } = parseScript('Delbot : Oui. Et au musée. [archive:A01 relation_margaret=1]');
+  assert.deepEqual(steps[0], {
+    who: 'delbo', text: 'Oui. Et au musée.',
+    effects: { unlock: ['A01'], set: { relation_margaret: 1 } },
+  });
+});
+
+test('v3 : effets vrai/faux, et guillemets « » autour d’une réplique retirés', () => {
+  const { steps } = parseScript('Choix : ?\nA) Montrer la Roue [objet_montre=true curiosite_connor=false]\nDelbot : « Bon. Un test simple. »');
+  assert.deepEqual(steps[0].options[0].effects, { set: { objet_montre: true, curiosite_connor: false } });
+  assert.equal(steps.at(-1).text, 'Bon. Un test simple.');
 });
