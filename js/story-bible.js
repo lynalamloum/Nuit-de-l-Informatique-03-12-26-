@@ -6,7 +6,11 @@
 // Les choix 1, 2, 4 et 5 de la bible sont dans les scripts ; les mini-jeux et énigmes viendront plus tard.
 import { parseScript } from './script.js';
 
-const scene = (id, year, title, script) => ({ id, year, title, ...parseScript(script) });
+const scene = (id, year, title, script, places) => ({ id, year, title, ...parseScript(script, { places }) });
+
+// Positions des personnages dessinés (Connor, Valentin) : sur les côtés, pour laisser Delbot au centre.
+const PROLOGUE_PLACES = { 'Étudiant 1': 10, 'Étudiant 2': 26, Valentin: 84 };
+const ACTE8_PLACES = { Connor: 16, Mina: 30, Valentin: 84 };
 
 export const BIBLE_SCENES = [
   scene('prologue-2026', 2026, "Prologue — La Nuit de l'Info", `
@@ -44,7 +48,7 @@ Valchat : Transfert terminé. Bienvenue en 2046.
 Delbot : Valentin ? VALENTIN ? Bon. Très bien. Je vais avoir une conversation assez désagréable avec lui.
 Valchat : Je vous recommande d'abord de vérifier que vous êtes entier.
 Delbot : Merci. J'apprécie le suivi médical.
-`),
+`, PROLOGUE_PLACES),
 
   scene('acte1-2046', 2046, "Acte I — Le progrès a un prix", `
 Delbot : Bon… C'est donc ça, 2046. J'espérais au moins des voitures volantes.
@@ -311,7 +315,7 @@ Delbot : Je te propose de répondre de ce que tu as fait. Et ensuite, on verra c
 Connor : Je peux enregistrer cette déclaration.
 Delbot : Faites donc. Mais évitez de lui mettre une note tout de suite.
 Connor : Je vais essayer de respecter cette consigne.
-`),
+`, ACTE8_PLACES),
 
   scene('epilogue-2026', 2026, "Épilogue — Le musée commence ici", `
 Narration : Flash. Delbot revient dans la salle de la Nuit de l'Info. Quelques secondes seulement semblent s'être écoulées. Valentin est toujours près de l'ordinateur.

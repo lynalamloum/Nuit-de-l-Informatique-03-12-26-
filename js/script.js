@@ -31,8 +31,8 @@ function parseEffects(src, fail) {
   return effects;
 }
 
-/** Renvoie { steps, crowd } à partir du texte du script. */
-export function parseScript(script) {
+/** Renvoie { steps, crowd } à partir du texte du script. `places` fixe la position (en %) de certains personnages. */
+export function parseScript(script, { places = {} } = {}) {
   const names = new Map();
   const steps = [];
   let choice = null;
@@ -76,6 +76,6 @@ export function parseScript(script) {
   });
 
   const xs = spread(names.size);
-  const crowd = [...names].map(([name, id], i) => ({ id, name, x: xs[i] }));
+  const crowd = [...names].map(([name, id], i) => ({ id, name, x: places[name] ?? xs[i] }));
   return { steps, crowd };
 }

@@ -108,3 +108,8 @@ test('erreurs : option sans choix, [X] sans choix, effet illisible', () => {
   assert.throws(() => parseScript('[A] Delbot : ok'), /ligne 1/);
   assert.throws(() => parseScript('Choix : ?\nA) a [confiance]'), /ligne 2/);
 });
+
+test('places : on peut fixer la position d’un personnage (en % de la largeur)', () => {
+  const { crowd } = parseScript('A : 1\nB : 2\nValentin : 3', { places: { Valentin: 84, A: 10 } });
+  assert.deepEqual(crowd.map((c) => c.x), [10, 50, 84]);
+});
