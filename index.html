@@ -16,7 +16,12 @@
       <header class="scene-head">
         <span id="year" class="year-badge">2014</span>
         <span id="scene-title" class="scene-title"></span>
+        <button id="carnet-btn" class="carnet-btn" type="button" aria-label="Ouvrir le carnet">📓 Carnet
+          <span id="carnet-badge" class="carnet-badge" hidden>0</span></button>
       </header>
+
+      <!-- Notifications du carnet (non bloquantes) -->
+      <div id="toasts" class="toasts" aria-live="polite"></div>
 
       <!-- Emplacement de Delbo : assets/delbo/<pose>.png (repli : default.png) -->
       <figure id="delbo" class="delbo" data-pose="default">
@@ -45,6 +50,29 @@
       </div>
     </section>
   </main>
+
+  <!-- ===== Carnet de découverte et musée (scénario v3, §8 et §11) ===== -->
+  <div id="carnet" class="carnet" role="dialog" aria-modal="true" aria-labelledby="carnet-titre" hidden>
+    <div class="carnet-book">
+      <header class="carnet-head">
+        <h2 id="carnet-titre">Carnet de Delbot</h2>
+        <button id="carnet-close" class="btn btn--back" type="button">Fermer ✕</button>
+      </header>
+      <div class="carnet-body">
+        <nav class="carnet-index">
+          <h3>Frise des archives</h3>
+          <ol id="carnet-frise" class="frise"></ol>
+          <h3>Projection</h3>
+          <ol id="carnet-projections" class="frise frise--projection"></ol>
+          <h3>Musée</h3>
+          <div id="carnet-musee" class="musee"></div>
+        </nav>
+        <article id="carnet-page" class="carnet-page">
+          <p class="carnet-hint">Choisissez une page pour la lire.</p>
+        </article>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== La roue du temps (s'affiche pendant le voyage) ===== -->
   <div id="wheel-overlay" class="wheel-overlay" hidden>

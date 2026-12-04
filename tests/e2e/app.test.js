@@ -33,7 +33,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // reducedMotion : animations quasi instantanées → tests rapides et stables
-// Par défaut on ouvre la partie 2014 → 2006 ; passer '' pour démarrer au prologue.
+// Par défaut on ouvre la partie de Jessy (2014 → 2042) ; passer '' pour démarrer en S01.
 async function open(viewport, query = '?scene=intro-2014') {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -153,9 +153,9 @@ test('téléphone : la bulle du figurant passe devant Delbo', async () => {
   await ctx.close();
 });
 
-test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2038, roue juste à chaque arrêt', async () => {
+test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à chaque arrêt', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 });
-  for (const year of [2034, 2012, 2006, 2038]) {
+  for (const year of [2034, 2012, 2006, 2042]) {
     assert.ok(await nextUntil(page, '#travel', 30), `voyage vers ${year} proposé`);
     const before = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
     await page.click('#travel');
@@ -186,18 +186,20 @@ test('la touche Entrée fait aussi avancer le dialogue', async () => {
   await ctx.close();
 });
 
-test('sans ?scene, le jeu commence au prologue 2026 de la Nuit de l’Info', async () => {
+test('sans ?scene, le jeu commence en S01 : Delbot et Valentin au bâtiment G', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
   await page.waitForFunction(() => document.body.dataset.year === '2026');
-  await page.locator('[data-crowd="etudiant-1"] .crowd-say').getByText('défi cybersécurité', { exact: false }).waitFor();
+  await page.locator('#terminal').getByText('16 h 35', { exact: false }).first().waitFor();
+  assert.ok(await nextUntil(page, '#bubble'));
+  assert.match(await page.locator('#bubble-text').textContent(), /^Valentin ! Dis-moi que tu as une solution/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('histoire complète dans l’ordre du PDF, du prologue à l’épilogue', async () => {
+test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écrit. »', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
-  for (const year of [2046, 2042, 2018, 2014, 2034, 2012, 2006, 2038, 2046, 2026]) {
-    assert.ok(await nextUntil(page, '#travel', 120), `voyage vers ${year} proposé`);
+  for (const year of [2046, 2014, 2046, 2025, 2023, 2022, 2046, 2026]) {
+    assert.ok(await nextUntil(page, '#travel', 200), `voyage vers ${year} proposé`);
     await page.click('#travel');
     await page.waitForFunction((y) => document.body.dataset.year === String(y), year);
     const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
@@ -207,46 +209,92 @@ test('histoire complète dans l’ordre du PDF, du prologue à l’épilogue', a
     if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
     else await page.click('#next');
   }
-  await page.locator('#terminal').getByText('Fondu au noir', { exact: false }).first().waitFor();
+  await page.locator('#terminal').getByText('Le futur n\'est pas écrit.', { exact: false }).first().waitFor();
+  // option A au premier choix → conclusion « humain » de Delbot
+  await page.locator('#terminal').getByText('Retrouvailles et révélation', { exact: false }).first().waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('en 2046, on passe au lieu suivant sans la roue (S03 → S04)', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s03-esplanade');
+  for (let i = 0; i < 30 && (await page.locator('#scene-title').textContent()) !== 'Le centre cortical'; i++) await page.click('#next');
+  assert.equal(await page.locator('#scene-title').textContent(), 'Le centre cortical');
+  assert.equal(await page.locator('#travel').isVisible(), false);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 // ---------- Choix, retour en arrière, mise en scène ----------
 
-test('choix 1 : trois boutons, un clic choisit et l’histoire continue', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte1-2046');
-  assert.ok(await nextUntil(page, '#choices', 80), 'les choix apparaissent');
+test('S05 : trois boutons, un clic choisit et Valchat répond selon l’option', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s05-choix-societe');
+  await page.click('#next');
+  assert.ok(await page.locator('#choices').isVisible(), 'les choix apparaissent');
   assert.equal(await page.locator('#choices button').count(), 3);
   assert.equal(await page.locator('#next').isVisible(), false, 'pas de « Continuer » pendant un choix');
-  await page.locator('#choices').getByText('Comment Delbot répond-il à Connor', { exact: false }).waitFor();
-  await page.locator('#choices button').first().click();
+  await page.locator('#choices button').nth(1).click();
   assert.equal(await page.locator('#choices').isVisible(), false);
-  assert.equal(await page.locator('body').getAttribute('data-confiance-connor'), '1');
-  await page.locator('[data-crowd="connor"] .crowd-say').getByText('déclaration extraordinaire', { exact: false }).waitFor();
+  await page.locator('#bubble-text').getByText('Il faut comprendre comment on en est arrivé là', { exact: false }).waitFor();
+  await page.click('#next');
+  await page.locator('#terminal').getByText('Vous cherchez d\'abord les causes.', { exact: false }).first().waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('choix 4, option C : la réplique spéciale de Connor s’affiche', async () => {
-  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte7-2038');
-  assert.ok(await nextUntil(page, '#choices', 80));
-  await page.locator('#choices button').nth(2).click();
-  await page.locator('[data-crowd="connor"] .crowd-say').getByText('Vous avez raison de poser la question', { exact: false }).waitFor();
-  await ctx.close();
-});
-
 test('« Retour » revient à la réplique précédente, et annule un choix', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=acte1-2046');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s05-choix-societe');
   assert.equal(await page.locator('#back').isDisabled(), true, 'rien avant la première réplique');
-  assert.ok(await nextUntil(page, '#choices', 80));
+  await page.click('#next');
   await page.locator('#choices button').first().click();
   await page.click('#back');
   assert.ok(await page.locator('#choices').isVisible(), 'le choix revient');
-  assert.equal(await page.locator('body').getAttribute('data-confiance-connor'), '0');
   await page.click('#back');
   assert.equal(await page.locator('#choices').isVisible(), false);
-  await page.locator('[data-crowd="connor"] .crowd-say').getByText('apprentissage', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+// ---------- Carnet de découverte ----------
+
+async function nextUntilText(page, sel, text, n = 40) {
+  const target = page.locator(sel).getByText(text, { exact: false });
+  for (let i = 0; i < n && !(await target.count()); i++) {
+    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    else if (await page.locator('#travel').isVisible()) await page.click('#travel');
+    else await page.click('#next');
+  }
+  return target.count();
+}
+
+test('carnet : la page 2046 arrive avec une notification, le badge, puis la lecture', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s07-carnet');
+  assert.equal(await page.locator('#carnet-badge').isVisible(), false);
+  assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2046'));
+  assert.equal(await page.locator('#carnet-badge').textContent(), '1');
+  await page.click('#carnet-btn');
+  assert.ok(await page.locator('#carnet').isVisible());
+  // les pages historiques pas encore trouvées restent visibles, dans l'ordre des dates
+  assert.equal(await page.locator('#carnet .page--inconnue').count(), 4);
+  await page.locator('#carnet [data-page="P00"]').click();
+  await page.locator('#carnet').getByText('À quel moment un outil utile', { exact: false }).waitFor();
+  assert.equal(await page.locator('#carnet-badge').isVisible(), false, 'page lue : plus de badge');
+  await page.click('#carnet-close');
+  assert.equal(await page.locator('#carnet').isVisible(), false);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('carnet : découvrir 2023 après 2025 annonce une page antérieure, et la frise reste datée', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s11-2025');
+  assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2025'));
+  assert.ok(await nextUntilText(page, '#toasts', 'PAGE ANTÉRIEURE RETROUVÉE', 60));
+  await page.click('#carnet-btn');
+  const years = await page.locator('#carnet .frise [data-page]').evaluateAll((els) => els.map((e) => e.dataset.annee));
+  assert.deepEqual(years, ['2014', '2022', '2023', '2025']);
+  // musée : les archives trouvées sont dans la salle « IA et société »
+  await page.locator('#carnet .salle').getByText('IA et société').waitFor();
+  assert.equal(await page.locator('#carnet .salle[data-salle="IA et société"] li').count(), 2);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -259,7 +307,7 @@ test('« Retour » au début d’une époque ramène à l’époque d’avant', 
   await ctx.close();
 });
 
-test('prologue : les photos des locaux défilent toutes seules, sans cliquer', async () => {
+test('S01 : les photos des locaux défilent toutes seules, sans cliquer', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
   const shown = () => page.locator('#decor img.is-shown').getAttribute('src');
   const first = await shown();
@@ -269,10 +317,10 @@ test('prologue : les photos des locaux défilent toutes seules, sans cliquer', a
   await ctx.close();
 });
 
-test('Connor et Valentin ont leurs images ; Delbo passe derrière quand un autre parle', async () => {
+test('Valentin a son image ; Delbo passe derrière quand un autre parle', async () => {
   const { page, ctx } = await open({ width: 1280, height: 720 }, '');
   assert.match(await page.locator('[data-crowd="valentin"] img').getAttribute('src'), /assets\/valentin\//);
-  // l'étudiant parle en premier : Delbo est en retrait
+  // la narration ouvre la scène : Delbo est en retrait
   assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), true);
   assert.ok(await nextUntil(page, '#bubble'));
   assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), false, 'Delbo devant quand il parle');
