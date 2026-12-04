@@ -13,6 +13,16 @@ export function createEnvStage({ scene: sceneEl, crowd, reduced = false }) {
   let actif = false;
   let dejaVu = new Set(); // une pause de contemplation ne se joue qu'une fois
 
+  // Parallaxe : les plans du décor suivent un peu la souris (désactivée si les animations sont réduites)
+  if (!reduced) {
+    sceneEl.addEventListener('pointermove', (e) => {
+      if (!actif || e.pointerType !== 'mouse') return;
+      const r = sceneEl.getBoundingClientRect();
+      sceneEl.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      sceneEl.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    });
+  }
+
   function habiller(id, svg, ...classes) {
     const fig = crowd.querySelector(`[data-crowd="${id}"]`);
     if (!fig) return;
@@ -28,6 +38,8 @@ export function createEnvStage({ scene: sceneEl, crowd, reduced = false }) {
       actif = SCENES_MISES_EN_SCENE.includes(scene.id);
       dejaVu = new Set();
       if (!actif) {
+        sceneEl.style.removeProperty('--px');
+        sceneEl.style.removeProperty('--py');
         delete sceneEl.dataset.env;
         delete sceneEl.dataset.envScene;
         return;

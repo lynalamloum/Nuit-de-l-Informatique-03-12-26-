@@ -26,7 +26,7 @@ export const SPHERES = Object.freeze({
   l3: { x: 980, y: 495, label: 'Lampadaire 3 : faire pivoter la tête, régler l’interrupteur' },
   enseigne: { x: 742, y: 252, label: 'Enseigne lumineuse : baisser le variateur' },
   bureaux: { x: 1150, y: 262, label: 'Bureaux vides : éteindre les fenêtres' },
-  corridor: { x: 470, y: 548, label: 'Corridor écologique : relier les zones naturelles' },
+  corridor: { x: 565, y: 632, label: 'Corridor écologique : relier les zones naturelles' },
   ciel: { x: 1030, y: 78, label: 'Ciel : relier les étoiles de Cassiopée' },
 });
 
@@ -161,6 +161,7 @@ function sol() {
 <g id="pv-zone-A">${arbre(90, 600, 1.05)}${arbre(200, 590, 0.85)}${arbre(40, 620, 0.7)}</g>
 <g id="pv-zone-B"><ellipse cx="470" cy="600" rx="120" ry="26" fill="url(#pv-eau)"/>
   <ellipse class="pv-reflet-etoiles" cx="470" cy="598" rx="100" ry="16" fill="#cfd8ff" opacity="0"/>
+  ${repeat(3, (i) => `<ellipse class="pv-ride" cx="${430 + i * 40}" cy="${598 + (i % 2) * 6}" rx="40" ry="7" fill="none" stroke="#9fb6ff" stroke-width="1.5" style="--d:${i * 1.6}s"/>`)}
   <path d="M360 596 q8 -26 4 -40 M372 600 q2 -22 10 -34 M572 598 q-6 -24 2 -38" stroke="#2f5a33" stroke-width="3" fill="none"/></g>
 <g id="pv-zone-C">${herbes}</g>
 <g class="pv-reflet-sol"><ellipse cx="620" cy="486" rx="200" ry="14" fill="#ff4fa3" opacity=".35"/></g>`;
@@ -198,7 +199,14 @@ function corridor() {
     <circle cx="${p.x}" cy="${p.y}" r="30" fill="#0b2a1c" fill-opacity=".55" stroke="#7cf0a8" stroke-width="3"/>
     <text x="${p.x}" y="${p.y + 52}" text-anchor="middle" font-size="18" font-weight="700" fill="#c8ffd9">${ZONES[z]}</text>
     <text x="${p.x}" y="${p.y + 7}" text-anchor="middle" font-size="22">${{ A: '🌳', B: '💧', C: '🌾' }[z]}</text></g>`).join('');
-  return `<g id="pv-corridor">${liens}${zones}</g>`;
+  // Le voyageur : un petit hérisson qui tente le passage entre deux zones (animé par parc-vivant-ui.js)
+  const voyageur = `<g id="pv-voyageur" class="pv-voyageur" aria-hidden="true"><g class="pv-voyageur-corps">
+    <ellipse cx="0" cy="-9" rx="17" ry="11" fill="#6b4a2f"/>
+    ${repeat(7, (i) => `<path d="M${-14 + i * 4.5} -14 l2 -9 l2 9z" fill="#4a3220"/>`)}
+    <ellipse cx="14" cy="-6" rx="7" ry="5.5" fill="#b08a66"/><circle cx="20" cy="-7" r="2" fill="#1b1b1b"/>
+    <circle cx="16" cy="-8.5" r="1.4" fill="#1b1b1b"/>
+    <circle class="pv-voyageur-lueur" cx="0" cy="-9" r="26" fill="#d9ff6b" opacity="0"/></g></g>`;
+  return `<g id="pv-corridor">${liens}${zones}${voyageur}</g>`;
 }
 
 function faune() {

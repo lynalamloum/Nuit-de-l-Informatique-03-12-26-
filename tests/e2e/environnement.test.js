@@ -161,6 +161,24 @@ test('le passant : un lampadaire à détecteur s\'allume à son passage ; étein
   await ctx.close();
 });
 
+test('corridor : cliquer Bosquet, Mare ou Prairie répond toujours (choix, voisines, barrage, distance)', async () => {
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
+  assert.ok(await nextUntil(page, '#parc'));
+  const conseil = () => page.textContent('#parc-conseil');
+  await page.click('.pv-zone[data-zone="A"]'); // sans passer par la sphère du corridor
+  assert.equal(await page.locator('#parc').getAttribute('data-cible'), 'corridor');
+  assert.ok(await page.locator('.pv-zone[data-zone="A"].is-choisie').isVisible());
+  assert.ok(await page.locator('.pv-zone[data-zone="B"].is-voisine').isVisible());
+  assert.match(await conseil(), /Bosquet choisi/);
+  await page.click('.pv-zone[data-zone="B"]');
+  assert.match(await conseil(), /recule.*lampadaire 1/);
+  await page.click('.pv-zone[data-zone="A"]');
+  await page.click('.pv-zone[data-zone="C"]');
+  assert.match(await conseil(), /trop éloignés/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test('la mission peut être passée (bouton ou Échap) : equilibreNuit ne change pas', async () => {
   const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
   assert.ok(await nextUntil(page, '#parc'));
@@ -168,6 +186,7 @@ test('la mission peut être passée (bouton ou Échap) : equilibreNuit ne change
   assert.ok(await page.locator('#parc').isVisible());
   await page.keyboard.press('Escape');
   assert.ok(await page.locator('#parc').isHidden());
+  await page.evaluate(() => { document.querySelector('#parc-skip').click(); document.querySelector('#parc-done').click(); }); // clics en trop : sans effet
   assert.equal(await page.locator('body').getAttribute('data-equilibre-nuit'), '0');
   assert.match(await page.textContent('#log'), /Mission passée/);
   assert.ok(await nextUntil(page, '#travel'));

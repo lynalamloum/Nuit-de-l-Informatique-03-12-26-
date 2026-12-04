@@ -34,6 +34,8 @@ test('état visuel : vaut jusqu’au repère suivant, et se recalcule en revenan
   assert.equal(suivante.debut, false);
   assert.ok(!cueAt(s, indexDe(s, 'Eli, un enfant') - 1).jetons.includes('famille'), 'Eli n’est pas encore là');
   assert.equal(cueAt(s, 0).jetons[0], 'jour');
+  assert.ok(cueAt(s, indexDe(s, 'Une archive locale')).jetons.includes('holo'), 'Valchat projette l’archive');
+  assert.ok(!cueAt(s, indexDe(s, "Si j'éteins tout")).jetons.includes('holo'), 'puis elle disparaît');
   const mg = s.steps.findIndex((st) => st.who === 'minigame');
   assert.ok(cueAt(s, mg).jetons.includes('mission'), 'pendant le mini-jeu, on reste sur la mission');
   assert.equal(cueOf('s01', { text: 'Il est trois heures du matin' }), null, 'aucun effet sur les autres scènes');
@@ -58,6 +60,8 @@ test('décors 2042 / 2018 : couches nommées pour la mise en scène', () => {
   for (const c of ['env-ciel-nuit', 'env-etoile', 'env-halo', 'env-cone-sol', 'env-luciole', 'env-insectes', 'env-oiseaux', 'env-constel', 'env-enseigne']) {
     assert.ok(v.includes(c), c);
   }
+  for (const c of ['env-animaux', 'env-chouette', 'env-herisson', 'env-chauve-souris', 'env-phalene', 'env-holo', 'env-feuillage']) assert.ok(v.includes(c), c);
+  assert.ok(!/undefined|NaN/.test(v), 'pas de valeur manquante dans le décor');
   const c = decorFor('cevennes-2018');
   for (const k of ['env-filante', 'env-voie-2018', 'env-constel']) assert.ok(c.includes(k), k);
 });

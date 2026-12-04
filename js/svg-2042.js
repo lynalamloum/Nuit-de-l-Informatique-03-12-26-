@@ -27,9 +27,9 @@ const stars = (n, { top = 0, height = 520, seed = 0, max = 3, cls = '' } = {}) =
 
 const arbre = (x, y, s = 1, c = ['#1d4a30', '#235a3a', '#2c6b46']) => `<g transform="translate(${x} ${y}) scale(${s})">
 <path d="M-8 0 Q-4 -60 -10 -100 L10 -100 Q4 -60 8 0 Z" fill="#3a2a1f"/>
-<circle cx="-34" cy="-110" r="44" fill="${c[0]}"/><circle cx="32" cy="-114" r="46" fill="${c[0]}"/>
+<g class="env-feuillage" style="--d:${((x * 7) % 10) / 4}s"><circle cx="-34" cy="-110" r="44" fill="${c[0]}"/><circle cx="32" cy="-114" r="46" fill="${c[0]}"/>
 <circle cx="0" cy="-150" r="50" fill="${c[1]}"/><circle cx="-14" cy="-164" r="26" fill="${c[2]}" opacity=".7"/>
-<circle cx="22" cy="-136" r="20" fill="${c[2]}" opacity=".5"/></g>`;
+<circle cx="22" cy="-136" r="20" fill="${c[2]}" opacity=".5"/></g></g>`;
 
 // Lampadaire de 2042 : tête orientée vers le ciel (halo), et le même faisceau redressé vers le sol (la nuit).
 const lampadaire = (x, i) => `<g class="env-lampe" style="--i:${i}">
@@ -88,6 +88,26 @@ export const DECORS_2042 = {
   <g class="env-insectes" transform="translate(440 380)">${repeat(14, (i) => `<g class="env-insecte" style="--i:${i % 9}"><path d="M0 0 q-7 -6 -9 1 q4 3 9 -1 q7 -6 9 1 q-4 3 -9 -1" fill="#f6ecd0"/></g>`)}</g>
   <g class="env-oiseaux">${repeat(7, (i) => `<path class="env-oiseau" d="M0 0 q8 -8 16 0 q8 -8 16 0" stroke="#2a2440" stroke-width="3" fill="none" style="--i:${i}"/>`)}</g>
   <g class="env-luciole"><circle r="14" fill="#d9ff6b" opacity=".35" filter="url(#env-flou-leger-ville-2042)"/><circle r="4" fill="#f2ffb8"/></g>
+  <g class="env-animaux">
+    <g class="env-chouette" style="--d:2.5s" transform="translate(1030 392)"><ellipse cx="0" cy="0" rx="16" ry="22" fill="#7a5c3e"/>
+      <path d="M-14 -14 L-10 -26 L-4 -16 Z M14 -14 L10 -26 L4 -16 Z" fill="#7a5c3e"/><ellipse cx="0" cy="6" rx="10" ry="13" fill="#b89a74"/>
+      <circle cx="-6" cy="-8" r="6" fill="#ffe48a"/><circle cx="6" cy="-8" r="6" fill="#ffe48a"/><circle cx="-6" cy="-8" r="2.6" fill="#111"/><circle cx="6" cy="-8" r="2.6" fill="#111"/>
+      <path d="M-2 -2 L0 3 L2 -2 Z" fill="#e0a040"/></g>
+    <g class="env-herisson" style="--d:3.5s"><g transform="translate(0 586)"><ellipse cx="0" cy="0" rx="24" ry="14" fill="#5a4636"/>
+      ${repeat(10, (i) => `<path d="M${-20 + i * 4.4} -7 l2 -12 l2 12" fill="#3b2d22"/>`)}
+      <ellipse cx="24" cy="3" rx="10" ry="6.5" fill="#c9a888"/><circle cx="33" cy="2" r="2.2" fill="#111"/><circle cx="26" cy="0" r="1.5" fill="#111"/></g></g>
+    <g class="env-chauve-souris" style="--d:1s"><path d="M0 0 q-10 -12 -26 -6 q8 2 10 8 q6 -6 16 -2 q10 -4 16 2 q2 -6 10 -8 q-16 -6 -26 6 Z" fill="#1a1528"/></g>
+    ${repeat(5, (i) => `<g class="env-phalene" style="--i:${i};--d:${2 + i * 0.6}s"><path d="M0 0 q-9 -7 -11 2 q5 4 11 -2 q9 -7 11 2 q-5 4 -11 -2" fill="#e9dcc0" transform="translate(${430 + i * 230} ${330 + (i % 2) * 60})"/></g>`)}
+  </g>
+  <g class="env-holo" transform="translate(620 60)">
+    <rect width="360" height="200" rx="14" fill="#06263a" fill-opacity=".72" stroke="#6ee7ff" stroke-width="3"/>
+    <rect x="14" y="14" width="332" height="128" rx="8" fill="#030b1c"/>
+    ${stars(40, { top: 0, height: 1, seed: 77, max: 1.6 }).replace(/cx="(\d+)" cy="(\d+)"/g, (m, x) => `cx="${20 + (Number(x) % 320)}" cy="${20 + (Number(x) * 7) % 80}"`)}
+    <path d="M14 142 L80 92 L130 120 L190 78 L250 118 L300 96 L346 120 L346 142 Z" fill="#14244a"/>
+    <text x="24" y="168" font-size="17" font-weight="700" font-family="Courier New,monospace" fill="#bff6ff">ARCHIVE · Cévennes, 2018</text>
+    <text x="24" y="188" font-size="13" font-family="Courier New,monospace" fill="#6ee7ff">Réserve internationale de ciel étoilé</text>
+    <rect class="env-holo-scan" x="0" y="0" width="360" height="4" fill="#bff6ff" opacity=".35"/>
+  </g>
   <g class="env-premier-plan">${repeat(60, (i) => `<path d="M${i * 28} 700 q${(i % 3) * 3 - 3} -30 ${i % 2 ? 8 : -8} -${38 + (i * 13) % 30}" stroke="${i % 2 ? '#0f2416' : '#132c1b'}" stroke-width="5" fill="none"/>`)}</g>`,
   ['#a7a2bd', '#dccfb6', '#fff0c4']),
 

@@ -2,7 +2,7 @@
 // Même interface que les autres mini-jeux : play() renvoie une promesse, isOpen(), key(e).
 // On agit directement sur le paysage : des sphères lumineuses signalent ce qui peut être manipulé.
 import {
-  LAMPES, FENETRES, ETOILES, ANGLE_BON, ENSEIGNE_BARRAGE, creerParc, tournerLampe, basculerLampe, reglerEnseigne,
+  LAMPES, FENETRES, ETOILES, ZONES, LIENS, ANGLE_BON, ENSEIGNE_BARRAGE, creerParc, tournerLampe, basculerLampe, reglerEnseigne,
   basculerFenetre, relier, liensActifs, corridor, eclaireChemin, constellationVisible, relierEtoiles, pollution,
   bilan, scoreParc, conseil, conseilBilan,
 } from './parc-vivant.js';
@@ -14,6 +14,11 @@ const PASSANT_MS = 11000; // un piéton traverse le parc
 const PASSANT_PAUSE = 2500;
 const NOMS = { allume: 'allumé', detecteur: 'détecteur de présence', eteint: 'éteint' };
 const OBSTACLES = { l1: 'le lampadaire 1', l2: 'le lampadaire 2', l3: 'le lampadaire 3', enseigne: 'l’enseigne' };
+const ICONES_ZONE = { A: '🌳', B: '💧', C: '🌾' };
+// Zones voisines (reliables directement), d'après les liens du corridor
+const VOISINS = Object.fromEntries(Object.keys(ZONES).map((z) => [z,
+  Object.keys(LIENS).filter((c) => c.split('-').includes(z)).map((c) => c.split('-').find((x) => x !== z))]));
+const nomsZones = (ids) => ids.map((z) => `${ICONES_ZONE[z]} ${ZONES[z].toLowerCase()}`).join(' ou ');
 const OBJECTIFS = [
   ['securite', '🚶', 'Chemin sûr'], ['biodiversite', '🦋', 'Corridor'], ['ciel', '✨', 'Ciel noir'], ['energie', '⚡', 'Énergie'],
 ];
@@ -34,6 +39,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
   let t0 = 0;
   let svg = null;
   let drag = null;
+  let voyage = null; // animation du hérisson voyageur
 
   const q = (sel) => svg.querySelector(sel);
   const qa = (sel) => svg.querySelectorAll(sel);
@@ -94,7 +100,13 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
       l.classList.toggle('is-actif', actifs.includes(l.dataset.lien));
     });
     qa('.pv-lucioles').forEach((g) => g.classList.toggle('is-actif', actifs.includes(g.dataset.lien)));
-    qa('.pv-zone').forEach((z) => z.classList.toggle('is-choisie', z.dataset.zone === choixZone));
+    qa('.pv-zone').forEach((z) => {
+      const id = z.dataset.zone;
+      z.classList.toggle('is-choisie', id === choixZone);
+      z.classList.toggle('is-voisine', !!choixZone && VOISINS[choixZone].includes(id));
+      z.classList.toggle('is-reliee', actifs.some((c) => c.split('-').includes(id)));
+      z.setAttribute('aria-pressed', String(id === choixZone));
+    });
     svg.classList.toggle('has-herisson', actifs.includes('A-B'));
     svg.classList.toggle('has-chouette', corridor(s));
     svg.classList.toggle('has-phalenes', s.enseigne <= ENSEIGNE_BARRAGE);
@@ -168,18 +180,67 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     render();
   }
 
+  /** Le hérisson tente de passer de la zone a à la zone b : il traverse, ou recule devant la lumière. */
+  function voyager(a, b, ok) {
+    cancelAnimationFrame(voyage);
+    const cle = [a, b].sort((x, y) => x.localeCompare(y)).join('-');
+    const chemin = q(`#pv-lien-${cle}`);
+    const g = q('#pv-voyageur');
+    if (reduced || !chemin?.getTotalLength) return;
+    const total = chemin.getTotalLength();
+    const sens = cle.startsWith(a) ? 1 : -1; // le tracé va de la première zone à la seconde
+    const duree = ok ? 2600 : 2200;
+    const t0v = performance.now();
+    g.classList.add('is-visible');
+    g.classList.toggle('is-ok', ok);
+    g.classList.remove('is-bloque');
+    const pas = (now) => {
+      const k = Math.min(1, (now - t0v) / duree);
+      // passage ouvert : il traverse ; sinon il avance jusqu'à la lumière (45 %), s'arrête, puis rebrousse chemin
+      let avance = ok ? k : (k < 0.45 ? k : k < 0.6 ? 0.45 : 0.45 - ((k - 0.6) / 0.4) * 0.45);
+      if (!ok) g.classList.toggle('is-bloque', k >= 0.45 && k < 0.6);
+      const retour = !ok && k >= 0.6;
+      const l = sens === 1 ? avance * total : (1 - avance) * total;
+      const p = chemin.getPointAtLength(l);
+      const dir = (sens === 1) !== retour ? 1 : -1;
+      g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${dir * 1.6} 1.6)`);
+      if (k < 1) { voyage = requestAnimationFrame(pas); return; }
+      g.classList.remove('is-visible', 'is-bloque');
+    };
+    voyage = requestAnimationFrame(pas);
+  }
+
   function zone(z) {
-    if (!choixZone || choixZone === z) { choixZone = choixZone === z ? null : z; render(); return; }
+    if (cible !== 'corridor') { cible = 'corridor'; choixEtoile = null; }
+    if (!choixZone || choixZone === z) {
+      choixZone = choixZone === z ? null : z;
+      if (choixZone) dire(`${ICONES_ZONE[z]} ${ZONES[z]} choisi. Clique maintenant une zone voisine : ${nomsZones(VOISINS[z])}.`);
+      else render();
+      return;
+    }
     const a = choixZone;
     const r = relier(s, a, z);
     choixZone = null;
-    if (r.ok) { s = r.etat; dire('Passage ouvert : les lucioles et les papillons de nuit circulent à nouveau.'); return; }
-    if (r.obstacles[0] === 'distance') { dire('Ces deux zones ne sont pas voisines : passe par la mare.'); return; }
+    if (r.obstacles[0] === 'distance') {
+      dire(`${ZONES[a]} et ${ZONES[z]} sont trop éloignés : les animaux font étape à la 💧 mare.`);
+      const mare = q('.pv-zone[data-zone="B"]');
+      mare?.classList.add('is-indice');
+      setTimeout(() => mare?.classList.remove('is-indice'), 2400);
+      return;
+    }
+    voyager(a, z, r.ok);
+    if (r.ok) {
+      s = r.etat;
+      dire(`Passage ouvert entre ${ZONES[a].toLowerCase()} et ${ZONES[z].toLowerCase()} : un hérisson traverse, les lucioles suivent.`);
+      return;
+    }
     const flash = q(`.pv-lien[data-lien="${[a, z].sort((x, y) => x.localeCompare(y)).join('-')}"]`);
     flash?.classList.add('is-bloque');
     r.obstacles.forEach((o) => q(o === 'enseigne' ? '#pv-enseigne' : `.pv-lampe[data-lampe="${o}"]`)?.classList.add('is-obstacle'));
     setTimeout(() => qa('.is-obstacle, .is-bloque').forEach((n) => n.classList.remove('is-obstacle', 'is-bloque')), 2400);
-    dire(`Trop de lumière pour passer : ${r.obstacles.map((o) => OBSTACLES[o]).join(' et ')} ${r.obstacles.length > 1 ? 'font' : 'fait'} barrage.`);
+    const lampe = r.obstacles.some((o) => o !== 'enseigne');
+    dire(`Le hérisson recule : ${r.obstacles.map((o) => OBSTACLES[o]).join(' et ')} ${r.obstacles.length > 1 ? 'font' : 'fait'} barrage.`
+      + (lampe ? ' Mets ce lampadaire en détecteur de présence.' : ' Baisse l’enseigne.'), 6000);
   }
 
   function etoile(id) {
@@ -207,8 +268,10 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
   }
 
   function close(skipped) {
+    if (!s) return; // déjà fermé (double clic)
     const score = scoreParc(s);
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(voyage);
     clearTimeout(messageTimer);
     s = null;
     el.root.hidden = true;
@@ -274,7 +337,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     const fen = e.target.closest('.pv-fenetre');
     if (fen) { fenetre(fen.dataset.fenetre); return; }
     const z = e.target.closest('.pv-zone');
-    if (z && cible === 'corridor') { zone(z.dataset.zone); return; }
+    if (z) { zone(z.dataset.zone); return; }
     const et = e.target.closest('.pv-etoile');
     if (et && cible === 'ciel') etoile(et.dataset.etoile);
   }

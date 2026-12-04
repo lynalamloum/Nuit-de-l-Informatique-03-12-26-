@@ -365,6 +365,38 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
   100% { opacity: 0; transform: translate(80px, 40px); }
 }
 
+/* Les animaux nocturnes reviennent, un à un, quand la nuit est rendue */
+.env-animaux > g { opacity: 0; transition: opacity 1.6s ease var(--d, 0s); }
+.env-herisson { transform: translateX(760px); } /* position de repos (animations réduites) */
+.env-chauve-souris { transform: translate(800px, 190px); }
+.scene[data-env~="nuit"] .env-animaux > g { opacity: 1; }
+.scene[data-env~="nuit"] .env-herisson { animation: env-herisson 16s ease-in-out var(--d) infinite; }
+@keyframes env-herisson { 0% { transform: translateX(300px); } 45%, 55% { transform: translateX(760px); } 100% { transform: translateX(1240px); } }
+.scene[data-env~="nuit"] .env-chouette { animation: env-chouette 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes env-chouette { 0%, 70%, 100% { rotate: 0deg; } 80% { rotate: -12deg; } 90% { rotate: 8deg; } }
+.scene[data-env~="nuit"] .env-chauve-souris { animation: env-chauve-souris 11s linear var(--d) infinite; }
+@keyframes env-chauve-souris {
+  0% { transform: translate(-80px, 200px) scale(1, 1); } 25% { transform: translate(400px, 120px) scale(1, .6); }
+  50% { transform: translate(800px, 190px) scale(1, 1); } 75% { transform: translate(1200px, 110px) scale(1, .6); }
+  100% { transform: translate(1700px, 170px) scale(1, 1); }
+}
+.scene[data-env~="nuit"] .env-phalene { animation: env-phalene calc(4s + var(--i) * .7s) ease-in-out infinite alternate; }
+@keyframes env-phalene { to { translate: 26px -22px; } }
+/* Archive holographique : Valchat projette l'archive des Cévennes */
+.env-holo { opacity: 0; transform: translate(620px, 80px) scale(.96); transition: opacity .9s ease, transform .9s ease; }
+.scene[data-env~="holo"] .env-holo { opacity: 1; transform: translate(620px, 60px) scale(1); }
+@media (max-width: 600px) { .scene[data-env~="holo"] .env-holo { transform: translate(620px, 120px) scale(1); } }
+.env-holo-scan { animation: env-scan 4s linear infinite; }
+@keyframes env-scan { from { transform: translateY(0); } to { transform: translateY(196px); } }
+/* Le feuillage ondule doucement ; le décor suit un peu la souris (parallaxe) */
+.env-feuillage { transform-box: fill-box; transform-origin: 50% 100%; animation: env-vent 7s ease-in-out infinite alternate; animation-delay: calc(var(--d, 0s) * -1); }
+@keyframes env-vent { from { rotate: -1.4deg; } to { rotate: 1.4deg; } }
+.scene[data-env-scene] :is(.env-plan-loin, .env-plan-milieu, .env-premier-plan, .env-arbres) { transition: translate .8s ease-out; }
+.scene[data-env-scene] .env-plan-loin { translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -3px); }
+.scene[data-env-scene] .env-plan-milieu { translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -5px); }
+.scene[data-env-scene] .env-arbres { translate: calc(var(--px, 0) * -24px) 0; }
+.scene[data-env-scene] .env-premier-plan { translate: calc(var(--px, 0) * -40px) 0; }
+
 /* Personnages dessinés : grands, au premier plan, bien contrastés */
 .figurant.env-perso { opacity: 1; filter: drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
 .figurant.env-eli { height: 54%; z-index: 2; }
@@ -490,12 +522,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .pv-lampe[data-mode="eteint"] :is(.pv-cone, .pv-flaque, .pv-lueur) { opacity: 0; }
 .pv-lampe[data-mode="eteint"] .pv-ampoule { fill: #4a4f60; }
 .pv-poignee { opacity: 0; transition: opacity .4s; }
-.pv-inter, .pv-variateur, .pv-zone { display: none; }
+.pv-inter, .pv-variateur { display: none; }
 .parc[data-cible="l1"] [data-lampe="l1"] .pv-poignee, .parc[data-cible="l2"] [data-lampe="l2"] .pv-poignee,
 .parc[data-cible="l3"] [data-lampe="l3"] .pv-poignee { opacity: 1; animation: pv-pulse 2.4s ease-in-out infinite; }
 .parc[data-cible="l1"] .pv-inter[data-lampe="l1"], .parc[data-cible="l2"] .pv-inter[data-lampe="l2"],
-.parc[data-cible="l3"] .pv-inter[data-lampe="l3"], .parc[data-cible="enseigne"] .pv-variateur,
-.parc[data-cible="corridor"] .pv-zone { display: inline; }
+.parc[data-cible="l3"] .pv-inter[data-lampe="l3"], .parc[data-cible="enseigne"] .pv-variateur { display: inline; }
 .pv-inter, .pv-zone, .pv-etoile { cursor: pointer; }
 .pv-variateur { cursor: ns-resize; }
 .pv-led { fill: #333a4d; transition: fill .3s; }
@@ -517,7 +548,23 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .pv-lucioles { opacity: 0; transition: opacity 1.2s ease; }
 .pv-lucioles.is-actif { opacity: 1; }
 .pv-lucioles circle { filter: drop-shadow(0 0 5px #d9ff6b); }
-.pv-zone.is-choisie circle { stroke: var(--accent); stroke-width: 6; }
+/* Zones naturelles : toujours cliquables, plus visibles quand on travaille sur le corridor */
+.pv-zone { opacity: .8; transition: opacity .3s; }
+.pv-zone circle { transition: stroke .3s, stroke-width .3s, fill-opacity .3s; transform-box: fill-box; transform-origin: center; }
+.pv-zone:hover, .parc[data-cible="corridor"] .pv-zone { opacity: 1; }
+.pv-zone:hover circle { fill-opacity: .8; }
+.pv-zone.is-choisie circle { stroke: var(--accent); stroke-width: 6; fill-opacity: .85; animation: pv-pulse 1.4s ease-in-out infinite; }
+.pv-zone.is-voisine circle, .pv-zone.is-indice circle { stroke: #fff4a8; stroke-dasharray: 8 6; animation: pv-tourne 6s linear infinite; }
+.pv-zone.is-reliee circle { stroke: #7cf0a8; fill: #1d6b45; filter: drop-shadow(0 0 10px #7cf0a8); }
+@keyframes pv-tourne { to { transform: rotate(360deg); } }
+/* Le hérisson voyageur */
+.pv-voyageur { opacity: 0; pointer-events: none; transition: opacity .4s; }
+.pv-voyageur.is-visible { opacity: 1; }
+.pv-voyageur-corps { animation: pv-trotte .28s ease-in-out infinite alternate; }
+.pv-voyageur.is-bloque .pv-voyageur-corps { animation: pv-recule .18s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px #ff4d4d); }
+.pv-voyageur.is-ok .pv-voyageur-lueur { opacity: .25; }
+@keyframes pv-trotte { to { transform: translateY(-2px); } }
+@keyframes pv-recule { to { transform: translateX(-4px); } }
 #pv-herisson, #pv-chouette { opacity: 0; transition: opacity 1.5s ease, translate 7s ease-in-out; }
 svg.has-herisson #pv-herisson { opacity: 1; translate: 150px 0; }
 svg.has-chouette #pv-chouette { opacity: 1; }
@@ -544,6 +591,9 @@ svg.is-fini .pv-trace { filter: drop-shadow(0 0 6px #9fe3ff); }
 .pv-sphere.is-fait .pv-sphere-ok { opacity: 1; }
 .pv-sphere.is-fait .pv-sphere-halo { animation: none; opacity: .3; }
 .pv-sphere.is-cible .pv-sphere-coeur { fill: var(--accent); }
+/* L'eau de la mare frissonne et reflète les étoiles revenues */
+.pv-ride { transform-box: fill-box; transform-origin: center; animation: pv-ride 5s ease-out infinite; animation-delay: var(--d, 0s); }
+@keyframes pv-ride { from { transform: scale(.3); opacity: .5; } to { transform: scale(1.2); opacity: 0; } }
 /* Le passant */
 #pv-passant.is-absent { opacity: 0; }
 .pv-doute { opacity: 0; transition: opacity .3s; }
