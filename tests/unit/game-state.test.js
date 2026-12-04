@@ -339,3 +339,33 @@ test('v3 : markRead marque une page lue, une seule fois', () => {
   back.restore(g.snapshot());
   assert.deepEqual(back.get('pagesLues'), ['A01']);
 });
+
+// --- Pièces temporelles, cartes mémoire, énigmes résolues (demande de Jessy) ---
+
+test('pièces : on commence avec 2 pièces, jamais en dessous de 0', () => {
+  const g = createGameState();
+  assert.equal(g.get('pieces'), 2);
+  g.addVariable('pieces', 5);
+  assert.equal(g.get('pieces'), 7);
+  g.addVariable('pieces', -20);
+  assert.equal(g.get('pieces'), 0);
+});
+
+test('cartes et énigmes : listes sans doublon, gardées par la sauvegarde et le retour en arrière', () => {
+  const g = createGameState();
+  assert.deepEqual(g.get('cartes'), []);
+  assert.equal(g.addTo('cartes', 'C01'), true);
+  assert.equal(g.addTo('cartes', 'C01'), false);
+  assert.equal(g.addTo('enigmes', 'E1'), true);
+  assert.throws(() => g.addTo('pieces', 'x'), /pieces/);
+  const snap = g.snapshot();
+  g.addTo('cartes', 'C02');
+  g.restore(snap);
+  assert.deepEqual(g.get('cartes'), ['C01']);
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  g.save(storage);
+  const back = loadGameState(storage);
+  assert.deepEqual(back.get('cartes'), ['C01']);
+  assert.deepEqual(back.get('enigmes'), ['E1']);
+});
