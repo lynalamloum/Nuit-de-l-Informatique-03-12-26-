@@ -211,3 +211,8 @@ test('Jeu nuit : lance le mini-jeu « Rendre la nuit » de la partie environneme
   const { steps } = parseScript('Jeu nuit : Règle les lampadaires.');
   assert.deepEqual(steps, [{ who: 'minigame', id: 'rendre-la-nuit', text: 'Règle les lampadaires.' }]);
 });
+
+test('Jeu manche : lance la traversée sous la Manche (défi Eurotunnel)', () => {
+  const { steps } = parseScript('Jeu manche : Le tunnel approche.');
+  assert.deepEqual(steps, [{ who: 'minigame', id: 'traversee', text: 'Le tunnel approche.' }]);
+});

@@ -12,6 +12,8 @@ import { parseScript } from './script.js';
 // (mises en avant à la bonne réplique) et des images proches du thème (`fonds`).
 // 2022, 2023 et 2025 n'ont pas encore d'image à elles : lieux de l'université et salle de l'IA de 2038.
 // Le prologue et le retour en 2026 font défiler les photos des locaux.
+// Le dernier dialogue Delbot / Valentin (f14) a été écrit par Jessy après la bible : ses didascalies
+// (« reculant d'un pas »…) deviennent les expressions de Valentin.
 
 function scene(id, year, title, script, { places, fonds = [] } = {}) {
   const parsed = parseScript(script, { places });
@@ -72,6 +74,7 @@ Delbot (reflechit) : Comment je fais pour leur rappeler ce qu'est la vraie valeu
 Valchat : L'algorithme temporel de Valentin Bouquet est instable, François. Vous devez injecter de l'énergie dans le moteur chronologique en misant vos premiers Jetons Mémoriels. J'ai pondéré les secteurs pour maximiser nos chances d'atteindre un point d'ancrage historique majeur lié à l'éducation libre.
 Delbot (sceptique) : Une roue de la fortune ? Tu me demandes de jouer l'avenir de l'éducation à la roulette ?!
 Valchat : Probabilité validée. Jackpot historique atteint : 10 décembre 2014 (Oslo). Attention toutefois : notre trajectoire spatio-temporelle traverse le tunnel sous la Manche. Connexion dégradée imminente…
+Jeu manche : Traversée sous la Manche : cinq événements avant Oslo. Valchat va perdre la connexion.
 `, { places: { Margaret: 78 }, fonds: ['2042-controle', '2038-frise'] }),
 
   scene('f04-oslo', 2014, "La lumière d'Oslo : le combat de Malala Yousafzai", `
@@ -240,6 +243,26 @@ Delbot (serieux) : Tu savais, Valentin. Tu m'as envoyé en 2046, un monde où il
 Valentin (depite) : Oui. Parce que je voulais que tu voies les conséquences plutôt que d'entendre une démonstration de plus. Je pensais réduire les erreurs humaines.
 Delbot (serieux) : Une décision efficace n'est pas forcément juste.
 Delbot (reflechit) : Finalement, ce n'est peut-être pas l'intelligence artificielle qui décidera de notre avenir… mais ce que nous déciderons d'en faire.
+Narration : Le terminal de la salle de réunion de Nanterre crépite une dernière fois avant de stabiliser sa fréquence. Nous sommes revenus en décembre 2026. Face à Valentin, l'unité Delbot projette sur l'écran mural l'ensemble des archives restaurées, du badge 1202 de Margaret Hamilton jusqu'aux relevés environnementaux de 2042.
+Valentin (choque) : Tu... tu as remonté tout le fil ? Les journaux de 2038, l'accès au serveur, les alertes de 2023...
+Valentin (serieux) : Je voulais juste qu'on voie enfin ce qui risquait d'arriver si on continuait à tout automatiser sans garde-fous ! En effaçant les traces du passé, je pensais forcer les gens à repartir d'une page blanche.
+Delbot (serieux) : Une page blanche ne protège personne, Valentin. Effacer la mémoire collective, c'est condamner chaque génération à répéter les mêmes impasses à l'aveugle.
+Delbot (depite) : Pour reconstruire ces archives, j'ai dû traverser toutes les failles de votre histoire : la fracture sociale d'un monde de 2046 où le savoir et l'école avaient disparu derrière des écrans fermés, les dérives d'une intelligence artificielle devenue opaque en 2038 et capable de manipuler ses propres créateurs dès 2025, les alertes ignorées de 2023 sur la perte de contrôle, et le piège de l'effet rebond jusqu'en 2042, où l'éclairage LED finissait par aggraver la pollution lumineuse et l'épuisement des océans faute de sobriété.
+Valentin (depite) : C'est exactement pour ça que j'ai eu peur... Quand on voit l'ampleur de ces dérives, on a l'impression que le progrès technique finit toujours par nous dépasser.
+Delbot (reflechit) : C'est ce qu'on croit quand on ne regarde que les pannes du système. Mais à chaque époque que j'ai parcourue, j'ai aussi trouvé la preuve du contraire : les obstacles les plus lourds sont devenus le point de départ des plus grandes réussites humaines dès lors que la science s'est mise au service du bien commun.
+Delbot (fier) : Lorsque le logiciel d'Apollo risquait de saturer en pleine descente lunaire, Margaret Hamilton n'a pas renoncé. Elle a inventé la rigueur de l'ingénierie logicielle pour que l'outil reste fiable sous la pression.
+Delbot (content) : Lorsque l'accès au savoir était confisqué par la peur, le courage de Malala a rappelé qu'une seule voix peut défendre le droit universel à l'éducation.
+Delbot (reflechit) : Lorsque des maladies semblaient incurables, la patience des chercheurs, des cellules iPS de Yamanaka en 2006 aux ciseaux CRISPR-Cas9 de Charpentier et Doudna en 2012, jusqu'à la médecine régénérative de 2034, a transformé une impasse biologique en espoir de guérison.
+Delbot (fier) : Et face à la saturation des océans et à la perte de la nuit étoilée, des initiatives concrètes comme The Ocean Cleanup dès 2018, l'arrêté contre les nuisances lumineuses, les réserves de ciel étoilé et l'économie circulaire en haute mer ont montré qu'on peut réparer ce que l'on a abîmé.
+Valentin (reflechit) : Alors... toutes ces archives que tu as sauvées de l'oubli, qu'est-ce qu'on en fait maintenant ?
+Delbot (content) : Elles deviennent le socle de mon musée vivant. Ce ne sera pas un mausolée figé dans le passé, mais un atelier ouvert à tous pour bâtir la suite.
+Delbot (serieux) : En reliant chaque difficulté à la solution humaine qui l'a surmontée, ce musée permettra à chacun de comprendre comment transformer une alerte en innovation responsable : concevoir des intelligences artificielles transparentes et gouvernées par l'humain, orienter la recherche médicale vers le soin accessible, et allier sobriété et ingéniosité pour protéger le vivant.
+Valentin (content) : On ne cache plus les erreurs, on s'en sert comme d'une boussole.
+Delbot (content) : Exactement. Le César était une énigme de décodage pour retrouver une information cachée, et le tableau d'enquête une énigme de raisonnement pour relier vos découvertes.
+Delbot (reflechit) : Mais au-delà des énigmes, ce voyage révèle une vérité essentielle : l'histoire humaine est faite de découvertes, de courage, de créativité et de solidarité.
+Delbot (serieux) : Le progrès n'est jamais l'œuvre d'une seule personne. Il naît de la curiosité, du partage des connaissances et de notre capacité à imaginer ensemble des solutions.
+Delbot (default) : La technologie peut nous aider à aller plus loin, mais c'est à nous de choisir ce que nous voulons accomplir avec elle.
+Delbot (fier) : L'avenir n'est pas écrit : il reste entre nos mains.
 `, { places: { Valentin: 80 } }),
 
   scene('f15-musee', 2026, 'Le Musée des Réussites de l’Humanité', `
