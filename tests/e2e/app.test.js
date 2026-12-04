@@ -33,7 +33,8 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // reducedMotion : animations quasi instantanées → tests rapides et stables
-async function open(viewport, query = '') {
+// Par défaut on ouvre la partie 2014 → 2006 ; passer '' pour démarrer au prologue.
+async function open(viewport, query = '?scene=intro-2014') {
   const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   const errors = [];
@@ -148,9 +149,9 @@ test('téléphone : la bulle du figurant passe devant Delbo', async () => {
   await ctx.close();
 });
 
-test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2042, roue juste à chaque arrêt', async () => {
+test('parcours complet : 2014 → 2034 → 2012 → 2006 → 2038, roue juste à chaque arrêt', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 });
-  for (const year of [2034, 2012, 2006, 2042]) {
+  for (const year of [2034, 2012, 2006, 2038]) {
     assert.ok(await nextUntil(page, '#travel', 30), `voyage vers ${year} proposé`);
     const before = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
     await page.click('#travel');
@@ -178,5 +179,28 @@ test('la touche Entrée fait aussi avancer le dialogue', async () => {
   await page.keyboard.press('Enter'); // termine la frappe
   await page.keyboard.press('Enter'); // réplique suivante
   await page.locator('#terminal').getByText('une adolescente', { exact: false }).first().waitFor();
+  await ctx.close();
+});
+
+test('sans ?scene, le jeu commence au prologue 2026 de la Nuit de l’Info', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
+  await page.waitForFunction(() => document.body.dataset.year === '2026');
+  await page.locator('[data-crowd="etudiant1"] .crowd-say').getByText('défi cybersécurité', { exact: false }).waitFor();
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('histoire complète dans l’ordre du PDF, du prologue à l’épilogue', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
+  for (const year of [2046, 2042, 2018, 2014, 2034, 2012, 2006, 2038, 2046, 2026]) {
+    assert.ok(await nextUntil(page, '#travel', 120), `voyage vers ${year} proposé`);
+    await page.click('#travel');
+    await page.waitForFunction((y) => document.body.dataset.year === String(y), year);
+    const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
+    assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(year));
+  }
+  for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) await page.click('#next');
+  await page.locator('#terminal').getByText('Fondu au noir', { exact: false }).first().waitFor();
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

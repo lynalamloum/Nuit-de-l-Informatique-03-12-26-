@@ -1,5 +1,5 @@
 // Point d'entrée : relie le moteur d'histoire (logique testée) au DOM.
-import { SCENES, START_SCENE } from './story-data.js';
+import { SCENES, START_SCENE } from './histoire.js';
 import { createStoryEngine } from './story-engine.js';
 import { createTypewriter } from './typewriter.js';
 import { WHEEL_YEARS, indexOfYear, computeTargetRotation, travelDirection } from './wheel.js';
