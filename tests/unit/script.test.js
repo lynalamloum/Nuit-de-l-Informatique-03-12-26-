@@ -152,13 +152,23 @@ test('v3 : effets vrai/faux, et guillemets « » autour d’une réplique retir�
   assert.equal(steps.at(-1).text, 'Bon. Un test simple.');
 });
 
-test('« Jeu : … » lance un mini-jeu (ici la course de Delbo), avec ou sans condition', () => {
+test('« Jeu course / vol / serpent : … » lance un mini-jeu, avec ou sans condition', () => {
   const { steps, crowd } = parseScript(`
 Choix : Que fait Delbot ?
 A) Il reste.
 B) Il s'enfuit.
-[B] Jeu : Connor le suit, cours !
+[B] Jeu course : Connor le suit, cours ! [course_faite=true]
+Jeu vol : Valentin guide le retour.
+Jeu serpent : Aide Margaret.
 `);
-  assert.deepEqual(steps.at(-1), { who: 'game', text: 'Connor le suit, cours !', only: { choice: 'choix1', option: 'B' } });
+  assert.deepEqual(steps.slice(-3), [
+    { who: 'game', game: 'course', text: 'Connor le suit, cours !', effects: { set: { course_faite: true } }, only: { choice: 'choix1', option: 'B' } },
+    { who: 'game', game: 'vol', text: 'Valentin guide le retour.' },
+    { who: 'game', game: 'serpent', text: 'Aide Margaret.' },
+  ]);
   assert.deepEqual(crowd, [], 'Jeu n’est pas un figurant');
+});
+
+test('un mini-jeu inconnu est une erreur claire', () => {
+  assert.throws(() => parseScript('Jeu tetris : non'), /Script, ligne 1 : mini-jeu inconnu « tetris »/);
 });

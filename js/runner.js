@@ -2,6 +2,8 @@
 // Unités : pixels et secondes. y = hauteur au-dessus du sol (0 = au sol).
 // press() : démarre (ou relance) la course, puis fait sauter Delbo.
 
+import { random } from './rng.js';
+
 export const RUNNER = {
   gravity: 2400,
   jumpSpeed: 760,
@@ -17,18 +19,6 @@ export const RUNNER = {
 };
 
 const PLAYER = { x: 50, w: 34, h: 46 };
-
-/** Petit générateur pseudo-aléatoire (mulberry32) : même graine → même course. */
-function random(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function createRunner({ seed = Date.now(), goal = 500 } = {}) {
   const rand = random(seed);
@@ -100,5 +90,4 @@ export function createRunner({ seed = Date.now(), goal = 500 } = {}) {
   };
 }
 
-/** Après 3 essais ratés, un bouton « Passer » apparaît : la course ne bloque jamais l'histoire. */
-export const canSkip = ({ phase, tries }) => phase !== 'running' && tries >= 3;
+export { canSkip } from './rng.js';

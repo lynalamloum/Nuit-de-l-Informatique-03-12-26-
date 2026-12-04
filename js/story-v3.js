@@ -2,7 +2,8 @@
 // Une scène par entrée S01 à S18 ; dialogues et choix repris du document.
 // Format « Nom : réplique » expliqué dans js/script.js. Les sorties sont branchées dans js/histoire.js.
 // Pas encore ici : objets à examiner, énigmes et défis partenaires.
-// Ajout demandé par Jessy : la course de Delbo en S10, selon les choix face à Connor.
+// Ajouts demandés par Jessy : mini-jeux à chaque partie (serpent S06, course S10, vol S18) ;
+// la course de S10 se lance aussi selon les choix face à Connor.
 import { parseScript } from './script.js';
 
 // Décors dessinés déjà existants (js/svg.js), en attendant des décors propres au scénario v3.
@@ -99,6 +100,7 @@ Margaret : Je ne voulais pas vous vexer. Les cours existent encore, mais beaucou
 Delbot : Alors vous êtes au bon endroit pour quelqu'un qui cherche ce qui a été oublié.
 Margaret : Peut-être. Mais d'abord, cette borne refuse de démarrer. Vous savez vous servir d'un tournevis ?
 Delbot : Enfin une question à laquelle je peux répondre sans parler de voyage temporel.
+Jeu serpent : Aide Margaret à réparer la borne : guide le câble et ramasse les fragments de mémoire, sans toucher les bords ni le câble.
 Narration : La borne affiche « Dépôt mémoriel — accès partiel ». [relation_margaret=1]
 `, { Margaret: 78 }),
 
@@ -163,7 +165,7 @@ Choix : Première réponse à Connor
 A) « Je viens d'une région assez isolée. »
 B) « Je suis un peu en retard sur mon époque. »
 C) Delbot esquive et s'éloigne.
-[C] Jeu : Delbot file entre les robots livreurs… Connor le suit ! Saute par-dessus les obstacles.
+[C] Jeu course : Delbot file entre les robots livreurs… Connor le suit ! Saute par-dessus les obstacles. [course_faite=true]
 Connor : C'est une réponse intéressante, mais elle ne répond pas à ma question.
 Delbot : Je viens de 2026.
 Connor : Vous prétendez venir de vingt ans dans le passé ?
@@ -175,10 +177,11 @@ Choix : La Roue
 A) Cacher la Roue. [objet_montre=false]
 B) Montrer la Roue. [objet_montre=true]
 C) Demander à Connor pourquoi il s'y intéresse. [curiosite_connor=true]
-[A] Jeu : Delbot cache la Roue sous sa veste et s'enfuit dans le quartier automatisé. Connor le poursuit !
+[A] Jeu course : Delbot cache la Roue sous sa veste et s'enfuit dans le quartier automatisé. Connor le poursuit ! [course_faite=true]
 Valchat : François, l'ancrage est prêt. Maintenant.
 Delbot : Désolé, Connor. Je crois que je vais devoir écourter cet entretien.
 Connor : Attendez. Cet objet…
+[course_faite=false] Jeu course : Connor s'élance vers Delbot ! Cours jusqu'au point d'ancrage en sautant par-dessus les obstacles.
 Narration : La Roue s'active. Delbot disparaît. Connor reste seul et enregistre l'anomalie.
 `, { Connor: 78 }),
 
@@ -281,6 +284,7 @@ Delbot : Ça aussi, il faudra qu'on en parle.
 `, { Margaret: 78 }),
 
   scene('s18-revelation', 2026, 'Retrouvailles et révélation', `
+Jeu vol : En 2026, Valentin pilote le retour : fais-le passer dans les portes temporelles pour ramener Delbot.
 Narration : Flash blanc. Delbot tombe sur la chaise et reprend son souffle. Le compte à rebours de la Nuit de l'Info n'a presque pas bougé.
 Delbot : Valentin !
 Valentin : François ! Tu es revenu. Alors… comment s'est passé le test ?

@@ -411,7 +411,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .runner-hud { display: flex; gap: 18px; font: 700 14px var(--font-term); color: var(--term-dim); }
 .runner-hud b { color: var(--accent); font-size: 18px; }
 .runner-canvas {
-  width: 100%; height: auto; display: block;
+  /* le plus grand possible sans dépasser l'écran : --ratio = largeur / hauteur du jeu */
+  width: min(100%, calc(58dvh * var(--ratio, 3.2))); height: auto; display: block; align-self: center;
   image-rendering: pixelated; border-radius: 6px; cursor: pointer; touch-action: manipulation;
 }
 .runner-msg { margin: 0; min-height: 1.4em; font: 700 14px var(--font-term); color: var(--valchat); }
@@ -423,3 +424,10 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
   .runner-box { padding: 10px; }
   .runner-hud { gap: 12px; font-size: 12px; }
 }
+.runner-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-areas: ". up ." "left down right"; gap: 6px; justify-content: center; }
+.runner-pad [data-dir="up"] { grid-area: up; }
+.runner-pad [data-dir="left"] { grid-area: left; }
+.runner-pad [data-dir="down"] { grid-area: down; }
+.runner-pad [data-dir="right"] { grid-area: right; }
+.runner-pad .btn { padding: 10px 0; font-size: 18px; }
+@media (min-width: 701px) { .runner-pad { display: none; } } /* au clavier sur ordinateur */
