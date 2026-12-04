@@ -272,3 +272,26 @@ test('une archive invalide dans la sauvegarde n’efface pas les autres', () => 
   assert.deepEqual(g.get('archives'), ['a', 'b']);
   assert.equal(g.get('confianceMina'), 0);
 });
+
+// --- snapshot / restore (pour revenir en arrière) ---
+
+test('restore remet la partie exactement comme au moment du snapshot', () => {
+  const g = createGameState();
+  g.setVariable('confianceConnor', 1);
+  const snap = g.snapshot();
+  g.addVariable('confianceConnor', 2);
+  g.unlockArchive('x');
+  g.nextScene('ailleurs');
+  g.setVariable('visionProgres', 'liberte');
+  g.restore(snap);
+  assert.deepEqual(g.snapshot(), snap);
+  assert.equal(g.get('confianceConnor'), 1);
+  assert.deepEqual(g.get('archives'), []);
+});
+
+test('snapshot est une copie : la modifier ne change pas le jeu', () => {
+  const g = createGameState();
+  const snap = g.snapshot();
+  snap.variables.archives.push('triche');
+  assert.deepEqual(g.get('archives'), []);
+});

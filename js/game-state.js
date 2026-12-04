@@ -112,6 +112,15 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
       for (const id of unlock) game.unlockArchive(id);
     },
 
+    /** Copie de l'état (scène + variables), pour pouvoir revenir en arrière. */
+    snapshot: () => ({ currentScene: scene, variables: copyVars(vars) }),
+
+    /** Remet la partie dans l'état d'un snapshot. */
+    restore(snap) {
+      Object.assign(vars, copyVars(INITIAL_VARIABLES));
+      applySaved(game, snap);
+    },
+
     /** Enregistre la partie dans `storage` (ex. localStorage). Renvoie false si impossible. */
     save(storage) {
       try {
@@ -134,8 +143,12 @@ export function loadGameState(storage, options = {}) {
   } catch {
     return game;
   }
-  if (!saved || typeof saved !== 'object') return game;
+  if (saved && typeof saved === 'object') applySaved(game, saved);
+  return game;
+}
 
+/** Recopie une sauvegarde dans `game`, en ignorant ce qui est invalide. */
+function applySaved(game, saved) {
   if (typeof saved.currentScene === 'string' && saved.currentScene) game.nextScene(saved.currentScene);
   const v = saved.variables && typeof saved.variables === 'object' ? saved.variables : {};
   const tryIt = (fn) => {
@@ -153,7 +166,6 @@ export function loadGameState(storage, options = {}) {
       tryIt(() => game.setVariable(name, v[name]));
     }
   }
-  return game;
 }
 
 export function hasSave(storage) {
