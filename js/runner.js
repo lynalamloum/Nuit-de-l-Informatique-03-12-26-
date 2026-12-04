@@ -99,3 +99,6 @@ export function createRunner({ seed = Date.now(), goal = 500 } = {}) {
     },
   };
 }
+
+/** Après 3 essais ratés, un bouton « Passer » apparaît : la course ne bloque jamais l'histoire. */
+export const canSkip = ({ phase, tries }) => phase !== 'running' && tries >= 3;
