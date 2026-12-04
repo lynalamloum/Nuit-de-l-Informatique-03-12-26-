@@ -9,11 +9,10 @@ import { startSceneFrom } from './parts.js';
 import { createGameState, loadGameState, hasSave } from './game-state.js';
 import { menuItems, showAccueil, savedStart, readReduce, writeReduce } from './accueil.js';
 import { poseFor, idlePose, spriteFor, decorImages, decorFocus } from './staging.js';
-import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
-import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createParcUI } from './parc-vivant-ui.js';
 import { createEnvStage } from './env-scene.js';
 import { createCarnetUI } from './carnet-ui.js';
+import { codeObjectifs } from './archives-environnement.js';
 import { createMissionUI } from './mission-ui.js';
 import { createMiniGamesUI } from './minijeux-ui.js';
 
@@ -130,14 +129,15 @@ function showDecor(scene, step) {
     clearInterval(slideTimer);
     if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); el.decor.dataset.decor = scene.theme; return; }
     el.decor.innerHTML = photos.map((src) => `<img class="photo" src="${src}" alt="">`).join('');
+    el.decor.classList.toggle('is-fixe', !!scene.fixe);
     showSlide(0);
-    startSlides();
+    if (!scene.fixe) startSlides(); // plan fixe : le fond ne change qu'aux lignes « Décor : … »
   }
   const wanted = decorFocus(step);
   if (wanted === lastFocus) return; // même « Décor : … » qu'avant : on laisse défiler
   lastFocus = wanted;
   const i = photos.indexOf(wanted);
-  if (i !== -1 && i !== decorShown) { showSlide(i); startSlides(); }
+  if (i !== -1 && i !== decorShown) { showSlide(i); if (!scene.fixe) startSlides(); }
 }
 
 /* ---------- Poses « au repos » : les personnages bougent sans qu'on clique ---------- */
@@ -201,8 +201,7 @@ function renderStep(step) {
       break;
     case 'minigame':
       logLine('narration', step.text);
-      if (step.id === 'parc-vivant') playParc(); // partie Environnement (?scene=environnement-2042)
-      else openMinigame(); // « Jeu nuit » de la version finale
+      playParc(); // « Parc vivant » : la mission de 2042 se joue dans le décor
       break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
@@ -266,7 +265,7 @@ function choose(key) {
 }
 
 function goBack() {
-  if (busy || minigameOpen || parc.isOpen() || miniGames.isOpen()) return;
+  if (busy || parc.isOpen() || miniGames.isOpen()) return;
   typer?.skip();
   const r = engine.back();
   if (!r) return;
@@ -308,7 +307,7 @@ addEventListener('resize', () => {
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {
-  if (busy || pendingTravel || minigameOpen || parc.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
+  if (busy || pendingTravel || parc.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
   if (typer && !typer.isDone()) { typer.skip(); return; }
   handle(engine.next());
 }
@@ -402,7 +401,10 @@ function playParc() {
   busy = true;
   updateControls();
   parc.play().then((r) => {
-    if (!r.skipped) game.setVariable('equilibreNuit', r.score);
+    if (!r.skipped) {
+      game.setVariable('equilibreNuit', r.score);
+      game.setVariable('objectifsNuit', codeObjectifs(r.bilan)); // bilan affiché dans la page P01 du carnet
+    }
     logLine('answer', r.skipped ? 'Mission passée.' : `Mission accomplie : équilibre ${r.score} / 4.`);
     busy = false;
     el.next.focus({ preventScroll: true });
@@ -418,64 +420,6 @@ function contempler(ms) {
   setTimeout(() => { busy = false; el.next.disabled = false; updateControls(); }, ms);
 }
 
-/* ---------- Mini-jeu « Rendre la nuit » (2042) ---------- */
-// Remplace un choix d'éclairage A/B/C : « Valider » écrit equilibreNuit (0 à 4,
-// un point par indicateur au-dessus de son seuil). « Passer » ne change rien.
-const mg = {
-  root: $('minigame'), form: $('mg-form'), view: $('mg-view'), gauges: $('mg-gauges'),
-  hint: $('mg-hint'), skip: $('mg-skip'), done: $('mg-done'),
-};
-const GAUGES = [
-  ['securite', '🛡️ Sécurité'], ['biodiversite', '🦋 Biodiversité'],
-  ['etoiles', '✨ Étoiles visibles'], ['energie', "⚡ Économie d'énergie"],
-];
-let minigameOpen = false;
-
-function lireReglages() {
-  const f = mg.form.elements;
-  return {
-    zones: Object.fromEntries(ZONES.map((z) => [z, f[z].checked])),
-    orientation: f.orientation.value,
-    couleur: f.couleur.value,
-    coupureNuit: f.coupureNuit.checked,
-  };
-}
-
-function majMinigame() {
-  const reglages = lireReglages();
-  const ind = calculerIndicateurs(reglages);
-  mg.view.innerHTML = vueNuitSVG(reglages, ind);
-  mg.gauges.innerHTML = GAUGES.map(([k, label]) => `<li class="gauge${ind[k] >= SEUILS[k] ? ' is-ok' : ''}" data-gauge="${k}">
-    <span class="gauge-label"><span>${label}</span><span>${ind[k]} / 100</span></span>
-    <div class="gauge-bar" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ind[k]}">
-      <i style="width:${ind[k]}%"></i><b style="left:${SEUILS[k]}%"></b></div></li>`).join('');
-  mg.hint.textContent = `Delbot : « ${conseilDelbo(ind)} »`;
-  mg.done.textContent = estReussi(ind) ? 'Continuer ▸' : 'Valider ces réglages ▸';
-  mg.done.classList.toggle('is-ok', estReussi(ind));
-}
-
-function openMinigame() {
-  minigameOpen = true;
-  mg.form.reset(); // revient à la ville de 2042 (tout allumé, blanc, vers le ciel)
-  majMinigame();
-  mg.root.hidden = false;
-  mg.form.querySelector('input').focus({ preventScroll: true });
-}
-
-function closeMinigame({ valider }) {
-  if (!minigameOpen) return;
-  if (valider) game.setVariable('equilibreNuit', scoreEquilibreNuit(calculerIndicateurs(lireReglages())));
-  minigameOpen = false;
-  mg.root.hidden = true;
-  el.next.focus({ preventScroll: true });
-  advance();
-}
-
-mg.form.addEventListener('change', majMinigame);
-mg.skip.addEventListener('click', () => closeMinigame({ valider: false }));
-mg.done.addEventListener('click', () => closeMinigame({ valider: true }));
-[mg.skip, mg.done].forEach(pressEffect);
-
 /* ---------- Démarrage ---------- */
 el.disc.innerHTML = wheelSVG(WHEEL_YEARS);
 setRotation(computeTargetRotation(0, indexOfYear(engine.scene().year), WHEEL_YEARS.length, { turns: 0 }), false);
@@ -489,7 +433,6 @@ document.addEventListener('keydown', (e) => {
   if (carnet.isOpen() && !acc.root.hidden) { if (e.key === 'Escape') carnet.close(); return; }
   if (!acc.root.hidden) { accueilKey(e); return; }
   if (miniGames.isOpen()) { miniGames.key(e); return; }
-  if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
   if (parc.isOpen()) { parc.key(e); return; } // le mini-jeu de 2042 garde ses touches
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (mission.isOpen()) { if (e.key === 'Escape') mission.close(); return; }

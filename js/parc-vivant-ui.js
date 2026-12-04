@@ -6,7 +6,7 @@ import {
   basculerFenetre, relier, liensActifs, corridor, eclaireChemin, constellationVisible, relierEtoiles, pollution,
   bilan, scoreParc, conseil, conseilBilan,
 } from './parc-vivant.js';
-import { parcSVG, conePath, angleVers, flaque, pivot, LAMPE_X } from './parc-vivant-svg.js';
+import { parcSVG, conePath, angleVers, flaque, pivot, passantPos, LAMPE_X, VARIATEUR } from './parc-vivant-svg.js';
 
 const $ = (id) => document.getElementById(id);
 const PAS = 10; // degrés (ou % du variateur) par touche fléchée
@@ -14,7 +14,7 @@ const PASSANT_MS = 11000; // un piéton traverse le parc
 const PASSANT_PAUSE = 2500;
 const NOMS = { allume: 'allumé', detecteur: 'détecteur de présence', eteint: 'éteint' };
 const OBSTACLES = { l1: 'le lampadaire 1', l2: 'le lampadaire 2', l3: 'le lampadaire 3', enseigne: 'l’enseigne' };
-const ICONES_ZONE = { A: '🌳', B: '💧', C: '🌾' };
+const ICONES_ZONE = { A: '🌳', B: '💧', C: '🌿' };
 // Zones voisines (reliables directement), d'après les liens du corridor
 const VOISINS = Object.fromEntries(Object.keys(ZONES).map((z) => [z,
   Object.keys(LIENS).filter((c) => c.split('-').includes(z)).map((c) => c.split('-').find((x) => x !== z))]));
@@ -84,10 +84,11 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     const v = q('.pv-variateur');
     v.setAttribute('aria-valuenow', String(s.enseigne));
     v.setAttribute('aria-valuetext', `${s.enseigne} %`);
-    q('.pv-variateur-bouton').setAttribute('transform', `translate(0 ${((100 - s.enseigne) * 1.2).toFixed(0)})`);
+    const k = VARIATEUR.h / 100;
+    q('.pv-variateur-bouton').setAttribute('transform', `translate(0 ${((100 - s.enseigne) * k).toFixed(0)})`);
     const niveau = q('.pv-variateur-niveau');
-    niveau.setAttribute('y', String(248 + (100 - s.enseigne) * 1.2));
-    niveau.setAttribute('height', String(s.enseigne * 1.2));
+    niveau.setAttribute('y', String(VARIATEUR.y + 16 + (100 - s.enseigne) * k));
+    niveau.setAttribute('height', String(s.enseigne * k));
     FENETRES.forEach((id) => {
       const f = q(`.pv-fenetre[data-fenetre="${id}"]`);
       f.classList.toggle('is-allumee', s.fenetres[id]);
@@ -118,7 +119,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     svg.classList.toggle('is-fini', s.fini);
     // la famille réagit : Eli lève les yeux quand les étoiles reviennent
     const eli = q('.perso--eli');
-    eli.dataset.pose = s.fini ? 'montre' : p <= 50 ? 'cherche' : 'repos';
+    eli.dataset.pose = s.fini ? 'montre' : p <= 50 ? 'cherche' : 'repos'; // elle lève les yeux, puis montre le ciel
     q('.perso--pere').dataset.pose = s.fini ? 'regarde' : 'repos';
     // sphères : faites / à faire
     const fait = {
@@ -222,10 +223,10 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     const r = relier(s, a, z);
     choixZone = null;
     if (r.obstacles[0] === 'distance') {
-      dire(`${ZONES[a]} et ${ZONES[z]} sont trop éloignés : les animaux font étape à la 💧 mare.`);
-      const mare = q('.pv-zone[data-zone="B"]');
-      mare?.classList.add('is-indice');
-      setTimeout(() => mare?.classList.remove('is-indice'), 2400);
+      dire(`${ZONES[a]} et ${ZONES[z]} sont trop éloignés : les animaux font étape au bord de la 💧 rivière.`);
+      const riviere = q('.pv-zone[data-zone="B"]');
+      riviere?.classList.add('is-indice');
+      setTimeout(() => riviere?.classList.remove('is-indice'), 2400);
       return;
     }
     voyager(a, z, r.ok);
@@ -256,7 +257,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
   function terminer() {
     choixEtoile = null;
     cible = null;
-    dire('Cassiopée ! Le ciel est revenu au-dessus du parc.', 60000);
+    dire('Cassiopée ! Le ciel est revenu au-dessus de la ville.', 60000);
     const b = bilan(s);
     setTimeout(() => {
       if (!s) return;
@@ -270,12 +271,13 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
   function close(skipped) {
     if (!s) return; // déjà fermé (double clic)
     const score = scoreParc(s);
+    const resultat = bilan(s);
     cancelAnimationFrame(raf);
     cancelAnimationFrame(voyage);
     clearTimeout(messageTimer);
     s = null;
     el.root.hidden = true;
-    finish?.({ score, skipped });
+    finish?.({ score, skipped, bilan: resultat });
   }
 
   /* ---------- Le passant : les détecteurs s'allument à son passage ---------- */
@@ -286,7 +288,8 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     const g = q('#pv-passant');
     if (k > 1) { g.classList.add('is-absent'); raf = requestAnimationFrame(passant); return; }
     g.classList.remove('is-absent');
-    let x = -60 + k * (1200 + 120);
+    const pos = passantPos(k);
+    const x = pos.x;
     let doute = false;
     LAMPES.forEach((id) => {
       const proche = Math.abs(x - LAMPE_X[id]) < 150;
@@ -294,7 +297,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
       if (proche && !eclaireChemin(s.lampes[id])) doute = true;
     });
     g.classList.toggle('is-doute', doute);
-    g.setAttribute('transform', `translate(${x.toFixed(0)} 0)`);
+    g.setAttribute('transform', `translate(${x.toFixed(0)} ${pos.y.toFixed(0)}) scale(${pos.s.toFixed(2)})`);
     raf = requestAnimationFrame(passant);
   }
 
@@ -323,7 +326,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
     if (!drag) return;
     const p = point(e);
     if (drag.type === 'lampe') tourner(drag.id, angleVers(drag.id, p.x, p.y));
-    else variateur(((368 - p.y) / 120) * 100);
+    else variateur(((VARIATEUR.y + 16 + VARIATEUR.h - p.y) / VARIATEUR.h) * 100);
   }
 
   function pointerUp() { drag = null; }
@@ -357,7 +360,7 @@ export function createParcUI({ reduced = matchMedia('(prefers-reduced-motion: re
   return {
     isOpen: () => s !== null,
 
-    /** Ouvre la mission ; la promesse donne { score (0 à 4), skipped }. */
+    /** Ouvre la mission ; la promesse donne { score (0 à 4), skipped, bilan }. */
     play() {
       s = creerParc();
       cible = null;

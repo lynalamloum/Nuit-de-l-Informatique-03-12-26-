@@ -4,15 +4,15 @@ import { PAGES, frise, projections, notificationsFor, unreadCount, readNotice, m
 
 // Carnet de découverte (scénario v3, §8 et §17).
 
-test('pages du carnet : P00 et A01 à A04, avec des identifiants stables', () => {
-  assert.deepEqual(PAGES.map((p) => p.id), ['P00', 'A01', 'A02', 'A03', 'A04']);
+test('pages du carnet : P00, A01 à A04 puis la partie Environnement, avec des identifiants stables', () => {
+  assert.deepEqual(PAGES.map((p) => p.id), ['P00', 'A01', 'A02', 'A03', 'A04', 'A05', 'S01', 'P02', 'P01']);
   assert.equal(PAGES.find((p) => p.id === 'P00').nature, 'Projection fictionnelle');
 });
 
 test('frise : triée par date de l’événement, même si découverte dans un autre ordre (§8.4)', () => {
   const f = frise(['A02', 'A03', 'A04', 'A01'], []);
-  assert.deepEqual(f.map((p) => p.id), ['A01', 'A02', 'A03', 'A04']);
-  assert.deepEqual(f.map((p) => p.rang), [4, 1, 2, 3], 'l’ordre de découverte est conservé');
+  assert.deepEqual(f.map((p) => p.id), ['A01', 'A05', 'A02', 'A03', 'A04'], 'A05 (2018) prend sa place dans la frise');
+  assert.deepEqual(f.map((p) => p.rang), [4, null, 1, 2, 3], 'l’ordre de découverte est conservé ; A05 pas encore retrouvée');
 });
 
 test('frise : les pages pas encore retrouvées restent visibles, sans leur résumé', () => {

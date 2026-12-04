@@ -161,7 +161,7 @@ test('le passant : un lampadaire à détecteur s\'allume à son passage ; étein
   await ctx.close();
 });
 
-test('corridor : cliquer Bosquet, Mare ou Prairie répond toujours (choix, voisines, barrage, distance)', async () => {
+test('corridor : cliquer Bosquet, Rivière ou Berges répond toujours (choix, voisines, barrage, distance)', async () => {
   const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
   assert.ok(await nextUntil(page, '#parc'));
   const conseil = () => page.textContent('#parc-conseil');

@@ -57,10 +57,10 @@ async function nextUntil(page, sel, n = 12) {
   return target.isVisible();
 }
 
-// Un pas dans l'histoire : gagne un mini-jeu, passe « Rendre la nuit », prend le 1er choix, ou « Continuer ».
+// Un pas dans l'histoire : gagne un mini-jeu, passe « Parc vivant », prend le 1er choix, ou « Continuer ».
 async function step(page) {
   if (await page.locator('#runner').isVisible()) await winRace(page);
-  else if (await page.locator('#minigame').isVisible()) await page.click('#mg-skip');
+  else if (await page.locator('#parc').isVisible()) await page.click('#parc-skip');
   else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
   else await page.click('#next');
 }
@@ -202,7 +202,7 @@ test('la touche Entrée fait aussi avancer le dialogue', async () => {
   await ctx.close();
 });
 
-test('sans ?scene, le jeu commence au prologue : Delbot et Valentin au bâtiment G', async () => {
+test('sans ?scene, le jeu commence au prologue : Delbot et Valentin à la Cité internationale de la recherche', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
   await page.waitForFunction(() => document.body.dataset.year === '2026');
   await page.locator('#terminal').getByText('16h35', { exact: false }).first().waitFor();
@@ -287,7 +287,7 @@ test('carnet : la page 2046 arrive avec une notification, le badge, puis la lect
   await page.click('#carnet-btn');
   assert.ok(await page.locator('#carnet').isVisible());
   // les pages historiques pas encore trouvées restent visibles, dans l'ordre des dates
-  assert.equal(await page.locator('#carnet .page--inconnue').count(), 4);
+  assert.equal(await page.locator('#carnet .page--inconnue').count(), 5, 'A01 à A05 pas encore retrouvées');
   await page.locator('#carnet [data-page="P00"]').click();
   await page.locator('#carnet').getByText('À quel moment un outil utile', { exact: false }).waitFor();
   assert.equal(await page.locator('#carnet-badge').isVisible(), false, 'page lue : plus de badge');
@@ -303,7 +303,7 @@ test('carnet : 2022, 2023 puis 2025 rejoignent la frise datée et la salle « IA
   assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2025', 60));
   await page.click('#carnet-btn');
   const years = await page.locator('#carnet .frise [data-page]').evaluateAll((els) => els.map((e) => e.dataset.annee));
-  assert.deepEqual(years, ['2014', '2022', '2023', '2025']);
+  assert.deepEqual(years, ['2014', '2018', '2022', '2023', '2025'], 'la page 2018 (Environnement) a sa place dans la frise');
   // musée : les archives trouvées sont dans la salle « IA et société »
   await page.locator('#carnet .salle').getByText('IA et société').waitFor();
   assert.equal(await page.locator('#carnet .salle[data-salle="IA et société"] li').count(), 3);
@@ -517,11 +517,13 @@ test('2018 : le décor change au bon moment, et l’expression de Delbot change 
   await ctx.close();
 });
 
-test('2042 : le mini-jeu « Rendre la nuit » s’ouvre, puis l’histoire reprend avec Eli', async () => {
+test('2042 : la mission « Parc vivant » se joue dans le décor de la ville, puis l’histoire reprend avec Eli', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f08-2042');
-  for (let i = 0; i < 20 && !(await page.locator('#minigame').isVisible()); i++) await page.click('#next');
-  assert.ok(await page.locator('#minigame').isVisible());
-  await page.click('#mg-done');
+  for (let i = 0; i < 20 && !(await page.locator('#parc').isVisible()); i++) await page.click('#next');
+  assert.ok(await page.locator('#parc .pv-photo').isVisible(), 'la mission se joue sur l’illustration de la ville');
+  assert.equal(await page.locator('#decor').getAttribute('data-decor'), 'assets/decors/2042-ville.jpg');
+  assert.equal(await page.locator('#parc .pv-sphere').count(), 7);
+  await page.click('#parc-skip');
   assert.ok(await nextUntil(page, '[data-crowd="eli"] .crowd-say', 4));
   assert.equal(await page.locator('[data-crowd="eli"] img').getAttribute('src'), 'assets/personnages/eli.png');
   assert.deepEqual(errors, []);

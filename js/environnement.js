@@ -5,7 +5,7 @@
 //     la réussite écrit equilibreNuit (0 à 4). La mise en scène (décor animé, Eli et son père,
 //     ciel qui s'assombrit…) est dans js/env-cues.js et js/env-scene.js.
 //   - 2018 : Parc national des Cévennes, Réserve internationale de ciel étoilé.
-// Les pages A05 et P01 sont prêtes dans js/archives-environnement.js, pas encore dans le carnet.
+// Les pages A05, S01, P02 et P01 (js/archives-environnement.js) sont dans le carnet (js/carnet.js).
 // Logique pure, sans DOM.
 import { parseScript } from './script.js';
 

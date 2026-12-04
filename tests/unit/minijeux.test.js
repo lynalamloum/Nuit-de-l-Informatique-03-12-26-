@@ -6,7 +6,7 @@ import { createGameState } from '../../js/game-state.js';
 
 // Règle de Jessy : quels que soient les choix, chaque partie contient au moins une fois
 // la course de Delbo, le vol de Valentin et le serpent de Margaret.
-// (« Rendre la nuit », le mini-jeu de la partie environnement, est aussi joué en 2042.)
+// (« Parc vivant », le mini-jeu de la partie environnement, est joué en 2042.)
 // On joue l'histoire pour TOUTES les combinaisons de choix (3 options × 5 choix = 243 parties).
 
 function play(picks) {

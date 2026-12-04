@@ -1,4 +1,5 @@
 // Mini-jeu « Parc vivant » (2042) : logique pure, sans DOM (testée avec node --test).
+// Il se joue sur les berges de la ville de 2042 (illustration assets/decors/2042-ville.jpg).
 // Valchat confie une mission à Delbot : rendre la nuit à un parc urbain de sa projection.
 // Le joueur agit directement sur le paysage :
 //   - il fait pivoter la tête des lampadaires (0° = vers le sol, 120° = vers le ciel) ;
@@ -11,7 +12,7 @@
 export const LAMPES = Object.freeze(['l1', 'l2', 'l3']);
 export const MODES = Object.freeze(['allume', 'detecteur', 'eteint']);
 export const FENETRES = Object.freeze(['f1', 'f2', 'f3', 'f4', 'f5', 'f6']);
-export const ZONES = Object.freeze({ A: 'Bosquet', B: 'Mare', C: 'Prairie' });
+export const ZONES = Object.freeze({ A: 'Bosquet', B: 'Rivière', C: 'Berges' });
 // Chaque lien du corridor traverse des sources de lumière qui peuvent lui faire barrage.
 export const LIENS = Object.freeze({ 'A-B': ['l1'], 'B-C': ['l2', 'l3', 'enseigne'] });
 export const ETOILES = Object.freeze(['e1', 'e2', 'e3', 'e4', 'e5']); // Cassiopée, dans l'ordre du « W »
@@ -163,7 +164,7 @@ export function conseil(s) {
   if (s.enseigne > ENSEIGNE_BARRAGE || FENETRES.some((id) => s.fenetres[id])) {
     return 'L’enseigne et les bureaux vides brillent pour personne. Baisse-les.';
   }
-  if (!b.biodiversite) return 'Relie le bosquet, la mare et la prairie : les animaux ont besoin d’un passage sombre.';
+  if (!b.biodiversite) return 'Relie le bosquet, la rivière et les berges : les animaux ont besoin d’un passage sombre.';
   if (!b.ciel) return 'Le ciel est encore trop clair pour voir les constellations.';
   if (!s.fini) return 'Le ciel est assez sombre : relie les étoiles de Cassiopée.';
   return 'Mission accomplie.';

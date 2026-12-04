@@ -8,7 +8,7 @@
 //   [variable=valeur] Nom : …      réplique affichée seulement si la variable a cette valeur
 //   Nom : réplique [effets]         effets appliqués quand la réplique s'affiche
 //   Jeu course : consigne          lance un mini-jeu : course (Delbo), vol (Valentin) ou serpent (Margaret)
-//   Jeu nuit : consigne            lance le mini-jeu « Rendre la nuit » (partie environnement, 2042)
+//   Jeu nuit : consigne            lance le mini-jeu « Parc vivant » (partie environnement, 2042)
 //   Delbot (choque) : réplique     expression du personnage pour cette réplique (voir POSES dans staging.js)
 //   Décor : 2018-ocean             image de fond (assets/decors/2018-ocean.jpg) à partir de la réplique suivante
 //   Présents : Malala, Eli         personnages visibles dès le début de la scène, même s'ils ne parlent pas
@@ -111,7 +111,7 @@ export function parseScript(script, { places = {} } = {}) {
       choice = { who: 'choice', id: `choix${steps.filter((s) => s.who === 'choice').length + 1}`, text, options: [] };
       step = choice;
     } else if (name === 'Jeu nuit') {
-      step = { who: 'minigame', id: 'rendre-la-nuit', text };
+      step = { who: 'minigame', id: 'parc-vivant', text };
     } else if (name.startsWith('Jeu ')) {
       const game = name.slice(4);
       if (!GAMES.includes(game)) fail(`mini-jeu inconnu « ${game} »`);

@@ -16,7 +16,7 @@ function parcours() {
   return ids;
 }
 
-test('l’histoire commence au bâtiment G de la Nuit de l’Info (prologue 2026)', () => {
+test('l’histoire commence à la Cité internationale de la recherche, pour la Nuit de l’Info (prologue 2026)', () => {
   assert.equal(START_SCENE, 'f01-prologue');
 });
 

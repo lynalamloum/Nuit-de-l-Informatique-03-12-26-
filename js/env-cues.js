@@ -4,6 +4,9 @@
 // L'état est recalculé à partir de la position dans la scène : « Retour » fonctionne donc aussi.
 import { SCENE_2042, SCENE_2018 } from './environnement.js';
 
+/** La scène de 2042 de la version finale (js/story-final.js), sur l'illustration de la ville. */
+export const SCENE_FINALE_2042 = 'f08-2042';
+
 // [début de la réplique, jetons d'état (classes CSS), pause de contemplation en ms]
 const CUES = {
   [SCENE_2042]: [
@@ -31,6 +34,18 @@ const CUES = {
     ['Je viens surtout vérifier', ['cevennes', 'perseides', 'regard-ciel']],
     ["Elles n'ont jamais disparu", ['cevennes', 'perseides', 'astronome', 'regard-ciel'], 1500],
     ['Archive ajoutée au musée', ['cevennes', 'archive']],
+  ],
+  // Version finale : après la mission, la nuit tombe vraiment sur l'illustration de la ville.
+  [SCENE_FINALE_2042]: [
+    ['Avenue urbaine', ['jour']],
+    ['Mais… pourquoi fait-il encore jour', ['jour', 'regard-ciel']],
+    ['Non. Il est exactement', ['jour']],
+    ["Papa, c'est vrai qu'avant", ['jour', 'cherche']],
+    ['Bon, d\'accord', ['jour']],
+    ['Mission de Valchat', ['jour', 'mission']],
+    ["C'est la valorisation circulaire", ['nuit', 'cinematique', 'zoom'], 4200],
+    ['Papa ! Regarde', ['nuit', 'montre', 'zoom', 'archive'], 1800],
+    ['Mais personne', ['nuit', 'archive']],
   ],
 };
 

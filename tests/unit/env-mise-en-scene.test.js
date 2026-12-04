@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES_ENVIRONNEMENT, SCENE_2042, SCENE_2018 } from '../../js/environnement.js';
-import { cueOf, cueAt, debutsReperes, SCENES_MISES_EN_SCENE } from '../../js/env-cues.js';
+import { cueOf, cueAt, debutsReperes, SCENES_MISES_EN_SCENE, SCENE_FINALE_2042 } from '../../js/env-cues.js';
+import { FINAL_SCENES } from '../../js/story-final.js';
 import { eliSVG, pereSVG, astronomeSVG } from '../../js/env-persos.js';
 import { decorFor } from '../../js/svg.js';
 import { parcSVG, conePath, angleVers, flaque, pivot, ETOILES_FOND, SPHERES } from '../../js/parc-vivant-svg.js';
 
-const scene = (id) => SCENES_ENVIRONNEMENT.find((s) => s.id === id);
+const scene = (id) => [...SCENES_ENVIRONNEMENT, ...FINAL_SCENES].find((s) => s.id === id);
 const indexDe = (s, debut) => s.steps.findIndex((st) => st.text.startsWith(debut));
 
 test('repères visuels : chaque repère correspond à une vraie réplique de l’histoire', () => {
-  assert.deepEqual(SCENES_MISES_EN_SCENE, [SCENE_2042, SCENE_2018]);
+  assert.deepEqual(SCENES_MISES_EN_SCENE, [SCENE_2042, SCENE_2018, SCENE_FINALE_2042]);
   for (const id of SCENES_MISES_EN_SCENE) {
     for (const debut of debutsReperes(id)) assert.ok(indexDe(scene(id), debut) >= 0, `« ${debut}… » introuvable dans ${id}`);
   }

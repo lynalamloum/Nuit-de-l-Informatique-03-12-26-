@@ -4,7 +4,7 @@
 // l'expression de Delbot qui correspond à l'émotion du moment : « Delbot (choque) : … ».
 // Les narrations reprennent les lignes « Lieu » du document.
 // Gardés à la demande de Jessy : les choix (en boutons, sans réplique ajoutée), les mini-jeux
-// (serpent, course, vol, « Rendre la nuit »), les énigmes et les pièces.
+// (serpent, course, vol, « Parc vivant »), les énigmes et les pièces.
 // Format expliqué dans js/script.js. Les sorties sont branchées dans js/histoire.js.
 import { parseScript } from './script.js';
 
@@ -13,15 +13,16 @@ import { parseScript } from './script.js';
 // 2022, 2023 et 2025 n'ont pas encore d'image à elles : lieux de l'université et salle de l'IA de 2038.
 // Le prologue et le retour en 2026 font défiler les photos des locaux.
 
-function scene(id, year, title, script, { places, fonds = [] } = {}) {
+// `fixe` : plan fixe, sans diaporama automatique ; le fond ne change qu'aux lignes « Décor : … ».
+function scene(id, year, title, script, { places, fonds = [], fixe = false } = {}) {
   const parsed = parseScript(script, { places });
   const decors = [...new Set([...parsed.steps.map((st) => st.decor).filter(Boolean), ...fonds])];
-  return { id, year, title, theme: 't2042', ...(decors.length ? { decor: decors[0], decors } : {}), ...parsed };
+  return { id, year, title, theme: 't2042', ...(decors.length ? { decor: decors[0], decors } : {}), ...(fixe ? { fixe } : {}), ...parsed };
 }
 
 export const FINAL_SCENES = [
   scene('f01-prologue', 2026, "Le piège de la Nuit de l'Info", `
-Narration : Un bureau du bâtiment G à l'Université Paris Nanterre, le jeudi 3 décembre 2026 à 16h35. Gobelets de café empilés à côté d'un ordinateur portable, compte à rebours officiel de la 20e édition de la Nuit de l'Info sur l'écran mural.
+Narration : Un bureau de la Cité internationale de la recherche, le jeudi 3 décembre 2026 à 16h35. Gobelets de café empilés à côté d'un ordinateur portable, compte à rebours officiel de la 20e édition de la Nuit de l'Info sur l'écran mural.
 Delbot (choque) : Valentin ! Dis-moi que tu as une solution. Le sujet de la Nuit de l'Info tombe dans quatre minutes et je veux montrer aux étudiants comment monter un prototype solide cette nuit, mais toutes les API classiques saturent déjà.
 Delbot (serieux) : J'ai besoin d'une IA rapide, capable de structurer des idées complexes en un temps record.
 Valentin (fier) : Ne cherche plus, François. J'ai passé ces six derniers mois à entraîner mon propre modèle en local : Valchat.
@@ -69,10 +70,11 @@ Delbot (sceptique) : Une machine qui décide et qui ne donne pas d'explication.
 Delbot (fier) : Alors je vais tout noter dans mon carnet ! Hors de question que mes étudiants de 2026 construisent un monde pareil ! [archive:P00 relation_margaret=1]
 Delbot (content) : Nous allons bâtir un Musée des Réussites de l'Humanité pour leur ouvrir les yeux.
 Delbot (reflechit) : Comment je fais pour leur rappeler ce qu'est la vraie valeur de l'éducation ?!
+Décor : 2042-ville
 Valchat : L'algorithme temporel de Valentin Bouquet est instable, François. Vous devez injecter de l'énergie dans le moteur chronologique en misant vos premiers Jetons Mémoriels. J'ai pondéré les secteurs pour maximiser nos chances d'atteindre un point d'ancrage historique majeur lié à l'éducation libre.
 Delbot (sceptique) : Une roue de la fortune ? Tu me demandes de jouer l'avenir de l'éducation à la roulette ?!
 Valchat : Probabilité validée. Jackpot historique atteint : 10 décembre 2014 (Oslo). Attention toutefois : notre trajectoire spatio-temporelle traverse le tunnel sous la Manche. Connexion dégradée imminente…
-`, { places: { Margaret: 78 }, fonds: ['2042-controle', '2038-frise'] }),
+`, { places: { Margaret: 78 }, fixe: true }),
 
   scene('f04-oslo', 2014, "La lumière d'Oslo : le combat de Malala Yousafzai", `
 Décor : 2014-oslo
@@ -147,14 +149,13 @@ Eli : Papa, c'est vrai qu'avant, on pouvait voir toutes ces étoiles sans écran
 Delbot (default) : Bon, d'accord, on ne va pas non plus traverser la ville à la lampe torche.
 Décor : 2042-barge
 Delbot (content) : Regarde aussi au large, Valchat : ces barges collectrices solaires ne se contentent plus de ramasser le plastique, elles le transforment directement à bord en filaments d'impression 3D et en matériaux flottants pour bâtir des îles artificielles refuges pour les oiseaux marins !
-Décor : 2042-impression
-Jeu nuit : Rends la nuit à la ville : oriente les lampadaires, choisis leur couleur, leurs horaires et les zones éclairées.
-Valchat : C'est la valorisation circulaire en haute mer, héritière directe d'un système lancé en 2018. Et en réglant les lampadaires sur la couleur ambrée vers le sol, regarde : les étoiles et une luciole réapparaissent.
 Décor : 2042-ville
-Eli : Papa ! Regarde !
+Jeu nuit : Mission de Valchat : rends la nuit aux berges de la ville. Oriente les lampadaires vers le sol, installe des détecteurs de présence, baisse l'enseigne, éteins les bureaux vides, ouvre un passage aux animaux et retrouve Cassiopée.
+Valchat : C'est la valorisation circulaire en haute mer, héritière directe d'un système lancé en 2018. Et en réglant les lampadaires sur la couleur ambrée vers le sol, regarde : les étoiles et une luciole réapparaissent.
+Eli : Papa ! Regarde ! [archive:P01 archive:S01]
 Delbot (reflechit) : Mais personne n'avait essayé d'empêcher ça ?
 Valchat : Si. Et bien avant 2026. Tourne la roue, je vais te montrer.
-`, { places: { 'Le père': 62, Eli: 82 }, fonds: ['2042-controle'] }),
+`, { places: { 'Le père': 62, Eli: 82 }, fixe: true }),
 
   scene('f09-2018', 2018, 'The Ocean Cleanup et le rapport du GIEC', `
 Décor : 2018-lancement
@@ -163,11 +164,11 @@ Delbot (content) : Ah… enfin un écran avec une résolution correcte !
 Décor : 2018-ocean
 Valchat : Ce n'est pas un écran. Nous sommes en 2018. D'un côté, dans l'océan Pacifique, le lancement du premier système flottant The Ocean Cleanup, conçu pour piéger passivement les déchets plastiques grâce aux courants marins naturels — le déclencheur réel des barges circulaires de 2042. De l'autre, en France, le Parc national des Cévennes obtient le label de Réserve internationale de ciel étoilé, et en décembre 2018 la France adopte un arrêté pour limiter les nuisances lumineuses, tandis que le GIEC publie son rapport spécial sur 1,5 °C.
 Décor : 2018-carte
-Delbot (reflechit) : Une réserve naturelle pour les étoiles, et un piège passif porté par les courants marins… Leur réussite, c'était de comprendre qu'il fallait coopérer avec la nature et éclairer autrement.
+Delbot (reflechit) : Une réserve naturelle pour les étoiles, et un piège passif porté par les courants marins… Leur réussite, c'était de comprendre qu'il fallait coopérer avec la nature et éclairer autrement. [archive:A05]
 Delbot (fier) : Finalement, le progrès, ce n'est pas toujours inventer quelque chose de nouveau. Parfois, c'est savoir préserver ce qui existe déjà.
 Décor : 2018-controle
 Delbot (sceptique) : Attends, quelque chose m'échappe. En 2042, vous avez des robots capables de soigner des patients et des villes intelligentes. Comment personne n'a anticipé les conséquences ?
-Valchat : Les intelligences artificielles géraient des systèmes de plus en plus complexes, mais leurs décisions dépendaient toujours des objectifs que les humains leur avaient fixés. Tu veux découvrir jusqu'où l'IA a évolué ?
+Valchat : Les intelligences artificielles géraient des systèmes de plus en plus complexes, mais leurs décisions dépendaient toujours des objectifs que les humains leur avaient fixés. Tu veux découvrir jusqu'où l'IA a évolué ? [archive:P02]
 Delbot (serieux) : Après tout ce que je viens de voir, j'aimerais surtout savoir ce qu'elle est réellement capable de faire.
 `, { fonds: ['musee-ocean'] }),
 
@@ -208,16 +209,17 @@ C) Il faut se méfier de la dépendance qu'elle peut créer. [vision_ia_finale=d
 `, { places: { 'Sam Altman': 78 }, fonds: ['nuit-info-arcade', '2038-frise'] }),
 
   scene('f12-2023', 2023, '2023 : les créateurs s’inquiètent', `
-Décor : nuit-info-hall
-Narration : Salle de conférence, mars et mai 2023.
+Décor : 2038-hologramme
+Narration : Cité internationale de la recherche, salle du musée de l'intelligence artificielle — mars et mai 2023.
 Présents : Geoffrey Hinton, Sam Altman, Demis Hassabis, Dario Amodei, Yoshua Bengio
 Valchat : Puis en 2023, les créateurs commencent à s'inquiéter. En mars 2023, le Future of Life Institute publie une lettre ouverte demandant une pause de six mois dans l'entraînement des IA plus puissantes que GPT-4. Le 1er mai 2023, Geoffrey Hinton quitte Google pour alerter sur les risques de l'IA. Et en mai 2023, Sam Altman, Demis Hassabis, Dario Amodei et d'autres dirigeants signent une déclaration commune affirmant que réduire le risque d'extinction lié à l'IA devrait être une priorité mondiale.
 Delbot (choque) : Attends… Ils développent une technologie dont ils craignent eux-mêmes les conséquences et la perte de contrôle ?
+Décor : 2038-frise
 Choix : Choisir une position
 A) Arrêter temporairement les systèmes les plus puissants. [regulation=pause archive:A03]
 B) Poursuivre avec des lois, des tests et des contrôles. [regulation=encadrement archive:A03]
 C) Laisser innover, avec transparence. [regulation=innovation archive:A03]
-`, { places: { 'Geoffrey Hinton': 8, 'Sam Altman': 23, 'Demis Hassabis': 70, 'Dario Amodei': 83, 'Yoshua Bengio': 94 }, fonds: ['nuit-info-couloir', '2038-hologramme'] }),
+`, { places: { 'Geoffrey Hinton': 8, 'Sam Altman': 23, 'Demis Hassabis': 70, 'Dario Amodei': 83, 'Yoshua Bengio': 94 }, fixe: true }),
 
   scene('f13-2025', 2025, 'Juin 2025 : les alertes des créateurs', `
 Décor : 2034-labo
@@ -234,7 +236,7 @@ C) Ne pas bloquer le progrès, mais tester sérieusement les risques. [vision_ia
 
   scene('f14-retour', 2026, 'Retour en 2026 : la confrontation avec Valentin', `
 Jeu vol : En 2026, Valentin pilote le retour : fais-le passer dans les portes temporelles pour ramener Delbot.
-Narration : Bureau du bâtiment G, Nanterre — quelques secondes après le départ.
+Narration : Bureau de la Cité internationale de la recherche — quelques secondes après le départ.
 Delbot (content) : Enfin… 2026 !
 Delbot (serieux) : Tu savais, Valentin. Tu m'as envoyé en 2046, un monde où il n'y a même plus d'écoles et où Margaret Hamilton, matricule 1202, a perdu l'accès à son travail sans explication.
 Valentin (depite) : Oui. Parce que je voulais que tu voies les conséquences plutôt que d'entendre une démonstration de plus. Je pensais réduire les erreurs humaines.

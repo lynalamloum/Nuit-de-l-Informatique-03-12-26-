@@ -194,7 +194,7 @@ d'une nouvelle partie, ou les valeurs sont remises dans leurs bornes.
 
 `js/histoire.js` suit la version finale des dialogues, séquence par séquence :
 
-2026 bâtiment G → 2046 esplanade puis Margaret → 2014 Oslo → 2034 → 2006 Kyoto → 2012 CRISPR
+2026 Cité internationale de la recherche → 2046 esplanade puis Margaret → 2014 Oslo → 2034 → 2006 Kyoto → 2012 CRISPR
 → 2042 → 2018 → 2038 Connor → 2022 → 2023 → 2025 → 2026 retour, puis ouverture du musée.
 
 Dans une même année, on passe au lieu suivant avec « Continuer » ; la roue ne sert que

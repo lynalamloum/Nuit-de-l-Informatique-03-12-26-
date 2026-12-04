@@ -26,6 +26,7 @@ export const BOOLEANS = ['objet_montre', 'curiosite_connor', 'course_faite'];
 
 NUMBER_RANGES.relation_margaret = [0, 2];
 NUMBER_RANGES.pieces = [0, 999]; // pièces gagnées avec la mission de Valchat (énigmes)
+NUMBER_RANGES.objectifsNuit = [-1, 15]; // objectifs réussis du « Parc vivant » (un bit chacun), -1 = pas joué
 
 /** Listes d'identifiants (pas de doublon) : archives, pages lues, cartes mémoire, énigmes résolues. */
 const LISTS = ['archives', 'pagesLues', 'cartes', 'enigmes'];
@@ -50,6 +51,7 @@ export const INITIAL_VARIABLES = {
   pieces: 0,
   cartes: [],
   enigmes: [],
+  objectifsNuit: -1,
 };
 
 const OPERATORS = {

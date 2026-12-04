@@ -207,7 +207,7 @@ test('Présents : des personnages visibles qui ne parlent pas (encore)', () => {
   assert.deepEqual(crowd.map((c) => c.id), ['geoffrey-hinton', 'sam-altman']);
 });
 
-test('Jeu nuit : lance le mini-jeu « Rendre la nuit » de la partie environnement', () => {
+test('Jeu nuit : lance le mini-jeu « Parc vivant » de la partie environnement', () => {
   const { steps } = parseScript('Jeu nuit : Règle les lampadaires.');
-  assert.deepEqual(steps, [{ who: 'minigame', id: 'rendre-la-nuit', text: 'Règle les lampadaires.' }]);
+  assert.deepEqual(steps, [{ who: 'minigame', id: 'parc-vivant', text: 'Règle les lampadaires.' }]);
 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ENIGMES, REWARD, available, isCorrect, solve, normalize } from '../../js/enigmes.js';
 import { createGameState } from '../../js/game-state.js';
 import { FINAL_SCENES } from '../../js/story-final.js';
-import { PAGES } from '../../js/carnet.js';
+import { PAGES, genre } from '../../js/carnet.js';
 
 // Mission de Valchat : 3 énigmes liées à l'histoire, qui rapportent des pièces.
 
@@ -35,7 +35,8 @@ test('E1 : la date de l’arrivée en 2046, écrite de plusieurs façons', () =>
 test('E3 : remettre les 4 archives dans l’ordre des dates (comme la frise du carnet)', () => {
   const e = ENIGMES[2];
   assert.equal(e.type, 'ordre');
-  const byDate = PAGES.filter((p) => !p.id.startsWith('P')).sort((a, b) => a.date.localeCompare(b.date)).map((p) => p.id);
+  // les quatre archives de l'énigme : les faits historiques hors salle Environnement (A05 et la fiche S01 n'en font pas partie)
+  const byDate = PAGES.filter((p) => genre(p) === 'fait' && p.salle !== 'Environnement').sort((a, b) => a.date.localeCompare(b.date)).map((p) => p.id);
   assert.deepEqual([...e.items.map((i) => i.id)].sort(), [...byDate].sort());
   assert.notDeepEqual(e.items.map((i) => i.id), byDate, 'proposées dans le désordre');
   assert.ok(isCorrect(e, byDate));

@@ -1,6 +1,8 @@
 // Carnet de découverte et musée (scénario v3, §8 et §11). Logique pure, sans DOM.
 // Les pages sont repérées par un identifiant stable (P00, A01…) ; l'ordre de découverte
 // est celui de la liste `archives` de game-state, l'affichage est trié par date.
+// Trois sortes de pages : faits (A…), fiches scientifiques (S…), projections fictionnelles (P…).
+import { PAGES_ENVIRONNEMENT } from './archives-environnement.js';
 
 export const SALLES = ['Éducation et droits', 'IA et société', 'Sciences et santé', 'Environnement', 'Coopération'];
 
@@ -41,10 +43,14 @@ export const PAGES = [
     nuance: 'Ces expériences ne démontrent pas que les modèles sont conscients, qu’ils éprouvent une peur de mourir ou qu’ils cherchent réellement à survivre dans le monde réel.',
     sources: ['Publication de recherche Anthropic de juin 2025 sur les comportements de modèles dans des scénarios d’entreprise.'],
   },
+  ...PAGES_ENVIRONNEMENT, // partie Environnement : A05, S01, P02, P01
 ];
 
 const byId = new Map(PAGES.map((p) => [p.id, p]));
 const isProjection = (p) => p.id.startsWith('P');
+const isFiche = (p) => p.id.startsWith('S');
+/** Sorte de page : 'fiction' (projection), 'science' (fiche) ou 'fait' (archive historique). */
+export const genre = (p) => (isProjection(p) ? 'fiction' : isFiche(p) ? 'science' : 'fait');
 const titreComplet = (p) => p.titre.charAt(0).toUpperCase() + p.titre.slice(1);
 
 function withStatus(p, archives, lues) {
@@ -55,14 +61,21 @@ function withStatus(p, archives, lues) {
 
 /** Pages historiques, de la plus ancienne à la plus récente (les inconnues restent visibles). */
 export function frise(archives, lues) {
-  return PAGES.filter((p) => !isProjection(p))
+  return PAGES.filter((p) => genre(p) === 'fait')
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((p) => withStatus(p, archives, lues));
 }
 
-/** Pages de projection (P00…), jamais mélangées aux pages historiques. */
+/** Pages de projection (P00…), jamais mélangées aux pages historiques (par date fictive). */
 export function projections(archives, lues) {
-  return PAGES.filter((p) => isProjection(p) && archives.includes(p.id)).map((p) => withStatus(p, archives, lues));
+  return PAGES.filter((p) => isProjection(p) && archives.includes(p.id))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p) => withStatus(p, archives, lues));
+}
+
+/** Fiches de connaissances scientifiques (S01…), à part des faits datés et des fictions. */
+export function fiches(archives, lues) {
+  return PAGES.filter((p) => isFiche(p) && archives.includes(p.id)).map((p) => withStatus(p, archives, lues));
 }
 
 /** Notifications à afficher quand la page `id` est obtenue (`avant` = pages déjà dans le carnet). */
@@ -70,8 +83,8 @@ export function notificationsFor(id, avant) {
   const p = byId.get(id);
   if (avant.includes(id)) return [{ type: 'deja', id, text: 'DÉJÀ ARCHIVÉ — Cette information figure déjà dans votre carnet.' }];
   const out = [{ type: 'nouvelle', id, text: `NOUVELLE DÉCOUVERTE — ${p.annee} : ${p.titre.charAt(0).toUpperCase()}${p.titre.slice(1)}. Une nouvelle page a été ajoutée à votre carnet.` }];
-  const plusRecente = avant.some((o) => byId.has(o) && !isProjection(byId.get(o)) && byId.get(o).date > p.date);
-  if (!isProjection(p) && plusRecente) {
+  const plusRecente = avant.some((o) => byId.has(o) && genre(byId.get(o)) === 'fait' && byId.get(o).date > p.date);
+  if (genre(p) === 'fait' && plusRecente) {
     out.push({ type: 'anterieure', id, text: `PAGE ANTÉRIEURE RETROUVÉE — Vous venez de découvrir une information datant de ${p.annee}. Votre carnet a été mis à jour. Consultez les pages précédentes pour retrouver les découvertes que vous aviez manquées.` });
   }
   return out;
