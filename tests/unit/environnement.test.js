@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SCENES_ENVIRONNEMENT, SCENE_2042, SCENE_2018, APRES, insererEnvironnement } from '../../js/environnement.js';
+import { SCENES_ENVIRONNEMENT, SCENE_2042, SCENE_2018 } from '../../js/environnement.js';
 import { V3_SCENES } from '../../js/story-v3.js';
-import { SCENES } from '../../js/histoire.js';
+import { SCENES, START_SCENE } from '../../js/histoire.js';
 import { decorFor } from '../../js/svg.js';
 import { WHEEL_YEARS } from '../../js/wheel.js';
 
@@ -25,10 +25,11 @@ test('environnement : le mini-jeu se place juste avant le retour des étoiles, s
   assert.equal(steps.filter((st) => st.who === 'choice').length, 0);
 });
 
-test('environnement : P01 en 2042 et A05 en 2018 sont ajoutés au carnet', () => {
-  const debloque = (id, archive) => trouver(SCENES_ENVIRONNEMENT, id).steps.filter((st) => st.effects?.unlock?.includes(archive));
-  assert.equal(debloque(SCENE_2042, 'P01').length, 1);
-  assert.equal(debloque(SCENE_2018, 'A05').length, 1);
+test('environnement : texte d’origine, sans effet sur le carnet (pages A05 / P01 pas encore branchées)', () => {
+  const steps = SCENES_ENVIRONNEMENT.flatMap((s) => s.steps);
+  assert.ok(steps.some((st) => st.text === 'Archive débloquée : protéger l\'obscurité naturelle.'));
+  assert.ok(steps.some((st) => st.text.startsWith('Archive ajoutée au musée : Les gardiens de la nuit')));
+  assert.ok(steps.every((st) => !st.effects), 'aucune archive débloquée : le carnet de l’équipe ne la connaît pas');
 });
 
 test('environnement : Eli (2042) et l’astronome (2018) sont des figurants', () => {
@@ -36,17 +37,15 @@ test('environnement : Eli (2042) et l’astronome (2018) sont des figurants', ()
   assert.deepEqual(trouver(SCENES_ENVIRONNEMENT, SCENE_2018).crowd.map((c) => c.id), ['astronome']);
 });
 
-test('environnement : insertion entre S10 et S11, scénario v3 inchangé', () => {
-  const avant = JSON.stringify(V3_SCENES);
-  const ids = insererEnvironnement(V3_SCENES).map((s) => s.id);
-  assert.equal(JSON.stringify(V3_SCENES), avant);
-  const i = ids.indexOf(APRES);
-  assert.deepEqual(ids.slice(i, i + 4), [APRES, SCENE_2042, SCENE_2018, 's11-2025']);
-  assert.throws(() => insererEnvironnement([]), /introuvable/);
+test('environnement : partie à part, le parcours S01 → S18 n’est pas modifié', () => {
+  const byId = new Map(SCENES.map((s) => [s.id, s]));
+  const parcours = [];
+  for (let s = byId.get(START_SCENE); s && !parcours.includes(s.id); s = s.exit && byId.get(s.exit.to)) parcours.push(s.id);
+  assert.deepEqual(parcours, V3_SCENES.map((s) => s.id));
+  assert.ok(!SCENES.some((s) => s.exit && [SCENE_2042, SCENE_2018].includes(s.exit.to) && s.id !== SCENE_2042), 'personne ne mène à la partie');
 });
 
-test('environnement : dans l’histoire, S10 → 2042 → 2018 → S11 par la roue', () => {
-  assert.equal(trouver(SCENES, APRES).exit.to, SCENE_2042);
-  assert.equal(trouver(SCENES, SCENE_2042).exit.to, SCENE_2018);
-  assert.deepEqual(trouver(SCENES, SCENE_2018).exit, { to: 's11-2025', label: 'Tourner la roue → 2025' });
+test('environnement : 2042 → 2018 par la roue, puis fin de la partie', () => {
+  assert.deepEqual(trouver(SCENES, SCENE_2042).exit, { to: SCENE_2018, label: 'Tourner la roue → 2018' });
+  assert.equal(trouver(SCENES, SCENE_2018).exit, undefined);
 });

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { V3_SCENES } from '../../js/story-v3.js';
 import { WHEEL_YEARS } from '../../js/wheel.js';
 import { PAGES } from '../../js/carnet.js';
-import { insererEnvironnement } from '../../js/environnement.js';
 import { ENUMS } from '../../js/game-state.js';
 
 // Scénario v3 (LYNA_Scenario_v3.pdf) : S01 à S18, dans l'ordre du document.
@@ -68,7 +67,7 @@ test('les choix du scénario et leurs variables', () => {
 
 test('chaque page du carnet est obtenue quelque part dans l’histoire', () => {
   const unlocked = new Set();
-  for (const s of insererEnvironnement(V3_SCENES)) { // + 2042 et 2018 (partie Environnement)
+  for (const s of V3_SCENES) {
     for (const st of s.steps) {
       (st.effects?.unlock ?? []).forEach((id) => unlocked.add(id));
       (st.options ?? []).forEach((o) => (o.effects?.unlock ?? []).forEach((id) => unlocked.add(id)));

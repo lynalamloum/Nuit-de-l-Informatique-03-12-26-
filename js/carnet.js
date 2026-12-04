@@ -2,8 +2,6 @@
 // Les pages sont repérées par un identifiant stable (P00, A01…) ; l'ordre de découverte
 // est celui de la liste `archives` de game-state, l'affichage est trié par date.
 
-import { PAGES_ENVIRONNEMENT } from './archives-environnement.js';
-
 export const SALLES = ['Éducation et droits', 'IA et société', 'Sciences et santé', 'Environnement', 'Coopération'];
 
 export const PAGES = [
@@ -43,7 +41,6 @@ export const PAGES = [
     nuance: 'Ces expériences ne démontrent pas que les modèles sont conscients, qu’ils éprouvent une peur de mourir ou qu’ils cherchent réellement à survivre dans le monde réel.',
     sources: ['Publication de recherche Anthropic de juin 2025 sur les comportements de modèles dans des scénarios d’entreprise.'],
   },
-  ...PAGES_ENVIRONNEMENT, // A05 et P01 (js/archives-environnement.js)
 ];
 
 const byId = new Map(PAGES.map((p) => [p.id, p]));

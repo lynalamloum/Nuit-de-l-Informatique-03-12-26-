@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { SCENES, START_SCENE } from '../../js/histoire.js';
 import { V3_SCENES } from '../../js/story-v3.js';
 import * as partie from '../../js/story-data.js';
-import { SCENES_ENVIRONNEMENT } from '../../js/environnement.js';
 
 const byId = new Map(SCENES.map((s) => [s.id, s]));
 
@@ -21,10 +20,8 @@ test('l’histoire commence en S01, au bâtiment G de la Nuit de l’Info', () =
   assert.equal(START_SCENE, 's01-batiment-g');
 });
 
-test('le parcours suit le scénario v3 dans l’ordre, de S01 à S18, avec 2042 et 2018 entre S10 et S11', () => {
-  const ids = V3_SCENES.map((s) => s.id);
-  const i = ids.indexOf('s10-connor') + 1;
-  assert.deepEqual(parcours(), [...ids.slice(0, i), ...SCENES_ENVIRONNEMENT.map((s) => s.id), ...ids.slice(i)]);
+test('le parcours suit le scénario v3 dans l’ordre, de S01 à S18', () => {
+  assert.deepEqual(parcours(), V3_SCENES.map((s) => s.id));
 });
 
 test('S18 termine le jeu', () => {

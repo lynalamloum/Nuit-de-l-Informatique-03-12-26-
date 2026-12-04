@@ -1,21 +1,20 @@
-// Partie « Environnement » : 2042 « La nuit qui n'existait plus » et 2018 « Les gardiens de la nuit ».
-// Deux scènes ajoutées au parcours du scénario v3, entre S10 (Connor, la Roue s'active)
-// et S11 (juin 2025). Le texte de js/story-v3.js n'est pas modifié.
+// Partie « Environnement » : 2042 « La nuit qui n'existait plus » → 2018 « Les gardiens de la nuit ».
+// Partie à part, comme la partie 2014 → 2042 de Jessy : elle n'est pas sur le parcours
+// S01 → S18 du scénario v3 (rien n'y est modifié) et s'ouvre avec ?scene=environnement-2042.
 //   - 2042 : le mini-jeu « Rendre la nuit » (js/rendre-la-nuit.js) remplace le choix d'éclairage ;
-//     il écrit equilibreNuit (0 à 4). Page P01 (projection) ajoutée au carnet.
-//   - 2018 : Parc national des Cévennes, Réserve internationale de ciel étoilé. Archive A05.
+//     « Valider » écrit equilibreNuit (0 à 4).
+//   - 2018 : Parc national des Cévennes, Réserve internationale de ciel étoilé.
+// Les pages A05 et P01 sont prêtes dans js/archives-environnement.js, pas encore dans le carnet.
 // Logique pure, sans DOM.
 import { parseScript } from './script.js';
 
 export const SCENE_2042 = 'environnement-2042';
 export const SCENE_2018 = 'environnement-2018';
-/** Scène du scénario v3 après laquelle la partie s'insère. */
-export const APRES = 's10-connor';
 
 const REPERE = "Le parc s'assombrit";
 const MINI_JEU = { who: 'minigame', id: 'rendre-la-nuit', text: 'Mini-jeu : rendre la nuit à la ville.' };
 
-const scene = (id, year, title, theme, script) => ({ id, year, title, theme, ...parseScript(script) });
+const scene = (id, year, title, theme, script, exit) => ({ id, year, title, theme, ...parseScript(script), ...(exit && { exit }) });
 
 function avecMiniJeu(s) {
   const i = s.steps.findIndex((st) => st.text.startsWith(REPERE));
@@ -50,11 +49,11 @@ Delbot : Donc pas « tout allumer » ni « tout éteindre ». Ça me rappelle le
 Narration : Le parc s'assombrit doucement. Quelques étoiles apparaissent. Une luciole traverse l'écran.
 Eli : Papa ! Regarde !
 Delbot : Tu vois ? On n'a pas besoin de fabriquer les étoiles. Il suffit parfois d'arrêter de les cacher.
-Valchat : Une page s'ajoute au carnet : 2042, la nuit qui n'existait plus. [archive:P01]
+Valchat : Archive débloquée : protéger l'obscurité naturelle.
 Delbot : Mais personne n'avait essayé de protéger la nuit ?
 Valchat : Si. En 2018, dans les Cévennes, des collectivités et des acteurs locaux ont travaillé à préserver la qualité du ciel nocturne.
 Delbot : Direction les étoiles, alors. Et cette fois, je veux les voir sans écran.
-`)),
+`, { to: SCENE_2018, label: 'Tourner la roue → 2018' })),
 
   scene(SCENE_2018, 2018, 'Les gardiens de la nuit', 'cevennes-2018', `
 Delbot : Ah… enfin un écran avec une résolution correcte !
@@ -74,15 +73,10 @@ Valchat : Des solutions existaient. Leur mise en œuvre dépendait ensuite des c
 Delbot : En fait, le progrès, ce n'est pas toujours inventer quelque chose de nouveau.
 Valchat : Parfois, c'est appliquer ce que l'on sait déjà.
 Delbot : Et accepter de changer ses habitudes. C'est souvent le niveau le plus difficile.
-Narration : Archive ajoutée au carnet : Les gardiens de la nuit. La roue s'active. [archive:A05]
-Valchat : Prochain ancrage : juin 2025. Cette fois, il ne s'agit plus de lumière, mais d'intelligence artificielle.
-Delbot : Après les étoiles, les machines. J'espère qu'elles ont un interrupteur, elles aussi.
+Narration : Archive ajoutée au musée : Les gardiens de la nuit. La roue s'active.
+Valchat : Une autre archive vous attend en 2034. Elle concerne une réussite qui touche directement le corps humain.
+Delbot : J'espère qu'on ne va pas encore me demander de faire du sport.
+Valchat : Je ne peux pas exclure cette possibilité.
+Delbot : Je déteste les machines qui gardent des dossiers.
 `),
 ];
-
-/** Insère les scènes Environnement dans un parcours (liste de scènes), juste après APRES. */
-export function insererEnvironnement(parcours) {
-  const i = parcours.findIndex((s) => s.id === APRES);
-  if (i === -1) throw new Error(`Environnement : scène « ${APRES} » introuvable dans le parcours`);
-  return [...parcours.slice(0, i + 1), ...SCENES_ENVIRONNEMENT, ...parcours.slice(i + 1)];
-}

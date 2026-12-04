@@ -1,4 +1,5 @@
-// Pages du carnet de la partie « Environnement », au format de js/carnet.js
+// Pages du carnet de la partie « Environnement », prêtes au format de js/carnet.js
+// (pas encore ajoutées au carnet : à brancher par l'équipe, voir INTEGRATION-ENVIRONNEMENT.md)
 // (document de conception v3, §8.1). Sources vérifiées le 4 décembre 2026.
 // IDs proposés : A05 (fait 2018) et P01 (projection 2042) — à valider par l'équipe.
 

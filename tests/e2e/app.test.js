@@ -51,8 +51,6 @@ async function nextUntil(page, sel, n = 12) {
   for (let i = 0; i < n && !(await target.isVisible()); i++) {
     // un choix bloque « Continuer » : on prend la première option (sauf si c'est le choix qu'on attend)
     if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
-    // Le mini-jeu « Rendre la nuit » (2042) s'ouvre par-dessus : on le passe.
-    else if (await page.locator('#minigame').isVisible()) await page.click('#mg-skip');
     else await page.click('#next');
   }
   return target.isVisible();
@@ -200,8 +198,7 @@ test('sans ?scene, le jeu commence en S01 : Delbot et Valentin au bâtiment G', 
 
 test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écrit. »', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
-  // + 2042 et 2018 (partie Environnement, entre S10 et S11)
-  for (const year of [2046, 2014, 2046, 2042, 2018, 2025, 2023, 2022, 2046, 2026]) {
+  for (const year of [2046, 2014, 2046, 2025, 2023, 2022, 2046, 2026]) {
     assert.ok(await nextUntil(page, '#travel', 200), `voyage vers ${year} proposé`);
     await page.click('#travel');
     await page.waitForFunction((y) => document.body.dataset.year === String(y), year);
@@ -278,7 +275,7 @@ test('carnet : la page 2046 arrive avec une notification, le badge, puis la lect
   await page.click('#carnet-btn');
   assert.ok(await page.locator('#carnet').isVisible());
   // les pages historiques pas encore trouvées restent visibles, dans l'ordre des dates
-  assert.equal(await page.locator('#carnet .page--inconnue').count(), 5); // A01–A05
+  assert.equal(await page.locator('#carnet .page--inconnue').count(), 4);
   await page.locator('#carnet [data-page="P00"]').click();
   await page.locator('#carnet').getByText('À quel moment un outil utile', { exact: false }).waitFor();
   assert.equal(await page.locator('#carnet-badge').isVisible(), false, 'page lue : plus de badge');
@@ -294,7 +291,7 @@ test('carnet : découvrir 2023 après 2025 annonce une page antérieure, et la f
   assert.ok(await nextUntilText(page, '#toasts', 'PAGE ANTÉRIEURE RETROUVÉE', 60));
   await page.click('#carnet-btn');
   const years = await page.locator('#carnet .frise [data-page]').evaluateAll((els) => els.map((e) => e.dataset.annee));
-  assert.deepEqual(years, ['2014', '2018', '2022', '2023', '2025']);
+  assert.deepEqual(years, ['2014', '2022', '2023', '2025']);
   // musée : les archives trouvées sont dans la salle « IA et société »
   await page.locator('#carnet .salle').getByText('IA et société').waitFor();
   assert.equal(await page.locator('#carnet .salle[data-salle="IA et société"] li').count(), 2);

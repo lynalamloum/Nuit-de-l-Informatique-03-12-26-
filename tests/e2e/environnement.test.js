@@ -95,11 +95,10 @@ test('le mini-jeu peut être passé (accessibilité)', async () => {
   await ctx.close();
 });
 
-test('S10 (Connor, 2046) mène à la ville de 2042, avec son décor', async () => {
-  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=s10-connor');
-  assert.ok(await nextUntil(page, '#travel', 80));
-  await page.click('#travel');
-  await page.waitForFunction(() => document.body.dataset.year === '2042' && document.getElementById('decor').innerHTML.includes('ville-2042'));
+test('2018 : fin de la partie Environnement, sans erreur', async () => {
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2018');
+  for (let i = 0; i < 40 && await page.locator('#next').isEnabled(); i++) await page.click('#next');
+  assert.equal(await page.locator('#next').textContent(), 'À suivre…');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
