@@ -16,8 +16,13 @@
       <header class="scene-head">
         <span id="year" class="year-badge">2014</span>
         <span id="scene-title" class="scene-title"></span>
-        <button id="carnet-btn" class="carnet-btn" type="button" aria-label="Ouvrir le carnet">📓 Carnet
-          <span id="carnet-badge" class="carnet-badge" hidden>0</span></button>
+        <div class="head-tools">
+          <span class="pieces-badge" title="Pièces gagnées avec la mission de Valchat">🪙 <b id="pieces">0</b></span>
+          <button id="mission-btn" class="carnet-btn" type="button" aria-label="Ouvrir la mission de Valchat">🎯 Mission
+            <span id="mission-badge" class="carnet-badge" hidden>0</span></button>
+          <button id="carnet-btn" class="carnet-btn" type="button" aria-label="Ouvrir le carnet">📓 Carnet
+            <span id="carnet-badge" class="carnet-badge" hidden>0</span></button>
+        </div>
       </header>
 
       <!-- Notifications du carnet (non bloquantes) -->
@@ -50,6 +55,17 @@
       </div>
     </section>
   </main>
+
+  <!-- ===== Mission de Valchat : énigmes qui rapportent des pièces ===== -->
+  <div id="mission" class="carnet mission" role="dialog" aria-modal="true" aria-labelledby="mission-titre" hidden>
+    <div class="carnet-book">
+      <header class="carnet-head">
+        <h2 id="mission-titre">Mission de Valchat</h2>
+        <button id="mission-close" class="btn btn--back" type="button">Fermer ✕</button>
+      </header>
+      <ol id="mission-list" class="mission-list"></ol>
+    </div>
+  </div>
 
   <!-- ===== Carnet de découverte et musée (scénario v3, §8 et §11) ===== -->
   <div id="carnet" class="carnet" role="dialog" aria-modal="true" aria-labelledby="carnet-titre" hidden>

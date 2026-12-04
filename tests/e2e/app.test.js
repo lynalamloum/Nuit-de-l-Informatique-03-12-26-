@@ -445,3 +445,48 @@ test('S18 : le vol de Valentin ; sans coup d’aile il tombe, puis on gagne et l
   assert.deepEqual(won.errors, []);
   await won.ctx.close();
 });
+
+// ---------- Mission de Valchat (énigmes) et secousse du voyage ----------
+
+test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s01-batiment-g');
+  assert.equal(await page.locator('#pieces').textContent(), '0');
+  await page.click('#mission-btn');
+  assert.equal(await page.locator('#mission .enigme--ouverte').count(), 0, 'aucune énigme avant 2046');
+  await page.click('#mission-close');
+  await ctx.close();
+
+  const { page: p2, ctx: c2 } = await open({ width: 1280, height: 720 }, '?scene=s03-esplanade');
+  await p2.click('#mission-btn');
+  const e1 = p2.locator('#mission [data-enigme="E1"]');
+  await e1.locator('input').fill('01/01/2000');
+  await e1.locator('button[type="submit"]').click();
+  await e1.getByText('Pas tout à fait', { exact: false }).waitFor();
+  await e1.locator('input').fill('03/12/2046');
+  await e1.locator('button[type="submit"]').click();
+  await e1.getByText('Résolue', { exact: false }).waitFor();
+  assert.equal(await p2.locator('#pieces').textContent(), '4');
+  assert.deepEqual(errors, []);
+  await c2.close();
+});
+
+test('mission : remettre les archives dans l’ordre (E2) en cliquant', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s14-depot');
+  await page.click('#mission-btn');
+  const e2 = page.locator('#mission [data-enigme="E2"]');
+  for (const id of ['A01', 'A02', 'A03', 'A04']) await e2.locator(`[data-item="${id}"]`).click();
+  await e2.getByText('Résolue', { exact: false }).waitFor();
+  assert.equal(await page.locator('#pieces').textContent(), '4');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('voyage : l’écran tremble légèrement à chaque changement d’époque', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=s08-roue');
+  assert.equal(await page.locator('body').getAttribute('data-secousses'), null);
+  assert.ok(await nextUntil(page, '#travel', 20));
+  await page.click('#travel');
+  await page.waitForFunction(() => document.body.dataset.year === '2014');
+  assert.equal(await page.locator('body').getAttribute('data-secousses'), '1');
+  await ctx.close();
+});
