@@ -4,7 +4,7 @@ import { BIBLE_SCENES } from '../../js/story-bible.js';
 import { WHEEL_YEARS } from '../../js/wheel.js';
 
 // Scènes de la bible (PDF) autour de la partie 2014 → 2006 : même format que story-data.js.
-const WHO = new Set(['narration', 'delbo', 'thought', 'valchat', 'crowd']);
+const WHO = new Set(['narration', 'delbo', 'thought', 'valchat', 'crowd', 'choice']);
 const byId = new Map(BIBLE_SCENES.map((s) => [s.id, s]));
 const text = (id) => byId.get(id).steps.map((st) => st.text).join(' ');
 
@@ -71,4 +71,25 @@ test('épilogue 2026 : retour à la Nuit de l’Info et fin', () => {
   const s = byId.get('epilogue-2026');
   assert.equal(s.year, 2026);
   assert.equal(s.steps.at(-1).text, 'Fondu au noir. Fin.');
+});
+
+test('les choix 1, 2, 4 et 5 de la bible sont dans les actes I, II, VII et VIII', () => {
+  const choices = (id) => byId.get(id).steps.filter((st) => st.who === 'choice').map((st) => st.text);
+  assert.deepEqual(choices('acte1-2046'), ['Comment Delbot répond-il à Connor ?']);
+  assert.deepEqual(choices('acte2-2042'), ['Quel éclairage choisir ?']);
+  assert.deepEqual(choices('acte7-2038'), ['Delbot fait-il confiance à Connor ?']);
+  assert.deepEqual(choices('acte8-2046'), ['La position de Delbot']);
+});
+
+test('chaque choix a trois options A, B, C', () => {
+  for (const s of BIBLE_SCENES) {
+    for (const c of s.steps.filter((st) => st.who === 'choice')) {
+      assert.deepEqual(c.options.map((o) => o.key), ['A', 'B', 'C'], `${s.id} ${c.id}`);
+    }
+  }
+});
+
+test('acte VII : la réplique spéciale de Connor ne vient qu’avec l’option C', () => {
+  const st = byId.get('acte7-2038').steps.find((x) => x.text.startsWith('Vous avez raison de poser'));
+  assert.deepEqual(st.only, { choice: 'choix1', option: 'C' });
 });

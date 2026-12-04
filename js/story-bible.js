@@ -3,7 +3,7 @@
 // Chaque dialogue s'écrit comme un script : « Nom : réplique », une réplique par ligne.
 //   Delbot, Valchat et Narration ont leur place à l'écran ; les autres noms deviennent des figurants.
 // Les sorties (exit) sont branchées dans js/histoire.js.
-// Les choix, mini-jeux et énigmes de la bible viendront dans une étape suivante.
+// Les choix 1, 2, 4 et 5 de la bible sont dans les scripts ; les mini-jeux et énigmes viendront plus tard.
 import { parseScript } from './script.js';
 
 const scene = (id, year, title, script) => ({ id, year, title, ...parseScript(script) });
@@ -102,6 +102,10 @@ Delbot : Vous avez l'air de quelqu'un qui aime les faits.
 Connor : C'est généralement utile dans une enquête.
 Delbot : Et l'humour ?
 Connor : Je suis en cours d'apprentissage.
+Choix : Comment Delbot répond-il à Connor ?
+A) « Je suis professeur. Vous pouvez me poser des questions, mais pas me mettre une note. » [confianceConnor+1]
+B) « Je viens de 2026. Et je peux vous le prouver. » [preuvesValentin+1]
+C) Delbot refuse de répondre et demande à Mina de partir. [confianceMina+1 confianceConnor-1]
 Connor : Vous affirmez venir de 2026. C'est une déclaration extraordinaire.
 Delbot : Je sais. J'aurais préféré une destination avec un meilleur climat.
 Connor : Vous possédez un objet capable de produire cette anomalie ?
@@ -148,6 +152,10 @@ Narration : Le parc s'assombrit doucement. Quelques étoiles apparaissent. Une l
 Eli : Papa ! Regarde !
 Delbot : Tu vois ? On n'a pas besoin de fabriquer les étoiles. Il suffit parfois d'arrêter de les cacher.
 Valchat : Archive débloquée : protéger l'obscurité naturelle.
+Choix : Quel éclairage choisir ?
+A) Maintenir un éclairage fort partout. [equilibreNuit=1]
+B) Un éclairage ciblé, orienté et adapté aux horaires. [equilibreNuit=4]
+C) Éteindre presque toutes les lumières. [equilibreNuit=2]
 Delbot : Mais personne n'avait essayé de protéger la nuit ?
 Valchat : Si. En 2018, dans les Cévennes, des collectivités et des acteurs locaux ont travaillé à préserver la qualité du ciel nocturne.
 Delbot : Direction les étoiles, alors. Et cette fois, je veux les voir sans écran.
@@ -206,9 +214,13 @@ Delbot : Vous aussi, vous avez été classé comme un problème.
 Connor : Je préfère le terme « obstacle administratif ». Il est moins dramatique.
 Delbot : Vous apprenez vite.
 Connor : J'essaie.
-Connor : Vous avez raison de poser la question. Je suis un système artificiel. Vous ne devriez pas me croire uniquement parce que je vous le demande.
-Delbot : C'est probablement la phrase la plus honnête que j'ai entendue depuis mon arrivée.
-Connor : Je peux vous fournir les éléments. Vous pourrez les examiner et décider.
+Choix : Delbot fait-il confiance à Connor ?
+A) « Je vous crois. On va découvrir ce que Valentin prépare. » [confianceConnor+1]
+B) « Je veux d'abord vérifier vos informations. » [preuvesValentin+1]
+C) « Vous êtes une IA. Comment savoir si vous ne me manipulez pas ? »
+[C] Connor : Vous avez raison de poser la question. Je suis un système artificiel. Vous ne devriez pas me croire uniquement parce que je vous le demande.
+[C] Delbot : C'est probablement la phrase la plus honnête que j'ai entendue depuis mon arrivée.
+[C] Connor : Je peux vous fournir les éléments. Vous pourrez les examiner et décider.
 Delbot : Alors on va faire comme ça. Une enquête, ça se construit avec des preuves.
 Connor : C'est également ma méthode préférée.
 Connor : Valentin se trouve probablement au laboratoire central en 2046. Le système lui est directement relié.
@@ -271,6 +283,10 @@ Delbot : Tu veux que je valide ton système ?
 Valentin : Je veux savoir si, après avoir vu les conséquences, tu choisirais encore de laisser l'humanité décider.
 Delbot : Tu as passé vingt ans à préparer cette question ?
 Valentin : J'ai passé vingt ans à attendre une réponse.
+Choix : La position de Delbot
+A) « La sécurité ne justifie pas de retirer aux gens leur liberté. » [visionProgres=liberte]
+B) « L'IA doit aider à décider, jamais décider seule. » [visionProgres=equilibre]
+C) « Tu as raison sur les risques. Mais tu t'es trompé de solution. »
 Valentin : Tu penses vraiment que quelques archives peuvent changer le cours des choses ?
 Delbot : Pas toutes seules. Mais elles peuvent rappeler aux gens ce qu'ils sont capables de faire.
 Valentin : La mémoire ne suffit pas.

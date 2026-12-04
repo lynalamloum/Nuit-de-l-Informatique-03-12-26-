@@ -4,6 +4,7 @@
 // Les textes de la partie 2014 → 2006 (js/story-data.js) ne sont pas modifiés :
 // on relie seulement les scènes entre elles avec linkScenes.
 import { mergeParts, linkScenes } from './parts.js';
+import { parseScript } from './script.js';
 import { BIBLE_SCENES } from './story-bible.js';
 import * as partie from './story-data.js';
 
@@ -21,7 +22,17 @@ const ORDER = [
   'epilogue-2026',
 ];
 
-let scenes = mergeParts(BIBLE_SCENES, partie.SCENES);
+// Choix 3 de la bible (acte IV, 2034), ajouté à la fin de la scène 2034 sans toucher à ses répliques.
+const CHOIX_3 = parseScript(`
+Choix : Comment réagir au progrès médical ?
+A) « Si la technologie peut soigner, il faut la développer au plus vite. » [visionProgres=liberte]
+B) « Il faut avancer, mais avec des preuves et un accompagnement humain. » [visionProgres=equilibre]
+C) « Je préfère limiter ces technologies tant qu'on ne maîtrise pas tout. » [visionProgres=prudence]
+`).steps;
+const withChoice3 = partie.SCENES.map((s) =>
+  (s.id === 'hopital-2034' ? { ...s, steps: [...s.steps, ...CHOIX_3] } : s));
+
+let scenes = mergeParts(BIBLE_SCENES, withChoice3);
 const yearOf = (id) => scenes.find((s) => s.id === id).year;
 for (let i = 0; i < ORDER.length - 1; i++) {
   const [from, to] = [ORDER[i], ORDER[i + 1]];

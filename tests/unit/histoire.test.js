@@ -37,7 +37,7 @@ test('chaque sortie pointe vers une scène existante', () => {
 test('les textes de la partie 2014 → 2006 sont repris tels quels', () => {
   for (const original of partie.SCENES) {
     const s = byId.get(original.id);
-    assert.deepEqual(s.steps, original.steps, original.id);
+    assert.deepEqual(s.steps.slice(0, original.steps.length), original.steps, original.id);
     assert.equal(s.title, original.title);
     assert.deepEqual(s.crowd, original.crowd);
   }
@@ -49,4 +49,25 @@ test('seule la sortie de 2006 change : elle mène à l’acte VII 2038', () => {
     assert.deepEqual(byId.get(original.id).exit, original.exit, original.id);
   }
   assert.equal(byId.get('kyoto-2006').exit.to, 'acte7-2038');
+});
+
+test('le choix 3 de la bible (progrès médical) est ajouté à la fin de la scène 2034', () => {
+  const s = byId.get('hopital-2034');
+  const original = partie.SCENES.find((x) => x.id === 'hopital-2034');
+  assert.equal(s.steps.length, original.steps.length + 1);
+  const choix = s.steps.at(-1);
+  assert.equal(choix.who, 'choice');
+  assert.equal(choix.text, 'Comment réagir au progrès médical ?');
+  assert.deepEqual(choix.options.map((o) => o.effects), [
+    { set: { visionProgres: 'liberte' } },
+    { set: { visionProgres: 'equilibre' } },
+    { set: { visionProgres: 'prudence' } },
+  ]);
+});
+
+test('les autres scènes de la partie 2014 → 2006 n’ont aucune réplique en plus', () => {
+  for (const original of partie.SCENES) {
+    if (original.id === 'hopital-2034') continue;
+    assert.equal(byId.get(original.id).steps.length, original.steps.length, original.id);
+  }
 });
