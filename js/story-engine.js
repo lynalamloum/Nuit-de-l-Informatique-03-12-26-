@@ -20,7 +20,11 @@ export function createStoryEngine(scenes, startId, { onChange = () => {}, game =
   const history = [];
 
   const answerOf = (sceneId, choiceId) => answers.get(`${sceneId}/${choiceId}`);
-  const visible = (s, step) => !step.only || answerOf(s.id, step.only.choice) === step.only.option;
+  const visible = (s, step) => {
+    if (!step.only) return true;
+    if ('variable' in step.only) return game?.get(step.only.variable) === step.only.value;
+    return answerOf(s.id, step.only.choice) === step.only.option;
+  };
   const firstVisibleFrom = (s, from) => {
     for (let i = from; i < s.steps.length; i++) if (visible(s, s.steps[i])) return i;
     return -1;
@@ -28,6 +32,9 @@ export function createStoryEngine(scenes, startId, { onChange = () => {}, game =
 
   let index = firstVisibleFrom(scene, 0);
   const current = () => scene.steps[index];
+  /** Applique les effets de la réplique qui vient de s'afficher (ex. débloquer une archive). */
+  const enter = () => { if (current().effects) game?.applyEffects(current().effects); };
+  enter();
   const awaitingChoice = () => current().who === 'choice' && answerOf(scene.id, current().id) === undefined;
 
   const emit = (result) => { onChange(result); return result; };
@@ -36,15 +43,27 @@ export function createStoryEngine(scenes, startId, { onChange = () => {}, game =
     sceneId: scene.id, index, answers: new Map(answers), game: game?.snapshot(),
   });
 
+  function moveTo(target) {
+    scene = target;
+    index = firstVisibleFrom(scene, 0);
+    game?.nextScene(scene.id);
+    enter();
+  }
+
   /** Passe à la réplique visible suivante, ou propose le voyage / la fin. */
   function advance() {
     const nextIndex = firstVisibleFrom(scene, index + 1);
     if (nextIndex !== -1) {
       index = nextIndex;
+      enter();
       return emitStep();
     }
     if (scene.exit) {
       const target = get(scene.exit.to);
+      if (target.year === scene.year) { // même année : on change de lieu sans la roue
+        moveTo(target);
+        return emitStep({ sceneChanged: true });
+      }
       pendingTravel = {
         type: 'travel',
         from: scene.year,
@@ -90,10 +109,9 @@ export function createStoryEngine(scenes, startId, { onChange = () => {}, game =
     travel() {
       if (!pendingTravel) throw new Error('Aucun voyage en attente');
       remember();
-      scene = get(pendingTravel.sceneId);
-      index = firstVisibleFrom(scene, 0);
+      const target = get(pendingTravel.sceneId);
       pendingTravel = null;
-      game?.nextScene(scene.id);
+      moveTo(target);
       return emitStep();
     },
 
