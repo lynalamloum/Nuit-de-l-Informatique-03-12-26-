@@ -42,3 +42,15 @@ test('acte I 2046 : Mina, la borne et Connor', () => {
   assert.match(text('acte1-2046'), /ACCÈS REFUSÉ/);
   assert.deepEqual(byId.get('acte1-2046').crowd.map((c) => c.name).sort(), ['Connor', 'Mina']);
 });
+
+test('acte II 2042 : la ville éclairée toute la nuit, avec Eli', () => {
+  assert.equal(byId.get('acte2-2042').year, 2042);
+  assert.match(text('acte2-2042'), /3 h 17/);
+  assert.match(text('acte2-2042'), /En 2018, dans les Cévennes/);
+});
+
+test('acte III 2018 : les Cévennes et le ciel étoilé, puis l’annonce de 2034', () => {
+  assert.equal(byId.get('acte3-2018').year, 2018);
+  assert.match(text('acte3-2018'), /Réserve internationale de ciel étoilé/);
+  assert.match(text('acte3-2018'), /2034/);
+});
