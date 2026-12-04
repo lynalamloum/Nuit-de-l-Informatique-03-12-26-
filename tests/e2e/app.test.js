@@ -570,7 +570,7 @@ test('traversée sous la Manche : remous, tunnel sombre, contrôle en anglais, r
   await quiz.locator('button[type="submit"]').click(); // pas de pièces en double
   assert.equal(await page.locator('#pieces').textContent(), '2');
   await page.click('#tr-next'); // « Arriver à Oslo »
-  assert.equal(await tr.isVisible(), false);
+  assert.ok(await tr.isHidden(), 'la traversée se ferme');
   assert.ok(await nextUntil(page, '#travel', 4), 'la roue vers Oslo est proposée');
   assert.deepEqual(errors, []);
   await ctx.close();

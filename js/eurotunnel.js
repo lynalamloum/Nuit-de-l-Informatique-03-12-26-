@@ -4,48 +4,44 @@
 // puis une pause en famille hors connexion (défi bilingue). Logique pure, testée.
 import { normalize } from './enigmes.js';
 
-export const EVENEMENTS = [
-  {
-    id: 'remous', emoji: '🌊',
-    titre: { fr: 'Remous sous la Manche', en: 'Rough waters under the Channel' },
-    texte: {
-      fr: 'Valchat : « Turbulences temporelles. Accrochez-vous, François, l’écran va trembler un peu. »',
-      en: 'Valchat: “Temporal turbulence. Hold on, François, the screen is going to shake a little.”',
-    },
-  },
-  {
-    id: 'tunnel', emoji: '🌑',
-    titre: { fr: 'Passage dans le tunnel', en: 'Into the tunnel' },
-    texte: {
-      fr: 'Valchat : « Nous entrons dans le tunnel. Lumière réduite, connexion coupée : je passe en mode sombre. »',
-      en: 'Valchat: “Entering the tunnel. Low light, no connection: switching to dark mode.”',
-    },
-  },
-  {
-    id: 'controle', emoji: '🇬🇧',
-    titre: { fr: 'Contrôle britannique', en: 'British border control' },
-    texte: {
-      fr: 'Un agent : « Passeport, s’il vous plaît. » L’interface passe en anglais.',
-      en: 'Officer: “Passport, please. Where are you travelling to?” Delbot: “Oslo… in 2014.” The interface is now in English.',
-    },
-  },
-  {
-    id: 'retour', emoji: '🇫🇷',
-    titre: { fr: 'Retour côté français', en: 'Back on the French side' },
-    texte: {
-      fr: 'Valchat : « Sortie du tunnel. La lumière revient, et le français aussi. Bienvenue côté français, François. »',
-      en: 'Valchat: “Out of the tunnel. The light is back, and so is French.”',
-    },
-  },
-  {
-    id: 'pause', emoji: '🎲',
-    titre: { fr: 'Pause en famille', en: 'Family break' },
-    texte: {
-      fr: 'Valchat est encore hors ligne. Delbot propose un défi bilingue, sans Internet, comme en famille dans le train : traduisez trois mots que Malala va défendre à Oslo.',
-      en: 'Valchat is still offline. Delbot suggests a bilingual challenge, no Internet needed.',
-    },
-  },
-];
+// Un bloc par événement : « id emoji », puis titre FR, titre EN, texte FR, texte EN.
+const TEXTES = `
+remous 🌊
+Remous sous la Manche
+Rough waters under the Channel
+Valchat : « Turbulences temporelles. Accrochez-vous, François, l’écran va trembler un peu. »
+Valchat: “Temporal turbulence. Hold on, François, the screen is going to shake a little.”
+
+tunnel 🌑
+Passage dans le tunnel
+Into the tunnel
+Valchat : « Nous entrons dans le tunnel. Lumière réduite, connexion coupée : je passe en mode sombre. »
+Valchat: “Entering the tunnel. Low light, no connection: switching to dark mode.”
+
+controle 🇬🇧
+Contrôle britannique
+British border control
+Un agent : « Passeport, s’il vous plaît. » L’interface passe en anglais.
+Officer: “Passport, please. Where are you travelling to?” Delbot: “Oslo… in 2014.” The interface is now in English.
+
+retour 🇫🇷
+Retour côté français
+Back on the French side
+Valchat : « Sortie du tunnel. La lumière revient, et le français aussi. Bienvenue côté français, François. »
+Valchat: “Out of the tunnel. The light is back, and so is French.”
+
+pause 🎲
+Pause en famille
+Family break
+Valchat est encore hors ligne. Delbot propose un défi bilingue, sans Internet, comme en famille dans le train : traduisez trois mots que Malala va défendre à Oslo.
+Valchat is still offline. Delbot suggests a bilingual challenge, no Internet needed.
+`;
+
+export const EVENEMENTS = TEXTES.trim().split(/\n\s*\n/).map((bloc) => {
+  const [tete, titreFr, titreEn, texteFr, texteEn] = bloc.split('\n');
+  const [id, emoji] = tete.split(' ');
+  return { id, emoji, titre: { fr: titreFr, en: titreEn }, texte: { fr: texteFr, en: texteEn } };
+});
 
 const EFFETS = {
   tunnel: (e) => ({ ...e, sombre: true }),
