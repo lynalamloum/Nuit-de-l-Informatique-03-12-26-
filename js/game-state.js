@@ -12,7 +12,24 @@ export const NUMBER_RANGES = {
 /** Valeurs possibles de visionProgres (bible §5). */
 export const VISIONS = ['prudence', 'equilibre', 'liberte'];
 
-/** Valeurs de départ (bible §9 « Variables minimales »). */
+/** Variables à liste de valeurs (null = pas encore choisi). Scénario v3, §9.1. */
+export const ENUMS = {
+  visionProgres: VISIONS,
+  position_societe: ['humain', 'comprendre', 'outil'],
+  vision_ia: ['controle', 'comprehension', 'innovation_responsable'],
+  regulation: ['pause', 'encadrement', 'innovation'],
+  vision_ia_finale: ['outil', 'partenaire', 'dependance'],
+};
+
+/** Variables vrai/faux (scénario v3, §9.1). */
+export const BOOLEANS = ['objet_montre', 'curiosite_connor'];
+
+NUMBER_RANGES.relation_margaret = [0, 2];
+
+/** Listes d'identifiants (pas de doublon) : archives débloquées et pages du carnet déjà lues. */
+const LISTS = ['archives', 'pagesLues'];
+
+/** Valeurs de départ (bible §9 « Variables minimales » + scénario v3 §9.1). */
 export const INITIAL_VARIABLES = {
   confianceConnor: 0,
   confianceMina: 0,
@@ -20,6 +37,14 @@ export const INITIAL_VARIABLES = {
   archives: [],
   equilibreNuit: 0,
   preuvesValentin: 0,
+  position_societe: null,
+  vision_ia: null,
+  regulation: null,
+  vision_ia_finale: null,
+  objet_montre: false,
+  curiosite_connor: false,
+  relation_margaret: 0,
+  pagesLues: [],
 };
 
 const OPERATORS = {
@@ -35,7 +60,7 @@ const OPERATORS = {
 export const SAVE_KEY = 'lyna2046-sauvegarde';
 
 const clamp = (n, [min, max]) => Math.min(max, Math.max(min, n));
-const copyVars = (v) => ({ ...v, archives: [...v.archives] });
+const copyVars = (v) => ({ ...v, archives: [...v.archives], pagesLues: [...v.pagesLues] });
 
 export function createGameState({ startScene = 'prologue_2026' } = {}) {
   let scene = startScene;
@@ -44,6 +69,7 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
   function check(name) {
     if (!(name in vars)) throw new Error(`Variable inconnue : ${name}`);
     if (name === 'archives') throw new Error('archives : utiliser unlockArchive(id)');
+    if (name === 'pagesLues') throw new Error('pagesLues : utiliser markRead(id)');
   }
 
   const game = {
@@ -51,14 +77,17 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
     variables: () => copyVars(vars),
     get(name) {
       if (!(name in vars)) throw new Error(`Variable inconnue : ${name}`);
-      return name === 'archives' ? [...vars.archives] : vars[name];
+      return LISTS.includes(name) ? [...vars[name]] : vars[name];
     },
 
     setVariable(name, value) {
       check(name);
-      if (name === 'visionProgres') {
-        if (!VISIONS.includes(value)) throw new Error(`visionProgres invalide : ${value}`);
-        vars.visionProgres = value;
+      if (name in ENUMS) {
+        if (!ENUMS[name].includes(value)) throw new Error(`${name} invalide : ${value}`);
+        vars[name] = value;
+      } else if (BOOLEANS.includes(name)) {
+        if (typeof value !== 'boolean') throw new Error(`${name} doit être vrai ou faux : ${value}`);
+        vars[name] = value;
       } else {
         if (typeof value !== 'number' || !Number.isFinite(value)) {
           throw new Error(`${name} doit être un nombre : ${value}`);
@@ -83,6 +112,13 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
     },
 
     hasArchive: (id) => vars.archives.includes(id),
+
+    /** Marque une page du carnet comme lue. Renvoie true si elle ne l'était pas encore. */
+    markRead(id) {
+      if (vars.pagesLues.includes(id)) return false;
+      vars.pagesLues.push(id);
+      return true;
+    },
 
     /**
      * Teste une variable. Ex. : condition('confianceConnor', '>=', 2).
@@ -162,6 +198,10 @@ function applySaved(game, saved) {
     if (!(name in v)) continue;
     if (name === 'archives') {
       if (Array.isArray(v.archives)) v.archives.forEach((id) => tryIt(() => game.unlockArchive(id)));
+    } else if (name === 'pagesLues') {
+      if (Array.isArray(v.pagesLues)) v.pagesLues.forEach((id) => tryIt(() => game.markRead(id)));
+    } else if (v[name] === null && name in ENUMS) {
+      // pas encore choisi : on garde null
     } else {
       tryIt(() => game.setVariable(name, v[name]));
     }
