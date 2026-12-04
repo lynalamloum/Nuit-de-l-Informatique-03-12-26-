@@ -48,7 +48,7 @@ async function nextUntil(page, sel, n = 40) {
 
 for (const [nom, viewport] of [['ordi', { width: 1366, height: 768 }], ['téléphone', { width: 390, height: 844 }]]) {
   test(`${nom} : 2042, le mini-jeu s'ouvre, se gagne, puis on part en 2018`, async () => {
-    const { page, errors, ctx } = await open(viewport, '?scene=acte2-2042');
+    const { page, errors, ctx } = await open(viewport, '?scene=environnement-2042');
     assert.equal(await page.locator('body').getAttribute('data-year'), '2042');
     assert.ok(await nextUntil(page, '#minigame'), 'le mini-jeu s\'ouvre');
 
@@ -85,7 +85,7 @@ for (const [nom, viewport] of [['ordi', { width: 1366, height: 768 }], ['télép
 }
 
 test('le mini-jeu peut être passé (accessibilité)', async () => {
-  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=acte2-2042');
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
   assert.ok(await nextUntil(page, '#minigame'));
   await page.click('#mg-skip');
   assert.ok(await page.locator('#minigame').isHidden());
@@ -95,8 +95,8 @@ test('le mini-jeu peut être passé (accessibilité)', async () => {
   await ctx.close();
 });
 
-test('l\'acte I (2046) mène à la ville de 2042, avec son décor', async () => {
-  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=acte1-2046');
+test('S10 (Connor, 2046) mène à la ville de 2042, avec son décor', async () => {
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=s10-connor');
   assert.ok(await nextUntil(page, '#travel', 80));
   await page.click('#travel');
   await page.waitForFunction(() => document.body.dataset.year === '2042' && document.getElementById('decor').innerHTML.includes('ville-2042'));
@@ -104,15 +104,15 @@ test('l\'acte I (2046) mène à la ville de 2042, avec son décor', async () => 
   await ctx.close();
 });
 
-test('l\'acte III (2018) a son ciel étoilé', async () => {
-  const { page, errors, ctx } = await open({ width: 390, height: 844 }, '?scene=acte3-2018');
+test('2018 a son ciel étoilé', async () => {
+  const { page, errors, ctx } = await open({ width: 390, height: 844 }, '?scene=environnement-2018');
   assert.match(await page.locator('#decor').innerHTML(), /cevennes-2018/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('valider sans réussir : equilibreNuit compte les indicateurs au vert (ville de 2042 → 1)', async () => {
-  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=acte2-2042');
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
   assert.ok(await nextUntil(page, '#minigame'));
   await page.click('#mg-done');
   assert.equal(await page.locator('body').getAttribute('data-equilibre-nuit'), '1');
@@ -121,7 +121,7 @@ test('valider sans réussir : equilibreNuit compte les indicateurs au vert (vill
 });
 
 test('clavier : Échap passe le mini-jeu, Retour revient avant, sans erreur', async () => {
-  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=acte2-2042');
+  const { page, errors, ctx } = await open({ width: 1366, height: 768 }, '?scene=environnement-2042');
   assert.ok(await nextUntil(page, '#minigame'));
   await page.keyboard.press('Enter'); // bloqué : le mini-jeu garde la main
   assert.ok(await page.locator('#minigame').isVisible());

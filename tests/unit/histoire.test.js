@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES, START_SCENE } from '../../js/histoire.js';
+import { V3_SCENES } from '../../js/story-v3.js';
 import * as partie from '../../js/story-data.js';
+import { SCENES_ENVIRONNEMENT } from '../../js/environnement.js';
 
 const byId = new Map(SCENES.map((s) => [s.id, s]));
 
@@ -15,59 +17,33 @@ function parcours() {
   return ids;
 }
 
-test('l’histoire commence au prologue 2026 de la Nuit de l’Info', () => {
-  assert.equal(START_SCENE, 'prologue-2026');
+test('l’histoire commence en S01, au bâtiment G de la Nuit de l’Info', () => {
+  assert.equal(START_SCENE, 's01-batiment-g');
 });
 
-test('le parcours suit l’ordre du PDF, avec la partie 2014 → 2006 entre 2018 et 2038', () => {
-  assert.deepEqual(parcours().map((id) => byId.get(id).year),
-    [2026, 2046, 2042, 2018, 2014, 2034, 2012, 2006, 2038, 2046, 2026]);
+test('le parcours suit le scénario v3 dans l’ordre, de S01 à S18, avec 2042 et 2018 entre S10 et S11', () => {
+  const ids = V3_SCENES.map((s) => s.id);
+  const i = ids.indexOf('s10-connor') + 1;
+  assert.deepEqual(parcours(), [...ids.slice(0, i), ...SCENES_ENVIRONNEMENT.map((s) => s.id), ...ids.slice(i)]);
 });
 
-test('le parcours va jusqu’à l’épilogue, qui termine le jeu', () => {
-  const ids = parcours();
-  assert.equal(ids.at(-1), 'epilogue-2026');
-  assert.equal(byId.get('epilogue-2026').exit, undefined);
+test('S18 termine le jeu', () => {
+  assert.equal(byId.get('s18-revelation').exit, undefined);
+});
+
+test('la roue ne sert que pour changer d’année, sinon on continue', () => {
+  for (const s of SCENES) {
+    if (!s.exit || !s.id.startsWith('s')) continue;
+    const to = byId.get(s.exit.to);
+    const label = to.year === s.year ? 'Continuer ▸' : `Tourner la roue → ${to.year}`;
+    assert.equal(s.exit.label, label, s.id);
+  }
 });
 
 test('chaque sortie pointe vers une scène existante', () => {
   for (const s of SCENES) if (s.exit) assert.ok(byId.has(s.exit.to), `${s.id} → ${s.exit.to}`);
 });
 
-test('les textes de la partie 2014 → 2006 sont repris tels quels', () => {
-  for (const original of partie.SCENES) {
-    const s = byId.get(original.id);
-    assert.deepEqual(s.steps.slice(0, original.steps.length), original.steps, original.id);
-    assert.equal(s.title, original.title);
-    assert.deepEqual(s.crowd, original.crowd);
-  }
-});
-
-test('seule la sortie de 2006 change : elle mène à l’acte VII 2038', () => {
-  for (const original of partie.SCENES) {
-    if (original.id === 'kyoto-2006') continue;
-    assert.deepEqual(byId.get(original.id).exit, original.exit, original.id);
-  }
-  assert.equal(byId.get('kyoto-2006').exit.to, 'acte7-2038');
-});
-
-test('le choix 3 de la bible (progrès médical) est ajouté à la fin de la scène 2034', () => {
-  const s = byId.get('hopital-2034');
-  const original = partie.SCENES.find((x) => x.id === 'hopital-2034');
-  assert.equal(s.steps.length, original.steps.length + 1);
-  const choix = s.steps.at(-1);
-  assert.equal(choix.who, 'choice');
-  assert.equal(choix.text, 'Comment réagir au progrès médical ?');
-  assert.deepEqual(choix.options.map((o) => o.effects), [
-    { set: { visionProgres: 'liberte' } },
-    { set: { visionProgres: 'equilibre' } },
-    { set: { visionProgres: 'prudence' } },
-  ]);
-});
-
-test('les autres scènes de la partie 2014 → 2006 n’ont aucune réplique en plus', () => {
-  for (const original of partie.SCENES) {
-    if (original.id === 'hopital-2034') continue;
-    assert.equal(byId.get(original.id).steps.length, original.steps.length, original.id);
-  }
+test('la partie 2014 → 2042 de Jessy reste disponible telle quelle (?scene=…)', () => {
+  for (const original of partie.SCENES) assert.deepEqual(byId.get(original.id), original, original.id);
 });

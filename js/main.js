@@ -10,6 +10,7 @@ import { createGameState } from './game-state.js';
 import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
 import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
 import { vueNuitSVG } from './rendre-la-nuit-svg.js';
+import { createCarnetUI } from './carnet-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -27,6 +28,7 @@ const el = {
 const startId = startSceneFrom(location.search, SCENES, START_SCENE);
 const game = createGameState({ startScene: startId });
 const engine = createStoryEngine(SCENES, startId, { game });
+const carnet = createCarnetUI(game);
 let typer = null;
 let busy = false;
 let pendingTravel = null;
@@ -186,6 +188,7 @@ function updateControls() {
   document.body.dataset.confianceMina = v.confianceMina;
   document.body.dataset.visionProgres = v.visionProgres;
   document.body.dataset.equilibreNuit = v.equilibreNuit;
+  carnet.refresh();
 }
 
 function choose(key) {
@@ -204,16 +207,20 @@ function goBack() {
   el.next.hidden = false;
   el.next.disabled = false;
   el.next.textContent = 'Continuer ▸';
-  if (r.sceneChanged) {
-    const scene = engine.scene();
-    renderScene(scene);
-    setRotation(computeTargetRotation(0, indexOfYear(scene.year), WHEEL_YEARS.length, { turns: 0 }), false);
-  }
+  if (r.sceneChanged) enterSceneDirectly();
   logLine('sep', '◂ retour');
   renderStep(r.step);
 }
 
+/* Nouveau lieu sans passer par la roue (même année, ou retour en arrière). */
+function enterSceneDirectly() {
+  const scene = engine.scene();
+  renderScene(scene);
+  setRotation(computeTargetRotation(0, indexOfYear(scene.year), WHEEL_YEARS.length, { turns: 0 }), false);
+}
+
 function handle(r) {
+  if (r.sceneChanged) enterSceneDirectly();
   if (r.type === 'step' || r.type === 'choice') renderStep(r.step);
   else if (r.type === 'travel') offerTravel(r);
   else if (r.type === 'end') { el.next.disabled = true; el.next.textContent = 'À suivre…'; updateControls(); }
@@ -313,7 +320,7 @@ function pressEffect(btn) {
 }
 
 /* ---------- Mini-jeu « Rendre la nuit » (2042) ---------- */
-// Remplace le choix A/B/C de la bible : « Valider » écrit equilibreNuit (0 à 4,
+// Remplace un choix d'éclairage A/B/C : « Valider » écrit equilibreNuit (0 à 4,
 // un point par indicateur au-dessus de son seuil). « Passer » ne change rien.
 const mg = {
   root: $('minigame'), form: $('mg-form'), view: $('mg-view'), gauges: $('mg-gauges'),
@@ -381,6 +388,7 @@ el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
   if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
+  if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace
   if (engine.awaitingChoice() && /^[1-9]$/.test(e.key)) {
     el.choices.querySelectorAll('button')[Number(e.key) - 1]?.click();

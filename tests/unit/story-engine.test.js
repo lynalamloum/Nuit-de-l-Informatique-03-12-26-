@@ -179,21 +179,48 @@ test('back() pendant l’attente du voyage annule le voyage', () => {
   assert.equal(r.step.text, 'Bonjour');
 });
 
-test('réplique avec effets (ex. archive) : appliqués en arrivant dessus, annulés par le retour', () => {
-  const game = createGameState({ startScene: 'a' });
-  const scenes = [
-    { id: 'a', year: 2042, steps: [
-      { who: 'delbo', text: 'avant' },
-      { who: 'valchat', text: 'Archive débloquée', effects: { unlock: ['P01'] } },
-    ], exit: { to: 'b', label: 'go' } },
-    { id: 'b', year: 2018, steps: [{ who: 'narration', text: 'Archive ajoutée', effects: { unlock: ['A05'] } }] },
-  ];
-  const e = createStoryEngine(scenes, 'a', { game });
-  assert.deepEqual(game.get('archives'), []);
+// --- Scénario v3 : conditions sur variables, effets de réplique, scènes de la même année ---
+
+const v3 = [
+  {
+    id: 's1', year: 2046,
+    steps: [
+      { who: 'delbo', text: 'Début' },
+      { who: 'delbo', text: 'Archive !', effects: { unlock: ['A01'] } },
+      { who: 'delbo', text: 'Humain', only: { variable: 'position_societe', value: 'humain' } },
+      { who: 'delbo', text: 'Outil', only: { variable: 'position_societe', value: 'outil' } },
+    ],
+    exit: { to: 's2', label: 'Suite' },
+  },
+  { id: 's2', year: 2046, steps: [{ who: 'narration', text: 'Même année' }], exit: { to: 's3', label: 'Roue' } },
+  { id: 's3', year: 2014, steps: [{ who: 'narration', text: 'Oslo' }] },
+];
+
+test('une réplique peut dépendre d’une variable de la partie', () => {
+  const game = createGameState();
+  game.setVariable('position_societe', 'outil');
+  const e = createStoryEngine(v3, 's1', { game });
   e.next();
-  assert.deepEqual(game.get('archives'), ['P01']);
+  assert.equal(e.next().step.text, 'Outil');
+});
+
+test('les effets d’une réplique s’appliquent quand elle s’affiche, et s’annulent avec Retour', () => {
+  const game = createGameState();
+  const e = createStoryEngine(v3, 's1', { game });
+  e.next();
+  assert.deepEqual(game.get('archives'), ['A01']);
   e.back();
-  assert.deepEqual(game.get('archives'), [], 'le retour annule le déblocage');
-  e.next(); e.next(); e.travel();
-  assert.deepEqual(game.get('archives'), ['P01', 'A05'], 'aussi sur la première réplique après un voyage');
+  assert.deepEqual(game.get('archives'), []);
+});
+
+test('scène suivante de la même année : on y passe sans tourner la roue', () => {
+  const game = createGameState();
+  const e = createStoryEngine(v3, 's1', { game });
+  e.next(); // Archive
+  const r = e.next(); // plus de réplique visible → s2 directement
+  assert.equal(r.type, 'step');
+  assert.equal(r.sceneChanged, true);
+  assert.equal(e.scene().id, 's2');
+  assert.equal(game.currentScene(), 's2');
+  assert.equal(e.next().type, 'travel', 'changer d’année demande toujours la roue');
 });

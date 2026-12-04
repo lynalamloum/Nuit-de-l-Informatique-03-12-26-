@@ -319,3 +319,80 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .mg-hint { min-height: 2.6em; margin: 10px 0 4px; font: 700 15px var(--font-bd); }
 .mg-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 .btn--ghost { background: transparent; color: #e8ecff; box-shadow: none; border: 2px solid #5b6894; }
+/* ===== Carnet de découverte : bouton, badge, notifications ===== */
+.carnet-btn {
+  margin-left: auto; position: relative; cursor: pointer;
+  font: 700 clamp(12px, 1.5vw, 15px)/1 var(--font-bd);
+  background: #fffbe6; color: var(--ink);
+  padding: 6px 12px; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 3px 3px 0 #000;
+}
+.carnet-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.carnet-badge {
+  position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; padding: 0 6px;
+  display: grid; place-items: center; border-radius: 11px;
+  background: #e63946; color: #fff; font: 800 12px/1 var(--font-ui); border: 2px solid var(--ink);
+  animation: bump 600ms ease;
+}
+.toasts {
+  position: absolute; top: 56px; right: 12px; z-index: 8; width: min(380px, calc(100% - 24px));
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.toast {
+  pointer-events: auto; cursor: pointer;
+  font: 600 13px/1.4 var(--font-ui); color: var(--ink);
+  background: #fffbe6; border: 2px solid var(--ink); border-left: 8px solid var(--accent);
+  padding: 8px 10px; box-shadow: 3px 3px 0 #000; animation: toast-in 300ms ease;
+}
+.toast--anterieure { border-left-color: var(--valchat); }
+.toast--lue { border-left-color: #6fa784; }
+@keyframes toast-in { from { transform: translateY(-8px); opacity: 0; } }
+
+/* ===== Carnet : panneau ===== */
+.carnet {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px;
+  background: rgba(0,0,0,.7); animation: fade-in 250ms ease;
+}
+.carnet-book {
+  width: min(1000px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column;
+  background: #fbf6e4; color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 #000;
+  font-family: var(--font-ui);
+}
+.carnet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 2px dashed #b9ac83; }
+.carnet-head h2 { margin: 0; font: 800 22px var(--font-bd); }
+.carnet-head .btn--back { margin: 0; }
+.carnet-body { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; min-height: 0; overflow: hidden; }
+.carnet-index, .carnet-page { overflow-y: auto; padding: 12px 16px; }
+.carnet-index { border-right: 2px dashed #b9ac83; }
+.carnet-index h3 { margin: 12px 0 6px; font: 800 14px var(--font-term); color: #6b5a1e; text-transform: uppercase; letter-spacing: .05em; }
+.frise { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 3px solid #d8c88f; display: flex; flex-direction: column; gap: 6px; }
+.page {
+  display: block; width: 100%; text-align: left; font: 500 14px/1.3 var(--font-ui); color: var(--ink);
+  background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 6px 8px; cursor: pointer;
+}
+.page b { font-family: var(--font-term); margin-right: 4px; }
+.page i { float: right; font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #eee; }
+.page--nouvelle i { background: var(--accent); }
+.page--lue { background: #f1ead0; }
+.page--inconnue { color: #8a8270; border-style: dashed; background: transparent; cursor: default; }
+.page:focus-visible { outline: 3px solid var(--valchat); outline-offset: 1px; }
+.vide { color: #8a8270; font-size: 13px; margin: 2px 0; }
+.musee { display: grid; gap: 6px; }
+.salle { border: 2px solid #d8c88f; border-radius: 6px; padding: 6px 8px; background: #fff; }
+.salle h4 { margin: 0 0 2px; font-size: 13px; }
+.salle ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.carnet-page { font-size: 15px; line-height: 1.55; }
+.carnet-page h3 { margin: 4px 0 10px; font: 800 20px/1.25 var(--font-bd); }
+.carnet-page h4 { margin: 14px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #6b5a1e; }
+.carnet-page p { margin: 0 0 8px; }
+.page-date { font: 700 13px var(--font-term); color: #6b5a1e; }
+.page-salle { font-style: italic; color: #6b5a1e; }
+.carnet-hint { color: #8a8270; }
+
+@media (max-width: 700px) {
+  .carnet { padding: 0; }
+  .carnet-book { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+  .carnet-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow-y: auto; }
+  .carnet-index { border-right: 0; border-bottom: 2px dashed #b9ac83; overflow: visible; }
+  .carnet-page { overflow: visible; }
+  .toasts { top: 48px; }
+}

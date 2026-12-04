@@ -10,7 +10,7 @@ import {
 } from '../../js/wheel.js';
 
 test('la roue contient les années du jeu, dans l’ordre chronologique', () => {
-  assert.deepEqual(WHEEL_YEARS, [2006, 2012, 2014, 2018, 2026, 2034, 2038, 2042, 2046]);
+  assert.deepEqual(WHEEL_YEARS, [2006, 2012, 2014, 2018, 2022, 2023, 2025, 2026, 2034, 2038, 2042, 2046]);
 });
 
 test('segmentAngle découpe 360° en parts égales', () => {
@@ -19,7 +19,7 @@ test('segmentAngle découpe 360° en parts égales', () => {
 });
 
 test('indexOfYear retrouve une année, et lève une erreur si elle est absente', () => {
-  assert.equal(indexOfYear(2034), 5);
+  assert.equal(indexOfYear(2034), 8);
   assert.equal(indexOfYear(2006), 0);
   assert.throws(() => indexOfYear(1999), /1999/);
 });

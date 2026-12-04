@@ -1,30 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARCHIVES_ENVIRONNEMENT, archiveEnvironnement } from '../../js/archives-environnement.js';
+import { PAGES_ENVIRONNEMENT } from '../../js/archives-environnement.js';
+import { PAGES, SALLES, museum, projections } from '../../js/carnet.js';
 
-const NATURES = ['fait', 'recherche', 'projection', 'fiction'];
+const page = (id) => PAGES_ENVIRONNEMENT.find((p) => p.id === id);
 
-test('archives Environnement : A05 (fait 2018) et P01 (projection 2042), modèle du document de conception', () => {
-  assert.deepEqual(ARCHIVES_ENVIRONNEMENT.map((a) => a.id), ['A05', 'P01']);
-  for (const a of ARCHIVES_ENVIRONNEMENT) {
-    for (const champ of ['id', 'date', 'titre', 'theme', 'resume', 'details', 'nature', 'statut', 'salle']) {
-      assert.ok(a[champ] !== undefined && a[champ] !== '', `${a.id}.${champ}`);
-    }
-    assert.ok(NATURES.includes(a.nature), a.nature);
-    assert.ok(Array.isArray(a.sources));
-    assert.ok(Object.isFrozen(a));
-  }
-  assert.equal(archiveEnvironnement('A05').nature, 'fait');
-  assert.equal(archiveEnvironnement('P01').nature, 'projection');
-  assert.equal(archiveEnvironnement('X99'), undefined);
+test('pages Environnement : A05 et P01, au format du carnet', () => {
+  assert.deepEqual(PAGES_ENVIRONNEMENT.map((p) => p.id), ['A05', 'P01']);
+  const champs = Object.keys(PAGES.find((p) => p.id === 'A01')).filter((k) => !['pourquoi', 'nuance'].includes(k));
+  for (const p of PAGES_ENVIRONNEMENT) for (const c of champs) assert.ok(c in p, `${p.id}.${c}`);
+  for (const p of PAGES_ENVIRONNEMENT) assert.ok(PAGES.includes(p), `${p.id} dans le carnet`);
 });
 
-test('archives Environnement : un fait historique cite au moins une source avec un lien', () => {
-  const a05 = archiveEnvironnement('A05');
-  assert.ok(a05.sources.length >= 1);
-  for (const s of a05.sources) assert.match(s.url, /^https:\/\//);
+test('A05 : fait historique daté, exposé dans la salle Environnement, sources avec lien', () => {
+  const a = page('A05');
+  assert.equal(a.nature, 'Fait historique');
+  assert.equal(a.date, '2018-08-13');
+  assert.ok(SALLES.includes(a.salle));
+  assert.deepEqual(museum(['A05']).find((s) => s.nom === 'Environnement').archives, ['A05']);
+  for (const s of a.sources) assert.match(s, /https:\/\//);
 });
 
-test('archives Environnement : la projection 2042 est signalée comme fiction pédagogique', () => {
-  assert.match(archiveEnvironnement('P01').details, /fictif|projection/i);
+test('P01 : projection, jamais exposée comme archive historique', () => {
+  const p = page('P01');
+  assert.equal(p.nature, 'Projection fictionnelle');
+  assert.equal(p.salle, null);
+  assert.match(p.resume, /pédagogiques simulés/);
+  assert.deepEqual(projections(['P01'], []).map((x) => x.id), ['P01']);
 });
