@@ -31,6 +31,9 @@ const OPERATORS = {
   '<=': (a, b) => a <= b,
 };
 
+/** Clé de la sauvegarde dans le stockage local. Aucune donnée secrète n'y est mise. */
+export const SAVE_KEY = 'lyna2046-sauvegarde';
+
 const clamp = (n, [min, max]) => Math.min(max, Math.max(min, n));
 const copyVars = (v) => ({ ...v, archives: [...v.archives] });
 
@@ -57,7 +60,10 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
         if (!VISIONS.includes(value)) throw new Error(`visionProgres invalide : ${value}`);
         vars.visionProgres = value;
       } else {
-        vars[name] = clamp(Number(value), NUMBER_RANGES[name]);
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          throw new Error(`${name} doit être un nombre : ${value}`);
+        }
+        vars[name] = clamp(Math.round(value), NUMBER_RANGES[name]);
       }
       return vars[name];
     },
@@ -105,6 +111,63 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
       for (const [name, delta] of Object.entries(add)) game.addVariable(name, delta);
       for (const id of unlock) game.unlockArchive(id);
     },
+
+    /** Enregistre la partie dans `storage` (ex. localStorage). Renvoie false si impossible. */
+    save(storage) {
+      try {
+        storage.setItem(SAVE_KEY, JSON.stringify({ currentScene: scene, variables: vars }));
+        return true;
+      } catch {
+        return false;
+      }
+    },
   };
   return game;
+}
+
+/** Recharge la partie sauvegardée, ou démarre une nouvelle partie si rien d'utilisable. */
+export function loadGameState(storage, options = {}) {
+  const game = createGameState(options);
+  let saved;
+  try {
+    saved = JSON.parse(storage.getItem(SAVE_KEY));
+  } catch {
+    return game;
+  }
+  if (!saved || typeof saved !== 'object') return game;
+
+  if (typeof saved.currentScene === 'string' && saved.currentScene) game.nextScene(saved.currentScene);
+  const v = saved.variables && typeof saved.variables === 'object' ? saved.variables : {};
+  const tryIt = (fn) => {
+    try {
+      fn();
+    } catch {
+      // valeur invalide : on garde la valeur de départ
+    }
+  };
+  for (const name of Object.keys(INITIAL_VARIABLES)) {
+    if (!(name in v)) continue;
+    if (name === 'archives') {
+      if (Array.isArray(v.archives)) v.archives.forEach((id) => tryIt(() => game.unlockArchive(id)));
+    } else {
+      tryIt(() => game.setVariable(name, v[name]));
+    }
+  }
+  return game;
+}
+
+export function hasSave(storage) {
+  try {
+    return storage.getItem(SAVE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSave(storage) {
+  try {
+    storage.removeItem(SAVE_KEY);
+  } catch {
+    // stockage indisponible : rien à effacer
+  }
 }
