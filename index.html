@@ -74,7 +74,7 @@
     </div>
   </div>
 
-  <!-- ===== Mini-jeu : la course de Delbo (S10, selon les choix face à Connor) ===== -->
+  <!-- ===== Mini-jeux : course (Delbo, S10), vol (Valentin, S18), serpent (Margaret, S06) ===== -->
   <div id="runner" class="runner" role="dialog" aria-modal="true" aria-labelledby="runner-titre" data-phase="ready" hidden>
     <div class="runner-box">
       <p id="runner-titre" class="runner-titre"></p>
@@ -83,7 +83,13 @@
         <span>Objectif <b id="runner-goal">500</b></span>
         <span>Record <b id="runner-best">0</b></span>
       </div>
-      <canvas id="runner-canvas" class="runner-canvas" width="640" height="200" aria-label="Course : Delbo saute par-dessus les obstacles"></canvas>
+      <canvas id="runner-canvas" class="runner-canvas" width="640" height="200" aria-label="Mini-jeu"></canvas>
+      <div id="runner-pad" class="runner-pad" role="group" aria-label="Directions" hidden>
+        <button type="button" class="btn" data-dir="up" aria-label="Haut">▲</button>
+        <button type="button" class="btn" data-dir="left" aria-label="Gauche">◀</button>
+        <button type="button" class="btn" data-dir="down" aria-label="Bas">▼</button>
+        <button type="button" class="btn" data-dir="right" aria-label="Droite">▶</button>
+      </div>
       <p id="runner-msg" class="runner-msg" aria-live="polite"></p>
       <div class="runner-actions">
         <button id="runner-skip" class="btn btn--back" type="button" hidden>Passer la course</button>

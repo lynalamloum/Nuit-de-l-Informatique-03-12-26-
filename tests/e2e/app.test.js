@@ -57,7 +57,7 @@ async function nextUntil(page, sel, n = 12) {
   return target.isVisible();
 }
 
-// Course de Delbo (ouverte avec ?objectif=15) : on démarre et on attend la victoire.
+// Mini-jeu ouvert avec ?objectif=0 (ou un petit objectif) : on démarre et on attend la victoire.
 async function winRace(page) {
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'won', null, { timeout: 8000 });
@@ -205,7 +205,7 @@ test('sans ?scene, le jeu commence en S01 : Delbot et Valentin au bâtiment G', 
 });
 
 test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écrit. »', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?objectif=15');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?objectif=0');
   for (const year of [2046, 2014, 2046, 2025, 2023, 2022, 2046, 2026]) {
     assert.ok(await nextUntil(page, '#travel', 200), `voyage vers ${year} proposé`);
     await page.click('#travel');
@@ -214,9 +214,11 @@ test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écr
     assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(year));
   }
   for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) {
-    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    if (await page.locator('#runner').isVisible()) await winRace(page);
+    else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
     else await page.click('#next');
   }
+  await page.locator('#terminal').getByText('Vol réussi', { exact: false }).first().waitFor();
   await page.locator('#terminal').getByText('Le futur n\'est pas écrit.', { exact: false }).first().waitFor();
   // option A au premier choix → conclusion « humain » de Delbot
   await page.locator('#terminal').getByText('Retrouvailles et révélation', { exact: false }).first().waitFor();
@@ -383,4 +385,63 @@ test('téléphone : toucher l’écran de la course démarre et fait sauter', as
   await page.tap('#runner-canvas');
   await page.waitForFunction(() => Number(document.querySelector('#runner').dataset.jumpY) > 0, null, { timeout: 2000 });
   await ctx.close();
+});
+
+// ---------- Serpent de Margaret (S06) et vol de Valentin (S18) ----------
+
+async function openGame(page) {
+  for (let i = 0; i < 30 && !(await page.locator('#runner').isVisible()); i++) await page.click('#next');
+  assert.ok(await page.locator('#runner').isVisible(), 'le mini-jeu s’ouvre');
+}
+
+test('S06 : le serpent de Margaret avance tout seul après une flèche, et s’arrête au bord', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s06-margaret');
+  await openGame(page);
+  assert.equal(await page.locator('#runner').getAttribute('data-game'), 'serpent');
+  await page.locator('#runner').getByText('Aide Margaret à réparer la borne', { exact: false }).waitFor();
+  assert.equal(await page.locator('#runner-canvas').getAttribute('width'), '480');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
+  await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'over', null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('S06 : objectif atteint, la borne redémarre et l’histoire reprend', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s06-margaret&objectif=0');
+  await openGame(page);
+  await winRace(page);
+  await page.locator('#terminal').getByText('Réparation réussie', { exact: false }).first().waitFor();
+  assert.ok(await nextUntil(page, '#terminal >> text=Dépôt mémoriel', 3));
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('téléphone : flèches à l’écran pour le serpent', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(`${base}?scene=s06-margaret`);
+  await openGame(page);
+  assert.ok(await page.locator('#runner-pad').isVisible(), 'les flèches sont visibles');
+  await page.tap('#runner-pad [data-dir="down"]');
+  assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
+  const pad = await box(page, '#runner-pad');
+  assert.ok(pad.y + pad.height <= 844, 'les flèches tiennent dans l’écran');
+  await ctx.close();
+});
+
+test('S18 : le vol de Valentin ; sans coup d’aile il tombe, puis on gagne et l’histoire reprend', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s18-revelation');
+  assert.equal(await page.locator('#runner').isVisible(), true, 'le vol ouvre la scène');
+  assert.equal(await page.locator('#runner').getAttribute('data-game'), 'vol');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'over', null, { timeout: 5000 });
+  await ctx.close();
+
+  const won = await open({ width: 1280, height: 720 }, '?scene=s18-revelation&objectif=0');
+  await winRace(won.page);
+  await won.page.locator('#terminal').getByText('Vol réussi', { exact: false }).first().waitFor();
+  await won.page.locator('#terminal').getByText('Flash blanc', { exact: false }).first().waitFor();
+  assert.deepEqual(won.errors, []);
+  await won.ctx.close();
 });
