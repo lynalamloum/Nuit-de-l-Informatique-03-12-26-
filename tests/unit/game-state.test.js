@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createGameState } from '../../js/game-state.js';
+
+// --- État initial (bible §9 « Variables minimales ») ---
+
+test('état initial : variables de la bible à leur valeur de départ', () => {
+  const g = createGameState();
+  assert.deepEqual(g.variables(), {
+    confianceConnor: 0,
+    confianceMina: 0,
+    visionProgres: 'equilibre',
+    archives: [],
+    equilibreNuit: 0,
+    preuvesValentin: 0,
+  });
+  assert.equal(g.currentScene(), 'prologue_2026');
+});
+
+test('on peut choisir la scène de départ', () => {
+  assert.equal(createGameState({ startScene: 'intro-2014' }).currentScene(), 'intro-2014');
+});
+
+// --- setVariable(name, value) ---
+
+test('setVariable change une variable', () => {
+  const g = createGameState();
+  g.setVariable('confianceConnor', 2);
+  assert.equal(g.get('confianceConnor'), 2);
+});
+
+test('setVariable garde les nombres dans leurs bornes (§5)', () => {
+  const g = createGameState();
+  g.setVariable('confianceConnor', 9);
+  g.setVariable('confianceMina', 5);
+  g.setVariable('equilibreNuit', 7);
+  g.setVariable('preuvesValentin', -2);
+  assert.equal(g.get('confianceConnor'), 3);
+  assert.equal(g.get('confianceMina'), 2);
+  assert.equal(g.get('equilibreNuit'), 4);
+  assert.equal(g.get('preuvesValentin'), 0);
+});
+
+test('visionProgres n’accepte que prudence / equilibre / liberte', () => {
+  const g = createGameState();
+  g.setVariable('visionProgres', 'liberte');
+  assert.equal(g.get('visionProgres'), 'liberte');
+  assert.throws(() => g.setVariable('visionProgres', 'chaos'), /visionProgres/);
+});
+
+test('setVariable refuse une variable inconnue (faute de frappe)', () => {
+  const g = createGameState();
+  assert.throws(() => g.setVariable('confianceConor', 1), /inconnue/i);
+});
+
+test('archives ne se modifie pas avec setVariable (utiliser unlockArchive)', () => {
+  const g = createGameState();
+  assert.throws(() => g.setVariable('archives', ['x']), /unlockArchive/);
+});
+
+test('addVariable ajoute (ou retire) des points, toujours dans les bornes', () => {
+  const g = createGameState();
+  g.addVariable('confianceConnor', 1);
+  g.addVariable('confianceConnor', 1);
+  assert.equal(g.get('confianceConnor'), 2);
+  g.addVariable('confianceMina', -1);
+  assert.equal(g.get('confianceMina'), 0);
+});
+
+test('variables() renvoie une copie : la modifier ne change pas le jeu', () => {
+  const g = createGameState();
+  const v = g.variables();
+  v.confianceConnor = 3;
+  v.archives.push('triche');
+  assert.equal(g.get('confianceConnor'), 0);
+  assert.deepEqual(g.get('archives'), []);
+});
