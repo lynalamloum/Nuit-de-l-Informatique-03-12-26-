@@ -7,7 +7,7 @@ import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
 import { createGameState } from './game-state.js';
-import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
+import { poseFor, idlePose, spriteFor, decorImages, decorFocus } from './staging.js';
 import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
 import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createCarnetUI } from './carnet-ui.js';
@@ -78,32 +78,54 @@ function renderScene(scene) {
   el.year.textContent = scene.year;
   restartAnim(el.year, 'bump');
   el.title.textContent = scene.title;
-  showDecor(scene);
+  decorKey = null;
+  showDecor(scene, scene.steps?.[0]);
   el.crowd.innerHTML = (scene.crowd ?? []).map((c, i) => {
-    const dir = spriteDir(c.id);
-    const look = dir ? `<img class="sprite" alt="${c.name}" src="${dir}/${idlePose(c.id, tick)}.png">` : figurantSVG(i);
-    return `<div class="figurant${dir ? ' figurant--sprite' : ''}" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${look}</div>`;
+    const src = spriteFor(c.id, idlePose(c.id, tick));
+    const look = src ? `<img class="sprite" alt="${c.name}" src="${src}">` : figurantSVG(i);
+    return `<div class="figurant${src ? ' figurant--sprite' : ''}" data-crowd="${c.id}" data-name="${c.name}" style="left:${c.x}%">${look}</div>`;
   }).join('');
   restartAnim(el.scene, 'is-entering');
   logLine('sep', `── ${scene.year} · ${scene.title} ──`);
   setPose('default');
 }
 
-/* ---------- Décor : photos qui défilent toutes seules (2026), sinon décor dessiné ---------- */
+/* ---------- Décor : plusieurs images qui défilent (fondu + lent zoom), sinon décor dessiné ---------- */
+// « Décor : … » dans le script met une image en avant à la bonne réplique ; le diaporama repart de là.
 let slideTimer = null;
-function showDecor(scene) {
+let decorKey = null;
+let decorShown = null;
+let lastFocus = null; // l'image demandée par la réplique précédente
+function showSlide(i) {
+  const imgs = el.decor.querySelectorAll('.photo');
+  imgs.forEach((img, k) => img.classList.toggle('is-shown', k === i));
+  decorShown = i;
+  el.decor.dataset.decor = imgs[i].getAttribute('src'); // tests e2e
+}
+function startSlides() {
   clearInterval(slideTimer);
-  const photos = decorImages(scene);
-  if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); return; }
-  el.decor.innerHTML = photos.map((src, i) =>
-    `<img class="photo${i === 0 ? ' is-shown' : ''}" src="${src}" alt="">`).join('');
-  let i = 0;
   slideTimer = setInterval(() => {
-    const imgs = el.decor.querySelectorAll('.photo');
-    imgs[i].classList.remove('is-shown');
-    i = (i + 1) % imgs.length;
-    imgs[i].classList.add('is-shown');
+    const n = el.decor.querySelectorAll('.photo').length;
+    if (n > 1) showSlide((decorShown + 1) % n);
   }, SLIDE_MS);
+}
+function showDecor(scene, step) {
+  const photos = decorImages(scene);
+  const key = `${scene.id}|${photos.join()}`;
+  if (key !== decorKey) {
+    decorKey = key;
+    lastFocus = null;
+    clearInterval(slideTimer);
+    if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); el.decor.dataset.decor = scene.theme; return; }
+    el.decor.innerHTML = photos.map((src) => `<img class="photo" src="${src}" alt="">`).join('');
+    showSlide(0);
+    startSlides();
+  }
+  const wanted = decorFocus(step);
+  if (wanted === lastFocus) return; // même « Décor : … » qu'avant : on laisse défiler
+  lastFocus = wanted;
+  const i = photos.indexOf(wanted);
+  if (i !== -1 && i !== decorShown) { showSlide(i); startSlides(); }
 }
 
 /* ---------- Poses « au repos » : les personnages bougent sans qu'on clique ---------- */
@@ -113,7 +135,7 @@ let tick = 0;
 setInterval(() => {
   tick += 1;
   el.crowd.querySelectorAll('.figurant--sprite:not(.is-speaking) .sprite').forEach((img) => {
-    img.src = `${spriteDir(img.parentElement.dataset.crowd)}/${idlePose(img.parentElement.dataset.crowd, tick)}.png`;
+    img.src = spriteFor(img.parentElement.dataset.crowd, idlePose(img.parentElement.dataset.crowd, tick));
   });
   if (!el.delbo.classList.contains('is-speaking')) setPose(idlePose('delbo', tick));
 }, IDLE_MS);
@@ -130,6 +152,7 @@ function clearSpeakers() {
 
 function renderStep(step) {
   clearSpeakers();
+  showDecor(engine.scene(), step);
   switch (step.who) {
     case 'delbo':
     case 'thought':
@@ -151,7 +174,7 @@ function renderStep(step) {
       fig.append(say);
       fitCrowdBubble(fig, say);
       const sprite = fig.querySelector('.sprite');
-      if (sprite) sprite.src = `${spriteDir(step.crowd)}/${poseFor(step)}.png`;
+      if (sprite) sprite.src = spriteFor(step.crowd, poseFor(step));
       restartAnim(fig, 'is-speaking');
       break;
     }
