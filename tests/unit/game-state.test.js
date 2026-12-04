@@ -143,3 +143,37 @@ test('condition refuse un opérateur inconnu ou une variable inconnue', () => {
   assert.throws(() => g.condition('confianceConnor', '=>', 1), /opérateur/i);
   assert.throws(() => g.condition('confiance', '>', 1), /inconnue/i);
 });
+
+// --- nextScene(id) ---
+
+test('nextScene change la scène courante', () => {
+  const g = createGameState();
+  g.nextScene('acte1_2046');
+  assert.equal(g.currentScene(), 'acte1_2046');
+});
+
+test('nextScene refuse un identifiant vide', () => {
+  assert.throws(() => createGameState().nextScene(''), /scène/i);
+});
+
+// --- applyEffects(effects) : les effets d’un choix (bible §9 « Choice : label, effects, nextLine ») ---
+
+test('applyEffects applique set, add et unlock en une fois', () => {
+  const g = createGameState();
+  g.applyEffects({
+    set: { visionProgres: 'liberte' },
+    add: { confianceConnor: 1, preuvesValentin: 1 },
+    unlock: ['malala-2014'],
+  });
+  assert.equal(g.get('visionProgres'), 'liberte');
+  assert.equal(g.get('confianceConnor'), 1);
+  assert.equal(g.get('preuvesValentin'), 1);
+  assert.deepEqual(g.get('archives'), ['malala-2014']);
+});
+
+test('applyEffects sans effet ne change rien', () => {
+  const g = createGameState();
+  g.applyEffects();
+  g.applyEffects({});
+  assert.deepEqual(g.variables(), createGameState().variables());
+});
