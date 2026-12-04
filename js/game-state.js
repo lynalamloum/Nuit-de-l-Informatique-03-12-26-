@@ -22,6 +22,15 @@ export const INITIAL_VARIABLES = {
   preuvesValentin: 0,
 };
 
+const OPERATORS = {
+  '==': (a, b) => a === b,
+  '!=': (a, b) => a !== b,
+  '>': (a, b) => a > b,
+  '>=': (a, b) => a >= b,
+  '<': (a, b) => a < b,
+  '<=': (a, b) => a <= b,
+};
+
 const clamp = (n, [min, max]) => Math.min(max, Math.max(min, n));
 const copyVars = (v) => ({ ...v, archives: [...v.archives] });
 
@@ -68,6 +77,20 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
     },
 
     hasArchive: (id) => vars.archives.includes(id),
+
+    /**
+     * Teste une variable. Ex. : condition('confianceConnor', '>=', 2).
+     * Pour archives : un nombre compare le nombre d'archives,
+     * et l'opérateur 'contient' teste une archive précise.
+     */
+    condition(name, operator, value) {
+      if (!(name in vars)) throw new Error(`Variable inconnue : ${name}`);
+      if (name === 'archives' && operator === 'contient') return vars.archives.includes(value);
+      const compare = OPERATORS[operator];
+      if (!compare) throw new Error(`Opérateur inconnu : ${operator}`);
+      const current = name === 'archives' ? vars.archives.length : vars[name];
+      return compare(current, value);
+    },
   };
   return game;
 }
