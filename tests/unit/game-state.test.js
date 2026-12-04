@@ -103,3 +103,43 @@ test('unlockArchive garde l’ordre de découverte', () => {
 test('unlockArchive refuse un identifiant vide', () => {
   assert.throws(() => createGameState().unlockArchive(''), /archive/i);
 });
+
+// --- condition(variable, operator, value) ---
+
+test('condition compare un nombre avec ==, !=, >, >=, <, <=', () => {
+  const g = createGameState();
+  g.setVariable('confianceConnor', 2);
+  assert.equal(g.condition('confianceConnor', '==', 2), true);
+  assert.equal(g.condition('confianceConnor', '!=', 2), false);
+  assert.equal(g.condition('confianceConnor', '>', 1), true);
+  assert.equal(g.condition('confianceConnor', '>=', 3), false);
+  assert.equal(g.condition('confianceConnor', '<', 3), true);
+  assert.equal(g.condition('confianceConnor', '<=', 1), false);
+});
+
+test('condition sur visionProgres (texte)', () => {
+  const g = createGameState();
+  g.setVariable('visionProgres', 'prudence');
+  assert.equal(g.condition('visionProgres', '==', 'prudence'), true);
+  assert.equal(g.condition('visionProgres', '!=', 'liberte'), true);
+});
+
+test('condition sur archives : un nombre compare le nombre d’archives (fins A et D)', () => {
+  const g = createGameState();
+  ['a', 'b', 'c', 'd'].forEach((id) => g.unlockArchive(id));
+  assert.equal(g.condition('archives', '>=', 4), true);
+  assert.equal(g.condition('archives', '<', 3), false);
+});
+
+test('condition sur archives : « contient » teste une archive précise', () => {
+  const g = createGameState();
+  g.unlockArchive('malala-2014');
+  assert.equal(g.condition('archives', 'contient', 'malala-2014'), true);
+  assert.equal(g.condition('archives', 'contient', 'iss-2006'), false);
+});
+
+test('condition refuse un opérateur inconnu ou une variable inconnue', () => {
+  const g = createGameState();
+  assert.throws(() => g.condition('confianceConnor', '=>', 1), /opérateur/i);
+  assert.throws(() => g.condition('confiance', '>', 1), /inconnue/i);
+});
