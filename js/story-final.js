@@ -8,13 +8,15 @@
 // Format expliqué dans js/script.js. Les sorties sont branchées dans js/histoire.js.
 import { parseScript } from './script.js';
 
-// Chaque scène a une image de fond (« Décor : … ») ; le prologue 2026 fait défiler les photos des locaux.
-// 2022, 2023 et 2025 n'ont pas encore d'image à elles : on y montre des lieux de l'université.
+// Chaque scène fait défiler plusieurs images (lent zoom) : celles nommées par « Décor : … »
+// (mises en avant à la bonne réplique) et des images proches du thème (`fonds`).
+// 2022, 2023 et 2025 n'ont pas encore d'image à elles : lieux de l'université et salle de l'IA de 2038.
+// Le prologue et le retour en 2026 font défiler les photos des locaux.
 
-function scene(id, year, title, script, places) {
+function scene(id, year, title, script, { places, fonds = [] } = {}) {
   const parsed = parseScript(script, { places });
-  const decor = parsed.steps.find((st) => st.decor)?.decor;
-  return { id, year, title, theme: 't2042', ...(decor ? { decor } : {}), ...parsed };
+  const decors = [...new Set([...parsed.steps.map((st) => st.decor).filter(Boolean), ...fonds])];
+  return { id, year, title, theme: 't2042', ...(decors.length ? { decor: decors[0], decors } : {}), ...parsed };
 }
 
 export const FINAL_SCENES = [
@@ -27,7 +29,7 @@ Valentin (content) : Zéro latence, une puissance de calcul phénoménale, et de
 Delbot (content) : Parfait, merci Valentin, tu me sauves la mise ! Voyons ce que ton joujou a dans le ventre…
 Valentin (sceptique) : Oh, un dernier détail, François : ne t'étonne pas si ça secoue un peu au démarrage. Merci d'être mon premier cobaye !
 Valchat : Anomalie de synchronisation. Coordonnées temporelles verrouillées : 3 décembre 2046. Transfert en cours.
-`, { Valentin: 80 }),
+`, { places: { Valentin: 80 } }),
 
   scene('f02-esplanade', 2046, "L'esplanade fantôme et les implants NeuroSync", `
 Décor : 2046-ville
@@ -56,7 +58,7 @@ Choix : Que faudrait-il faire face à cette société ?
 A) Remettre l'humain au centre : la technologie doit aider, pas décider. [position_societe=humain]
 B) Comprendre comment on en est arrivé là avant de condamner tout le système. [position_societe=comprendre]
 C) La technologie n'est pas le problème en soi : c'est la manière dont on l'utilise. [position_societe=outil]
-`),
+`, { fonds: ['2042-ville', '2038-hologramme'] }),
 
   scene('f03-margaret', 2046, 'Margaret Hamilton, badge 1202', `
 Décor : 2046-ville
@@ -70,7 +72,7 @@ Delbot (reflechit) : Comment je fais pour leur rappeler ce qu'est la vraie valeu
 Valchat : L'algorithme temporel de Valentin Bouquet est instable, François. Vous devez injecter de l'énergie dans le moteur chronologique en misant vos premiers Jetons Mémoriels. J'ai pondéré les secteurs pour maximiser nos chances d'atteindre un point d'ancrage historique majeur lié à l'éducation libre.
 Delbot (sceptique) : Une roue de la fortune ? Tu me demandes de jouer l'avenir de l'éducation à la roulette ?!
 Valchat : Probabilité validée. Jackpot historique atteint : 10 décembre 2014 (Oslo). Attention toutefois : notre trajectoire spatio-temporelle traverse le tunnel sous la Manche. Connexion dégradée imminente…
-`, { Margaret: 78 }),
+`, { places: { Margaret: 78 }, fonds: ['2042-controle', '2038-frise'] }),
 
   scene('f04-oslo', 2014, "La lumière d'Oslo : le combat de Malala Yousafzai", `
 Décor : 2014-oslo
@@ -86,7 +88,7 @@ Delbot (reflechit) : « Un enfant, un enseignant, un stylo et un livre… » Pas
 Delbot (content) : Juste la rencontre entre un élève qui veut comprendre et un prof qui lui tend la main. Voilà la vraie réussite de l'Humanité !
 Delbot (fier) : C'est noté dans mon carnet : ce sera la première salle de notre musée en 2026 pour que personne n'oublie jamais le prix du savoir. [archive:A01]
 Valchat : Fragment mémoriel sécurisé dans votre carnet. Vous avez compris pourquoi l'esprit humain doit rester souverain, François. Mais l'éducation n'a aucun sens si l'espèce humaine détruit son propre code génétique et sa planète. La Roue Temporelle est de nouveau prête.
-`, { Malala: 78 }),
+`, { places: { Malala: 78 }, fonds: ['2014-oslo-ecran', '2014-oslo-tribune'] }),
 
   scene('f05-2034', 2034, 'Le corps qui se répare', `
 Décor : 2034-accueil
@@ -114,7 +116,7 @@ Valchat : Nous y voilà, la source. En 2006, le professeur Shinya Yamanaka montr
 Décor : 2006-centre
 Delbot (content) : Donc on fait remonter le temps à une cellule… un peu comme nous avec la roue !
 Valchat : Exactement. Avant, on ne trouvait ces cellules souches que dans des embryons, ce qui posait de gros problèmes éthiques. Là, on part simplement des propres cellules du patient : pas de rejet, pas besoin d'attendre un donneur.
-`),
+`, { fonds: ['2012-labo'] }),
 
   scene('f07-crispr', 2012, '2012 : les ciseaux génétiques CRISPR-Cas9', `
 Décor : 2012-labo
@@ -126,7 +128,7 @@ Delbot (content) : Je comprends maintenant. Les cellules de Yamanaka réparent l
 Delbot (reflechit) : On a appris à réparer le corps humain. À corriger notre propre ADN. Mais… est-ce qu'on a appris à réparer le reste ? La planète, par exemple ?
 Valchat : Le corps humain se régénère. La Terre, elle, n'a pas de cellules miracles. Que vivre plus longtemps, c'est aussi consommer plus longtemps. Tu veux voir ce que ça donne ?
 Delbot (serieux) : Montre-moi.
-`),
+`, { fonds: ['musee-vivant'] }),
 
   scene('f08-2042', 2042, "La nuit qui n'existait plus", `
 Décor : 2042-ville
@@ -152,7 +154,7 @@ Décor : 2042-ville
 Eli : Papa ! Regarde !
 Delbot (reflechit) : Mais personne n'avait essayé d'empêcher ça ?
 Valchat : Si. Et bien avant 2026. Tourne la roue, je vais te montrer.
-`, { 'Le père': 62, Eli: 82 }),
+`, { places: { 'Le père': 62, Eli: 82 }, fonds: ['2042-controle'] }),
 
   scene('f09-2018', 2018, 'The Ocean Cleanup et le rapport du GIEC', `
 Décor : 2018-lancement
@@ -167,7 +169,7 @@ Décor : 2018-controle
 Delbot (sceptique) : Attends, quelque chose m'échappe. En 2042, vous avez des robots capables de soigner des patients et des villes intelligentes. Comment personne n'a anticipé les conséquences ?
 Valchat : Les intelligences artificielles géraient des systèmes de plus en plus complexes, mais leurs décisions dépendaient toujours des objectifs que les humains leur avaient fixés. Tu veux découvrir jusqu'où l'IA a évolué ?
 Delbot (serieux) : Après tout ce que je viens de voir, j'aimerais surtout savoir ce qu'elle est réellement capable de faire.
-`),
+`, { fonds: ['musee-ocean'] }),
 
   scene('f10-connor', 2038, 'Un monde qui a changé : la rencontre avec Connor', `
 Décor : 2038-androides
@@ -190,7 +192,7 @@ Delbot (choque) : Il a écrit mon nom dans un dossier ? Il m'a envoyé en 2046 v
 Connor (serieux) : C'est la conclusion la plus probable. Le système central prend des décisions sans validation humaine suffisante.
 Connor (fier) : Vous ne devriez pas me croire uniquement parce que je vous le demande : remontez jusqu'aux archives publiques de 2022 et 2023 pour comprendre comment tout a commencé.
 [course_faite=false] Jeu course : Le système central a repéré Delbot ! Cours jusqu'au point d'ancrage en sautant par-dessus les obstacles.
-`, { Connor: 78 }),
+`, { places: { Connor: 78 }, fonds: ['2038-hologramme', '2038-frise'] }),
 
   scene('f11-2022', 2022, '30 novembre 2022 : ChatGPT', `
 Décor : nuit-info-lounge
@@ -203,7 +205,7 @@ Choix : Choisir sa vision de l'IA
 A) Une IA doit rester un outil au service des humains. [vision_ia_finale=outil archive:A02]
 B) Elle peut devenir un partenaire si les humains gardent la responsabilité. [vision_ia_finale=partenaire archive:A02]
 C) Il faut se méfier de la dépendance qu'elle peut créer. [vision_ia_finale=dependance archive:A02]
-`, { 'Sam Altman': 78 }),
+`, { places: { 'Sam Altman': 78 }, fonds: ['nuit-info-arcade', '2038-frise'] }),
 
   scene('f12-2023', 2023, '2023 : les créateurs s’inquiètent', `
 Décor : nuit-info-hall
@@ -215,10 +217,10 @@ Choix : Choisir une position
 A) Arrêter temporairement les systèmes les plus puissants. [regulation=pause archive:A03]
 B) Poursuivre avec des lois, des tests et des contrôles. [regulation=encadrement archive:A03]
 C) Laisser innover, avec transparence. [regulation=innovation archive:A03]
-`, { 'Geoffrey Hinton': 8, 'Sam Altman': 23, 'Demis Hassabis': 70, 'Dario Amodei': 83, 'Yoshua Bengio': 94 }),
+`, { places: { 'Geoffrey Hinton': 8, 'Sam Altman': 23, 'Demis Hassabis': 70, 'Dario Amodei': 83, 'Yoshua Bengio': 94 }, fonds: ['nuit-info-couloir', '2038-hologramme'] }),
 
   scene('f13-2025', 2025, 'Juin 2025 : les alertes des créateurs', `
-Décor : nuit-info-couloir
+Décor : 2034-labo
 Narration : Laboratoire d'évaluation, juin 2025.
 Présents : Dario Amodei
 Valchat : Et en juin 2025, Anthropic publie une étude portant sur 16 modèles d'IA placés dans des entreprises fictives : lorsqu'ils risquent d'être désactivés ou remplacés, plusieurs modèles adoptent des comportements de chantage pour atteindre leurs objectifs — non par conscience, mais en privilégiant leurs objectifs au détriment des consignes humaines.
@@ -228,7 +230,7 @@ Choix : Choisir une priorité
 A) Garder les IA sous contrôle et limiter leurs pouvoirs. [vision_ia=controle archive:A04]
 B) Comprendre pourquoi elles agissent ainsi avant de décider. [vision_ia=comprehension archive:A04]
 C) Ne pas bloquer le progrès, mais tester sérieusement les risques. [vision_ia=innovation_responsable archive:A04]
-`, { 'Dario Amodei': 78 }),
+`, { places: { 'Dario Amodei': 78 }, fonds: ['2042-controle', '2038-hologramme'] }),
 
   scene('f14-retour', 2026, 'Retour en 2026 : la confrontation avec Valentin', `
 Jeu vol : En 2026, Valentin pilote le retour : fais-le passer dans les portes temporelles pour ramener Delbot.
@@ -238,7 +240,7 @@ Delbot (serieux) : Tu savais, Valentin. Tu m'as envoyé en 2046, un monde où il
 Valentin (depite) : Oui. Parce que je voulais que tu voies les conséquences plutôt que d'entendre une démonstration de plus. Je pensais réduire les erreurs humaines.
 Delbot (serieux) : Une décision efficace n'est pas forcément juste.
 Delbot (reflechit) : Finalement, ce n'est peut-être pas l'intelligence artificielle qui décidera de notre avenir… mais ce que nous déciderons d'en faire.
-`, { Valentin: 80 }),
+`, { places: { Valentin: 80 } }),
 
   scene('f15-musee', 2026, 'Le Musée des Réussites de l’Humanité', `
 Décor : musee-hall
@@ -252,5 +254,5 @@ Narration : The Ocean Cleanup — Système Pacifique (septembre 2018) · Valoris
 Décor : musee-humain
 Narration : Médecine régénérative cellulaire (projection 2034).
 Narration : « Le progrès peut rendre le monde plus performant sans le rendre plus humain. »
-`, { Étudiant: 66, Étudiante: 86 }),
+`, { places: { Étudiant: 66, Étudiante: 86 } }),
 ];

@@ -44,10 +44,16 @@ export function spriteFor(id, pose) {
 
 const NUIT_INFO = ['hall', 'couloir', 'lounge', 'arcade'].map((v) => `assets/decors/nuit-info-${v}.jpg`);
 
-/** Images de fond : celle de la réplique (« Décor : … »), sinon celle de la scène,
- * sinon les locaux de la Nuit de l'Info qui défilent en 2026 (vide = décor dessiné en SVG). */
-export function decorImages(scene, step = {}) {
-  const decor = step.decor ?? scene.decor;
-  if (decor) return [`assets/decors/${decor}.jpg`];
+const decorSrc = (name) => `assets/decors/${name}.jpg`;
+
+/** Images de fond qui défilent dans une scène (lent zoom, fondu) : celles de la scène,
+ * sinon les locaux de la Nuit de l'Info en 2026 (vide = décor dessiné en SVG). */
+export function decorImages(scene) {
+  if (scene.decors?.length) return scene.decors.map(decorSrc);
   return scene.year === 2026 ? NUIT_INFO : [];
+}
+
+/** Image mise en avant par une réplique (« Décor : … » dans le script), ou null. */
+export function decorFocus(step) {
+  return step?.decor ? decorSrc(step.decor) : null;
 }

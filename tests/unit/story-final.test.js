@@ -51,16 +51,19 @@ test('final : personnages à leur place (Connor seulement en 2038, Margaret en 2
   assert.deepEqual(names('f12-2023'), ['Geoffrey Hinton', 'Sam Altman', 'Demis Hassabis', 'Dario Amodei', 'Yoshua Bengio']);
 });
 
-test('final : chaque personnage a une image et chaque décor existe', () => {
+test('final : chaque personnage a une image', () => {
   for (const s of FINAL_SCENES) {
     for (const c of s.crowd) assert.ok(spriteFor(c.id, 'default'), `${s.id} : pas d'image pour ${c.name}`);
-    for (const st of [{}, ...s.steps]) {
-      for (const src of decorImages(s, st)) assert.ok(existsSync(src), `${s.id} : ${src} manquant`);
-    }
   }
-  const decorated = FINAL_SCENES.filter((s) => s.decor).map((s) => s.id);
-  assert.deepEqual(decorated, ['f02-esplanade', 'f03-margaret', 'f04-oslo', 'f05-2034', 'f06-kyoto', 'f07-crispr',
-    'f08-2042', 'f09-2018', 'f10-connor', 'f11-2022', 'f12-2023', 'f13-2025', 'f15-musee']);
+});
+
+test('final : pas de fond gris, chaque scène fait défiler au moins 2 images qui existent', () => {
+  for (const s of FINAL_SCENES) {
+    const imgs = decorImages(s);
+    assert.ok(imgs.length >= 2, `${s.id} : ${imgs.length} image(s)`);
+    for (const src of imgs) assert.ok(existsSync(src), `${s.id} : ${src} manquant`);
+    for (const st of s.steps) if (st.decor) assert.ok(imgs.includes(`assets/decors/${st.decor}.jpg`), `${s.id} : ${st.decor} hors du diaporama`);
+  }
 });
 
 test('final : choix gardés (société, Connor, 2022, 2023, 2025), sans réplique ajoutée', () => {

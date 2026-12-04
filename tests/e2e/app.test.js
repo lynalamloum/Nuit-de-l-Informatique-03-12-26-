@@ -495,7 +495,7 @@ test('voyage : l’écran tremble légèrement à chaque changement d’époque'
 
 test('Oslo : la salle du Nobel en fond et Malala avec son portrait', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f04-oslo');
-  assert.equal(await page.locator('#decor img').getAttribute('src'), 'assets/decors/2014-oslo.jpg');
+  assert.equal(await page.locator('#decor img.is-shown').getAttribute('src'), 'assets/decors/2014-oslo.jpg');
   assert.equal(await page.locator('[data-crowd="malala"] img').getAttribute('src'), 'assets/personnages/malala.png');
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -522,6 +522,25 @@ test('2042 : le mini-jeu « Rendre la nuit » s’ouvre, puis l’histoire repre
   await page.click('#mg-done');
   assert.ok(await nextUntil(page, '[data-crowd="eli"] .crowd-say', 4));
   assert.equal(await page.locator('[data-crowd="eli"] img').getAttribute('src'), 'assets/personnages/eli.png');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('pas de fond gris : chaque scène de l’histoire fait défiler plusieurs images', async () => {
+  const { FINAL_SCENES } = await import('../../js/story-final.js');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
+  for (const s of FINAL_SCENES) {
+    await page.goto(`${base}?scene=${s.id}`);
+    const n = await page.locator('#decor img.photo').count();
+    assert.ok(n >= 2, `${s.id} : ${n} image(s)`);
+    assert.equal(await page.locator('#decor svg').count(), 0, `${s.id} : décor dessiné`);
+    const loaded = await page.locator('#decor img.photo').evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))));
+    assert.ok(loaded.every(Boolean), `${s.id} : image introuvable`);
+  }
+  // le diaporama avance tout seul
+  await page.goto(`${base}?scene=f04-oslo`);
+  const first = await page.locator('#decor').getAttribute('data-decor');
+  await page.waitForFunction((src) => document.querySelector('#decor').dataset.decor !== src, first, { timeout: 12000 });
   assert.deepEqual(errors, []);
   await ctx.close();
 });

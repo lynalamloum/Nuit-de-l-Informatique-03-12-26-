@@ -7,7 +7,7 @@ import { decorFor, figurantSVG, wheelSVG } from './svg.js';
 import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
 import { createGameState } from './game-state.js';
-import { poseFor, idlePose, spriteFor, decorImages } from './staging.js';
+import { poseFor, idlePose, spriteFor, decorImages, decorFocus } from './staging.js';
 import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
 import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createCarnetUI } from './carnet-ui.js';
@@ -90,26 +90,42 @@ function renderScene(scene) {
   setPose('default');
 }
 
-/* ---------- Décor : image de la réplique, photos qui défilent (2026), sinon décor dessiné ---------- */
+/* ---------- Décor : plusieurs images qui défilent (fondu + lent zoom), sinon décor dessiné ---------- */
+// « Décor : … » dans le script met une image en avant à la bonne réplique ; le diaporama repart de là.
 let slideTimer = null;
 let decorKey = null;
-function showDecor(scene, step) {
-  const photos = decorImages(scene, step);
-  const key = photos.join() || scene.theme;
-  if (key === decorKey) return; // même décor : on ne recharge pas l'image
-  decorKey = key;
+let decorShown = null;
+let lastFocus = null; // l'image demandée par la réplique précédente
+function showSlide(i) {
+  const imgs = el.decor.querySelectorAll('.photo');
+  imgs.forEach((img, k) => img.classList.toggle('is-shown', k === i));
+  decorShown = i;
+  el.decor.dataset.decor = imgs[i].getAttribute('src'); // tests e2e
+}
+function startSlides() {
   clearInterval(slideTimer);
-  el.decor.dataset.decor = key; // tests e2e
-  if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); return; }
-  el.decor.innerHTML = photos.map((src, i) =>
-    `<img class="photo${i === 0 ? ' is-shown' : ''}" src="${src}" alt="">`).join('');
-  let i = 0;
   slideTimer = setInterval(() => {
-    const imgs = el.decor.querySelectorAll('.photo');
-    imgs[i].classList.remove('is-shown');
-    i = (i + 1) % imgs.length;
-    imgs[i].classList.add('is-shown');
+    const n = el.decor.querySelectorAll('.photo').length;
+    if (n > 1) showSlide((decorShown + 1) % n);
   }, SLIDE_MS);
+}
+function showDecor(scene, step) {
+  const photos = decorImages(scene);
+  const key = `${scene.id}|${photos.join()}`;
+  if (key !== decorKey) {
+    decorKey = key;
+    lastFocus = null;
+    clearInterval(slideTimer);
+    if (!photos.length) { el.decor.innerHTML = decorFor(scene.theme); el.decor.dataset.decor = scene.theme; return; }
+    el.decor.innerHTML = photos.map((src) => `<img class="photo" src="${src}" alt="">`).join('');
+    showSlide(0);
+    startSlides();
+  }
+  const wanted = decorFocus(step);
+  if (wanted === lastFocus) return; // même « Décor : … » qu'avant : on laisse défiler
+  lastFocus = wanted;
+  const i = photos.indexOf(wanted);
+  if (i !== -1 && i !== decorShown) { showSlide(i); startSlides(); }
 }
 
 /* ---------- Poses « au repos » : les personnages bougent sans qu'on clique ---------- */
