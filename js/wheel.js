@@ -4,7 +4,7 @@
 // degrés (sens horaire) sur la roue. Une rotation CSS de r degrés amène le segment i
 // sous le pointeur quand i * seg + r ≡ 0 (mod 360).
 
-export const WHEEL_YEARS = [2006, 2012, 2014, 2018, 2026, 2034, 2038, 2042, 2046];
+export const WHEEL_YEARS = [2006, 2012, 2014, 2018, 2022, 2023, 2025, 2026, 2034, 2038, 2042, 2046];
 
 const mod = (a, m) => ((a % m) + m) % m;
 
