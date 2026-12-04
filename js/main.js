@@ -162,13 +162,14 @@ function renderStep(step) {
 }
 
 /* ---------- Mini-jeu de course : l'histoire attend la fin de la course ---------- */
-async function playRunner(text) {
+function playRunner(text) {
   busy = true;
   updateControls();
-  const r = await runnerUI.play(text);
-  logLine('answer', r.skipped ? 'Course passée.' : `Course réussie : ${r.score} points (record ${r.best}).`);
-  busy = false;
-  handle(engine.next());
+  runnerUI.play(text).then((r) => {
+    logLine('answer', r.skipped ? 'Course passée.' : `Course réussie : ${r.score} points (record ${r.best}).`);
+    busy = false;
+    handle(engine.next());
+  });
 }
 
 /* ---------- Choix et retour en arrière ---------- */
