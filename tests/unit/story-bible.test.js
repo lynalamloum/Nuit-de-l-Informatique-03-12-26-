@@ -54,3 +54,21 @@ test('acte III 2018 : les Cévennes et le ciel étoilé, puis l’annonce de 203
   assert.match(text('acte3-2018'), /Réserve internationale de ciel étoilé/);
   assert.match(text('acte3-2018'), /2034/);
 });
+
+test('acte VII 2038 : l’enquête de Connor et le projet Orpheus', () => {
+  assert.equal(byId.get('acte7-2038').year, 2038);
+  assert.match(text('acte7-2038'), /PROJET ORPHEUS/);
+});
+
+test('acte VIII 2046 : la confrontation avec Valentin au laboratoire', () => {
+  const s = byId.get('acte8-2046');
+  assert.equal(s.year, 2046);
+  assert.deepEqual(s.crowd.map((c) => c.name).sort(), ['Connor', 'Mina', 'Valentin']);
+  assert.match(text('acte8-2046'), /PROTOCOLE FINAL/);
+});
+
+test('épilogue 2026 : retour à la Nuit de l’Info et fin', () => {
+  const s = byId.get('epilogue-2026');
+  assert.equal(s.year, 2026);
+  assert.equal(s.steps.at(-1).text, 'Fondu au noir. Fin.');
+});
