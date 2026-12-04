@@ -44,3 +44,18 @@ test('decorImages : les locaux de la Nuit de l’Info pour les scènes de 2026',
   assert.ok(imgs.every((src) => src.startsWith('assets/decors/nuit-info-')));
   assert.deepEqual(decorImages({ year: 2014 }), []);
 });
+
+test('spriteFor : image d’un personnage pour une pose (planche de 8 poses, ou portrait unique)', async () => {
+  const { spriteFor } = await import('../../js/staging.js');
+  assert.equal(spriteFor('delbo', 'choque'), 'assets/delbo/choque.png');
+  assert.equal(spriteFor('malala', 'content'), 'assets/personnages/malala.png');
+  assert.equal(spriteFor('geoffrey-hinton', 'default'), 'assets/personnages/hinton.png');
+  assert.equal(spriteFor('le-pere', 'default'), 'assets/personnages/pere.png');
+  assert.equal(spriteFor('mina', 'default'), null);
+});
+
+test('decorImages : le décor écrit dans la réplique, sinon celui de la scène, sinon les locaux en 2026', () => {
+  assert.deepEqual(decorImages({ year: 2018, decor: '2018-lancement' }, { decor: '2018-ocean' }), ['assets/decors/2018-ocean.jpg']);
+  assert.deepEqual(decorImages({ year: 2018, decor: '2018-lancement' }, {}), ['assets/decors/2018-lancement.jpg']);
+  assert.equal(decorImages({ year: 2026 }, {}).length, 4);
+});

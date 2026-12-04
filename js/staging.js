@@ -29,9 +29,25 @@ export function spriteDir(id) {
   return SPRITES.has(id) ? `assets/${id}` : null;
 }
 
+// Personnages dessinés par Jessy en une seule image (assets/personnages/*.png), sans poses.
+const PORTRAITS = {
+  malala: 'malala', 'geoffrey-hinton': 'hinton', 'sam-altman': 'altman', 'demis-hassabis': 'hassabis',
+  'dario-amodei': 'amodei', 'yoshua-bengio': 'bengio', eli: 'eli', 'le-pere': 'pere',
+  etudiant: 'etudiant', etudiante: 'etudiante',
+};
+
+/** Image d'un personnage dans une pose : planche de 8 poses, portrait unique, ou null (silhouette dessinée). */
+export function spriteFor(id, pose) {
+  if (SPRITES.has(id)) return `assets/${id}/${pose}.png`;
+  return PORTRAITS[id] ? `assets/personnages/${PORTRAITS[id]}.png` : null;
+}
+
 const NUIT_INFO = ['hall', 'couloir', 'lounge', 'arcade'].map((v) => `assets/decors/nuit-info-${v}.jpg`);
 
-/** Photos de décor qui défilent dans une scène (vide = décor dessiné en SVG). */
-export function decorImages(scene) {
+/** Images de fond : celle de la réplique (« Décor : … »), sinon celle de la scène,
+ * sinon les locaux de la Nuit de l'Info qui défilent en 2026 (vide = décor dessiné en SVG). */
+export function decorImages(scene, step = {}) {
+  const decor = step.decor ?? scene.decor;
+  if (decor) return [`assets/decors/${decor}.jpg`];
   return scene.year === 2026 ? NUIT_INFO : [];
 }
