@@ -7,6 +7,7 @@ import { mergeParts, linkScenes } from './parts.js';
 import { parseScript } from './script.js';
 import { BIBLE_SCENES } from './story-bible.js';
 import * as partie from './story-data.js';
+import { enrichirEnvironnement } from './environnement.js'; // décors, mini-jeu et archives des actes II et III
 
 export const START_SCENE = 'prologue-2026';
 
@@ -32,7 +33,7 @@ C) « Je préfère limiter ces technologies tant qu'on ne maîtrise pas tout. »
 const withChoice3 = partie.SCENES.map((s) =>
   (s.id === 'hopital-2034' ? { ...s, steps: [...s.steps, ...CHOIX_3] } : s));
 
-let scenes = mergeParts(BIBLE_SCENES, withChoice3);
+let scenes = mergeParts(enrichirEnvironnement(BIBLE_SCENES), withChoice3);
 const yearOf = (id) => scenes.find((s) => s.id === id).year;
 for (let i = 0; i < ORDER.length - 1; i++) {
   const [from, to] = [ORDER[i], ORDER[i + 1]];

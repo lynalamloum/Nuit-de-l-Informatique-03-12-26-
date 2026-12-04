@@ -51,6 +51,8 @@ async function nextUntil(page, sel, n = 12) {
   for (let i = 0; i < n && !(await target.isVisible()); i++) {
     // un choix bloque « Continuer » : on prend la première option (sauf si c'est le choix qu'on attend)
     if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    // Le mini-jeu « Rendre la nuit » (2042) s'ouvre par-dessus : on le passe.
+    else if (await page.locator('#minigame').isVisible()) await page.click('#mg-skip');
     else await page.click('#next');
   }
   return target.isVisible();

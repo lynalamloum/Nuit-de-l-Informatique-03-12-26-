@@ -178,3 +178,22 @@ test('back() pendant l’attente du voyage annule le voyage', () => {
   assert.equal(e.awaitingTravel(), false);
   assert.equal(r.step.text, 'Bonjour');
 });
+
+test('réplique avec effets (ex. archive) : appliqués en arrivant dessus, annulés par le retour', () => {
+  const game = createGameState({ startScene: 'a' });
+  const scenes = [
+    { id: 'a', year: 2042, steps: [
+      { who: 'delbo', text: 'avant' },
+      { who: 'valchat', text: 'Archive débloquée', effects: { unlock: ['P01'] } },
+    ], exit: { to: 'b', label: 'go' } },
+    { id: 'b', year: 2018, steps: [{ who: 'narration', text: 'Archive ajoutée', effects: { unlock: ['A05'] } }] },
+  ];
+  const e = createStoryEngine(scenes, 'a', { game });
+  assert.deepEqual(game.get('archives'), []);
+  e.next();
+  assert.deepEqual(game.get('archives'), ['P01']);
+  e.back();
+  assert.deepEqual(game.get('archives'), [], 'le retour annule le déblocage');
+  e.next(); e.next(); e.travel();
+  assert.deepEqual(game.get('archives'), ['P01', 'A05'], 'aussi sur la première réplique après un voyage');
+});
