@@ -151,3 +151,14 @@ test('v3 : effets vrai/faux, et guillemets « » autour d’une réplique retir�
   assert.deepEqual(steps[0].options[0].effects, { set: { objet_montre: true, curiosite_connor: false } });
   assert.equal(steps.at(-1).text, 'Bon. Un test simple.');
 });
+
+test('« Jeu : … » lance un mini-jeu (ici la course de Delbo), avec ou sans condition', () => {
+  const { steps, crowd } = parseScript(`
+Choix : Que fait Delbot ?
+A) Il reste.
+B) Il s'enfuit.
+[B] Jeu : Connor le suit, cours !
+`);
+  assert.deepEqual(steps.at(-1), { who: 'game', text: 'Connor le suit, cours !', only: { choice: 'choix1', option: 'B' } });
+  assert.deepEqual(crowd, [], 'Jeu n’est pas un figurant');
+});
