@@ -52,3 +52,59 @@ test('une ligne sans « Nom : » est une erreur (faute de frappe)', () => {
 test('au-delà de trois figurants, ils sont répartis régulièrement', () => {
   assert.deepEqual(parseScript('A : 1\nB : 2\nC : 3\nD : 4').crowd.map((c) => c.x), [10, 37, 63, 90]);
 });
+
+// --- Choix (bible §5) ---
+// « Choix : question », puis une ligne par option « A) texte [effets] ».
+// Une réplique précédée de [B] ne s'affiche que si l'option B a été choisie.
+
+test('un choix devient une étape « choice » avec ses options et leurs effets', () => {
+  const { steps } = parseScript(`
+    Choix : Comment Delbot répond-il ?
+    A) « Je suis professeur. » [confianceConnor+1]
+    B) « Je viens de 2026. » [preuvesValentin+1]
+    C) Delbot se tait.
+  `);
+  assert.deepEqual(steps, [{
+    who: 'choice', id: 'choix1', text: 'Comment Delbot répond-il ?',
+    options: [
+      { key: 'A', label: '« Je suis professeur. »', effects: { add: { confianceConnor: 1 } } },
+      { key: 'B', label: '« Je viens de 2026. »', effects: { add: { preuvesValentin: 1 } } },
+      { key: 'C', label: 'Delbot se tait.', effects: {} },
+    ],
+  }]);
+});
+
+test('effets : =valeur, -points, archive:id, plusieurs à la fois', () => {
+  const { steps } = parseScript(`
+    Choix : ?
+    A) Liberté [visionProgres=liberte equilibreNuit=4 archive:nuit-2018 confianceMina-1]
+  `);
+  assert.deepEqual(steps[0].options[0].effects, {
+    set: { visionProgres: 'liberte', equilibreNuit: 4 },
+    add: { confianceMina: -1 },
+    unlock: ['nuit-2018'],
+  });
+});
+
+test('[C] avant une réplique : elle dépend de l’option C du dernier choix', () => {
+  const { steps } = parseScript(`
+    Choix : Confiance ?
+    A) Oui
+    C) Non
+    [C] Connor : Vous avez raison de poser la question.
+    Delbot : On continue.
+  `);
+  assert.deepEqual(steps[1], { who: 'crowd', crowd: 'connor', text: 'Vous avez raison de poser la question.', only: { choice: 'choix1', option: 'C' } });
+  assert.equal(steps[2].only, undefined);
+});
+
+test('les choix sont numérotés dans l’ordre du script', () => {
+  const { steps } = parseScript('Choix : un ?\nA) a\nB) b\nChoix : deux ?\nA) a\nB) b');
+  assert.deepEqual(steps.map((s) => s.id), ['choix1', 'choix2']);
+});
+
+test('erreurs : option sans choix, [X] sans choix, effet illisible', () => {
+  assert.throws(() => parseScript('A) seule'), /ligne 1/);
+  assert.throws(() => parseScript('[A] Delbot : ok'), /ligne 1/);
+  assert.throws(() => parseScript('Choix : ?\nA) a [confiance]'), /ligne 2/);
+});
