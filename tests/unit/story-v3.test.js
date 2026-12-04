@@ -6,7 +6,7 @@ import { PAGES } from '../../js/carnet.js';
 import { ENUMS } from '../../js/game-state.js';
 
 // Scénario v3 (LYNA_Scenario_v3.pdf) : S01 à S18, dans l'ordre du document.
-const WHO = new Set(['narration', 'delbo', 'thought', 'valchat', 'crowd', 'choice']);
+const WHO = new Set(['narration', 'delbo', 'thought', 'valchat', 'crowd', 'choice', 'game']);
 const byId = new Map(V3_SCENES.map((s) => [s.id, s]));
 const texts = (id) => byId.get(id).steps.map((st) => st.text);
 const choices = (id) => byId.get(id).steps.filter((st) => st.who === 'choice');
@@ -88,4 +88,12 @@ test('décors : on réutilise les décors existants (Oslo 2014, ville future pou
   assert.equal(themes['s09-oslo'], 't2014');
   assert.equal(themes['s11-2025'], 't2012');
   for (const s of V3_SCENES.filter((x) => x.year === 2046)) assert.equal(s.theme, 't2042', s.id);
+});
+
+test('S10 : la course de Delbo se lance seulement s’il esquive Connor ou cache la Roue (choix de Jessy)', () => {
+  const games = byId.get('s10-connor').steps.filter((st) => st.who === 'game');
+  assert.deepEqual(games.map((g) => g.only), [{ choice: 'choix1', option: 'C' }, { choice: 'choix2', option: 'A' }]);
+  for (const s of V3_SCENES) {
+    if (s.id !== 's10-connor') assert.ok(!s.steps.some((st) => st.who === 'game'), s.id);
+  }
 });

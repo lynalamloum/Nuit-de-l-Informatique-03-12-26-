@@ -11,6 +11,7 @@ import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
 import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
 import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createCarnetUI } from './carnet-ui.js';
+import { createRunnerUI } from './runner-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +30,8 @@ const startId = startSceneFrom(location.search, SCENES, START_SCENE);
 const game = createGameState({ startScene: startId });
 const engine = createStoryEngine(SCENES, startId, { game });
 const carnet = createCarnetUI(game);
+// ?objectif=50 : course plus courte (tests, démonstration)
+const runnerUI = createRunnerUI({ goal: Number(new URLSearchParams(location.search).get('objectif')) || 500 });
 let typer = null;
 let busy = false;
 let pendingTravel = null;
@@ -150,6 +153,10 @@ function renderStep(step) {
       logLine('choice', step.text);
       showChoices(step);
       break;
+    case 'game':
+      logLine('narration', step.text);
+      playRunner(step.text);
+      break;
     case 'minigame':
       logLine('narration', step.text);
       openMinigame();
@@ -158,6 +165,17 @@ function renderStep(step) {
       logLine(step.who, step.text, { typed: true });
   }
   updateControls();
+}
+
+/* ---------- Mini-jeu de course : l'histoire attend la fin de la course ---------- */
+function playRunner(text) {
+  busy = true;
+  updateControls();
+  runnerUI.play(text).then((r) => {
+    logLine('answer', r.skipped ? 'Course passée.' : `Course réussie : ${r.score} points (record ${r.best}).`);
+    busy = false;
+    handle(engine.next());
+  }).catch((err) => { busy = false; updateControls(); console.error(err); });
 }
 
 /* ---------- Choix et retour en arrière ---------- */
@@ -387,6 +405,7 @@ el.back.addEventListener('click', goBack);
 el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
+  if (runnerUI.isOpen()) { runnerUI.key(e); return; }
   if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace

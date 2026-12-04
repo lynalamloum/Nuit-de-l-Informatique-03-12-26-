@@ -1,7 +1,8 @@
 // Scénario intégral v3 (LYNA_Scenario_integral_document_conception_detaille_v3.pdf, §5 à §7 et §9).
 // Une scène par entrée S01 à S18 ; dialogues et choix repris du document.
 // Format « Nom : réplique » expliqué dans js/script.js. Les sorties sont branchées dans js/histoire.js.
-// Pas encore ici : objets à examiner, énigmes et défis partenaires (étape suivante).
+// Pas encore ici : objets à examiner, énigmes et défis partenaires.
+// Ajout demandé par Jessy : la course de Delbo en S10, selon les choix face à Connor.
 import { parseScript } from './script.js';
 
 // Décors dessinés déjà existants (js/svg.js), en attendant des décors propres au scénario v3.
@@ -162,6 +163,7 @@ Choix : Première réponse à Connor
 A) « Je viens d'une région assez isolée. »
 B) « Je suis un peu en retard sur mon époque. »
 C) Delbot esquive et s'éloigne.
+[C] Jeu : Delbot file entre les robots livreurs… Connor le suit ! Saute par-dessus les obstacles.
 Connor : C'est une réponse intéressante, mais elle ne répond pas à ma question.
 Delbot : Je viens de 2026.
 Connor : Vous prétendez venir de vingt ans dans le passé ?
@@ -173,6 +175,7 @@ Choix : La Roue
 A) Cacher la Roue. [objet_montre=false]
 B) Montrer la Roue. [objet_montre=true]
 C) Demander à Connor pourquoi il s'y intéresse. [curiosite_connor=true]
+[A] Jeu : Delbot cache la Roue sous sa veste et s'enfuit dans le quartier automatisé. Connor le poursuit !
 Valchat : François, l'ancrage est prêt. Maintenant.
 Delbot : Désolé, Connor. Je crois que je vais devoir écourter cet entretien.
 Connor : Attendez. Cet objet…
