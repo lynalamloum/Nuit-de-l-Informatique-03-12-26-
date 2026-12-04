@@ -1,5 +1,6 @@
 // Générateurs SVG (chaînes de caractères pures → testables sans navigateur).
 // Décors de fond par époque, silhouettes de figurants, disque de la roue.
+import { DECORS_2042 } from './svg-2042.js';
 
 const wrap = (theme, body, sky) => `<svg data-theme="${theme}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">
 <defs><linearGradient id="sky-${theme}" x1="0" y1="0" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${i / (sky.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>
@@ -69,6 +70,8 @@ const DECORS = {
     <rect x="0" y="520" width="1600" height="180" fill="#227093" opacity=".75"/>
     ${repeat(10, (i) => `<path d="M${i * 170} 540 q40 -18 80 0 t80 0" stroke="#d1ccc0" stroke-width="3" fill="none" opacity=".6"/>`)}`,
   ['#ffda79', '#ff9f43', '#cc4a1c']),
+
+  ...DECORS_2042, // décors de la partie Environnement (js/svg-2042.js)
 
   default: () => wrap('default', '', ['#222', '#444']),
 };

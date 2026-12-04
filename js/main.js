@@ -8,6 +8,8 @@ import { bubbleShift } from './layout.js';
 import { startSceneFrom } from './parts.js';
 import { createGameState } from './game-state.js';
 import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
+import { ZONES, SEUILS, calculerIndicateurs, estReussi, conseilDelbo, scoreEquilibreNuit } from './rendre-la-nuit.js';
+import { vueNuitSVG } from './rendre-la-nuit-svg.js';
 import { createCarnetUI } from './carnet-ui.js';
 import { createMiniGamesUI } from './minijeux-ui.js';
 
@@ -156,6 +158,10 @@ function renderStep(step) {
       logLine('narration', step.text);
       playMiniGame(step.game, step.text);
       break;
+    case 'minigame':
+      logLine('narration', step.text);
+      openMinigame();
+      break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
   }
@@ -206,6 +212,7 @@ function updateControls() {
   document.body.dataset.confianceConnor = v.confianceConnor;
   document.body.dataset.confianceMina = v.confianceMina;
   document.body.dataset.visionProgres = v.visionProgres;
+  document.body.dataset.equilibreNuit = v.equilibreNuit;
   carnet.refresh();
 }
 
@@ -216,7 +223,7 @@ function choose(key) {
 }
 
 function goBack() {
-  if (busy || miniGames.isOpen()) return;
+  if (busy || minigameOpen || miniGames.isOpen()) return;
   typer?.skip();
   const r = engine.back();
   if (!r) return;
@@ -258,7 +265,7 @@ addEventListener('resize', () => {
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {
-  if (busy || pendingTravel || engine.awaitingChoice() || miniGames.isOpen()) return;
+  if (busy || pendingTravel || minigameOpen || engine.awaitingChoice() || miniGames.isOpen()) return;
   if (typer && !typer.isDone()) { typer.skip(); return; }
   handle(engine.next());
 }
@@ -337,6 +344,64 @@ function pressEffect(btn) {
   btn.addEventListener('animationend', (e) => { if (e.animationName === 'ripple') btn.classList.remove('is-pressed'); });
 }
 
+/* ---------- Mini-jeu « Rendre la nuit » (2042) ---------- */
+// Remplace un choix d'éclairage A/B/C : « Valider » écrit equilibreNuit (0 à 4,
+// un point par indicateur au-dessus de son seuil). « Passer » ne change rien.
+const mg = {
+  root: $('minigame'), form: $('mg-form'), view: $('mg-view'), gauges: $('mg-gauges'),
+  hint: $('mg-hint'), skip: $('mg-skip'), done: $('mg-done'),
+};
+const GAUGES = [
+  ['securite', '🛡️ Sécurité'], ['biodiversite', '🦋 Biodiversité'],
+  ['etoiles', '✨ Étoiles visibles'], ['energie', "⚡ Économie d'énergie"],
+];
+let minigameOpen = false;
+
+function lireReglages() {
+  const f = mg.form.elements;
+  return {
+    zones: Object.fromEntries(ZONES.map((z) => [z, f[z].checked])),
+    orientation: f.orientation.value,
+    couleur: f.couleur.value,
+    coupureNuit: f.coupureNuit.checked,
+  };
+}
+
+function majMinigame() {
+  const reglages = lireReglages();
+  const ind = calculerIndicateurs(reglages);
+  mg.view.innerHTML = vueNuitSVG(reglages, ind);
+  mg.gauges.innerHTML = GAUGES.map(([k, label]) => `<li class="gauge${ind[k] >= SEUILS[k] ? ' is-ok' : ''}" data-gauge="${k}">
+    <span class="gauge-label"><span>${label}</span><span>${ind[k]} / 100</span></span>
+    <div class="gauge-bar" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ind[k]}">
+      <i style="width:${ind[k]}%"></i><b style="left:${SEUILS[k]}%"></b></div></li>`).join('');
+  mg.hint.textContent = `Delbot : « ${conseilDelbo(ind)} »`;
+  mg.done.textContent = estReussi(ind) ? 'Continuer ▸' : 'Valider ces réglages ▸';
+  mg.done.classList.toggle('is-ok', estReussi(ind));
+}
+
+function openMinigame() {
+  minigameOpen = true;
+  mg.form.reset(); // revient à la ville de 2042 (tout allumé, blanc, vers le ciel)
+  majMinigame();
+  mg.root.hidden = false;
+  mg.form.querySelector('input').focus({ preventScroll: true });
+}
+
+function closeMinigame({ valider }) {
+  if (!minigameOpen) return;
+  if (valider) game.setVariable('equilibreNuit', scoreEquilibreNuit(calculerIndicateurs(lireReglages())));
+  minigameOpen = false;
+  mg.root.hidden = true;
+  el.next.focus({ preventScroll: true });
+  advance();
+}
+
+mg.form.addEventListener('change', majMinigame);
+mg.skip.addEventListener('click', () => closeMinigame({ valider: false }));
+mg.done.addEventListener('click', () => closeMinigame({ valider: true }));
+[mg.skip, mg.done].forEach(pressEffect);
+
 /* ---------- Démarrage ---------- */
 el.disc.innerHTML = wheelSVG(WHEEL_YEARS);
 setRotation(computeTargetRotation(0, indexOfYear(engine.scene().year), WHEEL_YEARS.length, { turns: 0 }), false);
@@ -348,6 +413,7 @@ el.travel.addEventListener('click', doTravel);
 el.scene.addEventListener('click', advance); // cliquer sur la BD avance aussi
 document.addEventListener('keydown', (e) => {
   if (miniGames.isOpen()) { miniGames.key(e); return; }
+  if (minigameOpen) { if (e.key === 'Escape') closeMinigame({ valider: false }); return; } // le mini-jeu garde ses touches
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace
   if (engine.awaitingChoice() && /^[1-9]$/.test(e.key)) {
