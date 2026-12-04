@@ -11,6 +11,7 @@ import { poseFor, idlePose, spriteDir, decorImages } from './staging.js';
 import { createParcUI } from './parc-vivant-ui.js';
 import { createEnvStage } from './env-scene.js';
 import { createCarnetUI } from './carnet-ui.js';
+import { createMissionUI } from './mission-ui.js';
 import { createMiniGamesUI } from './minijeux-ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,6 +31,10 @@ const startId = startSceneFrom(location.search, SCENES, START_SCENE);
 const game = createGameState({ startScene: startId });
 const engine = createStoryEngine(SCENES, startId, { game });
 const carnet = createCarnetUI(game);
+const mission = createMissionUI(game, {
+  sceneId: () => engine.scene().id,
+  onNew: (e) => logLine('choice', `Nouvelle énigme dans la mission de Valchat : « ${e.titre} » (bouton 🎯 Mission).`),
+});
 // ?objectif=0 : mini-jeux gagnés tout de suite (tests, démonstration)
 const objectif = new URLSearchParams(location.search).get('objectif');
 const miniGames = createMiniGamesUI({ goal: objectif === null ? null : Number(objectif) });
@@ -218,6 +223,7 @@ function updateControls() {
   document.body.dataset.visionProgres = v.visionProgres;
   document.body.dataset.equilibreNuit = v.equilibreNuit;
   carnet.refresh();
+  mission.refresh();
 }
 
 function choose(key) {
@@ -301,6 +307,14 @@ function afterTransition(node, ms) {
   });
 }
 
+/* « Remous sous la Manche » : l'écran tremble un peu à l'arrivée dans une autre époque. */
+let shakes = 0;
+function shake() {
+  shakes += 1;
+  document.body.dataset.secousses = String(shakes);
+  restartAnim(document.querySelector('.app'), 'is-shaking');
+}
+
 async function doTravel() {
   if (!pendingTravel || busy) return;
   busy = true;
@@ -327,6 +341,7 @@ async function doTravel() {
   el.overlay.classList.add('is-leaving');
   restartAnim(el.warp, 'is-on');
   engine.travel();
+  shake();
   pendingTravel = null;
   renderScene(engine.scene());
   renderStep(engine.step());
@@ -383,6 +398,7 @@ document.addEventListener('keydown', (e) => {
   if (miniGames.isOpen()) { miniGames.key(e); return; }
   if (parc.isOpen()) { parc.key(e); return; } // le mini-jeu de 2042 garde ses touches
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
+  if (mission.isOpen()) { if (e.key === 'Escape') mission.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace
   if (engine.awaitingChoice() && /^[1-9]$/.test(e.key)) {
     el.choices.querySelectorAll('button')[Number(e.key) - 1]?.click();

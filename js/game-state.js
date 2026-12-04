@@ -25,9 +25,10 @@ export const ENUMS = {
 export const BOOLEANS = ['objet_montre', 'curiosite_connor', 'course_faite'];
 
 NUMBER_RANGES.relation_margaret = [0, 2];
+NUMBER_RANGES.pieces = [0, 999]; // pièces gagnées avec la mission de Valchat (énigmes)
 
-/** Listes d'identifiants (pas de doublon) : archives débloquées et pages du carnet déjà lues. */
-const LISTS = ['archives', 'pagesLues'];
+/** Listes d'identifiants (pas de doublon) : archives, pages lues, cartes mémoire, énigmes résolues. */
+const LISTS = ['archives', 'pagesLues', 'cartes', 'enigmes'];
 
 /** Valeurs de départ (bible §9 « Variables minimales » + scénario v3 §9.1). */
 export const INITIAL_VARIABLES = {
@@ -46,6 +47,9 @@ export const INITIAL_VARIABLES = {
   course_faite: false, // la course de Delbo a-t-elle déjà eu lieu en S10 ?
   relation_margaret: 0,
   pagesLues: [],
+  pieces: 0,
+  cartes: [],
+  enigmes: [],
 };
 
 const OPERATORS = {
@@ -61,7 +65,7 @@ const OPERATORS = {
 export const SAVE_KEY = 'lyna2046-sauvegarde';
 
 const clamp = (n, [min, max]) => Math.min(max, Math.max(min, n));
-const copyVars = (v) => ({ ...v, archives: [...v.archives], pagesLues: [...v.pagesLues] });
+const copyVars = (v) => ({ ...v, ...Object.fromEntries(LISTS.map((l) => [l, [...v[l]]])) });
 
 export function createGameState({ startScene = 'prologue_2026' } = {}) {
   let scene = startScene;
@@ -70,7 +74,7 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
   function check(name) {
     if (!(name in vars)) throw new Error(`Variable inconnue : ${name}`);
     if (name === 'archives') throw new Error('archives : utiliser unlockArchive(id)');
-    if (name === 'pagesLues') throw new Error('pagesLues : utiliser markRead(id)');
+    if (LISTS.includes(name)) throw new Error(`${name} : utiliser addTo('${name}', id)`);
   }
 
   const game = {
@@ -113,6 +117,15 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
     },
 
     hasArchive: (id) => vars.archives.includes(id),
+
+    /** Ajoute un identifiant à une liste (cartes, enigmes…). Renvoie true s'il est nouveau. */
+    addTo(list, id) {
+      if (!LISTS.includes(list)) throw new Error(`${list} n’est pas une liste`);
+      if (typeof id !== 'string' || id === '') throw new Error(`${list} : identifiant vide`);
+      if (vars[list].includes(id)) return false;
+      vars[list].push(id);
+      return true;
+    },
 
     /** Marque une page du carnet comme lue. Renvoie true si elle ne l'était pas encore. */
     markRead(id) {
@@ -197,10 +210,8 @@ function applySaved(game, saved) {
   };
   for (const name of Object.keys(INITIAL_VARIABLES)) {
     if (!(name in v)) continue;
-    if (name === 'archives') {
-      if (Array.isArray(v.archives)) v.archives.forEach((id) => tryIt(() => game.unlockArchive(id)));
-    } else if (name === 'pagesLues') {
-      if (Array.isArray(v.pagesLues)) v.pagesLues.forEach((id) => tryIt(() => game.markRead(id)));
+    if (LISTS.includes(name)) {
+      if (Array.isArray(v[name])) v[name].forEach((id) => tryIt(() => game.addTo(name, id)));
     } else if (v[name] === null && name in ENUMS) {
       // pas encore choisi : on garde null
     } else {
