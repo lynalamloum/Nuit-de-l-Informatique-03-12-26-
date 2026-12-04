@@ -91,6 +91,20 @@ export function createGameState({ startScene = 'prologue_2026' } = {}) {
       const current = name === 'archives' ? vars.archives.length : vars[name];
       return compare(current, value);
     },
+
+    /** Passe à une autre scène. */
+    nextScene(id) {
+      if (typeof id !== 'string' || id === '') throw new Error('Identifiant de scène vide');
+      scene = id;
+      return scene;
+    },
+
+    /** Effets d'un choix : { set: {nom: valeur}, add: {nom: points}, unlock: [ids] }. */
+    applyEffects({ set = {}, add = {}, unlock = [] } = {}) {
+      for (const [name, value] of Object.entries(set)) game.setVariable(name, value);
+      for (const [name, delta] of Object.entries(add)) game.addVariable(name, delta);
+      for (const id of unlock) game.unlockArchive(id);
+    },
   };
   return game;
 }
