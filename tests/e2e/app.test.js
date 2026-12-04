@@ -50,11 +50,17 @@ async function nextUntil(page, sel, n = 12) {
   const target = page.locator(sel);
   for (let i = 0; i < n && !(await target.isVisible()); i++) {
     // un choix bloque « Continuer » : on prend la première option (sauf si c'est le choix qu'on attend)
-    if (await page.locator('#runner').isVisible()) await winRace(page);
-    else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
-    else await page.click('#next');
+    await step(page);
   }
   return target.isVisible();
+}
+
+// Un pas dans l'histoire : gagne un mini-jeu, passe « Rendre la nuit », prend le 1er choix, ou « Continuer ».
+async function step(page) {
+  if (await page.locator('#runner').isVisible()) await winRace(page);
+  else if (await page.locator('#minigame').isVisible()) await page.click('#mg-skip');
+  else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+  else await page.click('#next');
 }
 
 // Mini-jeu ouvert avec ?objectif=0 (ou un petit objectif) : on démarre et on attend la victoire.
@@ -194,42 +200,39 @@ test('la touche Entrée fait aussi avancer le dialogue', async () => {
   await ctx.close();
 });
 
-test('sans ?scene, le jeu commence en S01 : Delbot et Valentin au bâtiment G', async () => {
+test('sans ?scene, le jeu commence au prologue : Delbot et Valentin au bâtiment G', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
   await page.waitForFunction(() => document.body.dataset.year === '2026');
-  await page.locator('#terminal').getByText('16 h 35', { exact: false }).first().waitFor();
+  await page.locator('#terminal').getByText('16h35', { exact: false }).first().waitFor();
   assert.ok(await nextUntil(page, '#bubble'));
   assert.match(await page.locator('#bubble-text').textContent(), /^Valentin ! Dis-moi que tu as une solution/);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écrit. »', async () => {
+test('histoire complète de la version finale, du prologue à l’ouverture du musée', async () => {
   const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?objectif=0');
-  for (const year of [2046, 2014, 2046, 2025, 2023, 2022, 2046, 2026]) {
+  for (const year of [2046, 2014, 2034, 2006, 2012, 2042, 2018, 2038, 2022, 2023, 2025, 2026]) {
     assert.ok(await nextUntil(page, '#travel', 200), `voyage vers ${year} proposé`);
     await page.click('#travel');
     await page.waitForFunction((y) => document.body.dataset.year === String(y), year);
     const rotation = Number(await page.locator('#wheel-disc').getAttribute('data-rotation'));
     assert.equal(indexAtRotation(rotation, WHEEL_YEARS.length), indexOfYear(year));
   }
-  for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) {
-    if (await page.locator('#runner').isVisible()) await winRace(page);
-    else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
-    else await page.click('#next');
-  }
+  for (let i = 0; i < 60 && await page.locator('#next').isEnabled(); i++) await step(page);
   await page.locator('#terminal').getByText('Vol réussi', { exact: false }).first().waitFor();
-  await page.locator('#terminal').getByText('Le futur n\'est pas écrit.', { exact: false }).first().waitFor();
-  // option A au premier choix → conclusion « humain » de Delbot
-  await page.locator('#terminal').getByText('Retrouvailles et révélation', { exact: false }).first().waitFor();
+  await page.locator('#terminal').getByText('Le Musée des Réussites de l’Humanité', { exact: false }).first().waitFor();
+  await page.locator('#terminal').getByText('Le progrès peut rendre le monde plus performant', { exact: false }).first().waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('en 2046, on passe au lieu suivant sans la roue (S03 → S04)', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s03-esplanade');
-  for (let i = 0; i < 30 && (await page.locator('#scene-title').textContent()) !== 'Le centre cortical'; i++) await page.click('#next');
-  assert.equal(await page.locator('#scene-title').textContent(), 'Le centre cortical');
+test('en 2046, on passe de l’esplanade à Margaret sans la roue', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f02-esplanade');
+  for (let i = 0; i < 40 && (await page.locator('#scene-title').textContent()) !== 'Margaret Hamilton, badge 1202'; i++) {
+    if (await page.locator('#travel').isVisible()) await page.click('#travel'); else await step(page);
+  }
+  assert.equal(await page.locator('#scene-title').textContent(), 'Margaret Hamilton, badge 1202');
   assert.equal(await page.locator('#travel').isVisible(), false);
   assert.deepEqual(errors, []);
   await ctx.close();
@@ -237,25 +240,23 @@ test('en 2046, on passe au lieu suivant sans la roue (S03 → S04)', async () =>
 
 // ---------- Choix, retour en arrière, mise en scène ----------
 
-test('S05 : trois boutons, un clic choisit et Valchat répond selon l’option', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s05-choix-societe');
-  await page.click('#next');
+test('choix sur la société (2046) : trois boutons, un clic choisit, sans réplique ajoutée', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f02-esplanade');
+  for (let i = 0; i < 40 && !(await page.locator('#choices').isVisible()); i++) await page.click('#next');
   assert.ok(await page.locator('#choices').isVisible(), 'les choix apparaissent');
   assert.equal(await page.locator('#choices button').count(), 3);
   assert.equal(await page.locator('#next').isVisible(), false, 'pas de « Continuer » pendant un choix');
   await page.locator('#choices button').nth(1).click();
   assert.equal(await page.locator('#choices').isVisible(), false);
-  await page.locator('#bubble-text').getByText('Il faut comprendre comment on en est arrivé là', { exact: false }).waitFor();
-  await page.click('#next');
-  await page.locator('#terminal').getByText('Vous cherchez d\'abord les causes.', { exact: false }).first().waitFor();
+  await page.locator('#terminal').getByText('Comprendre comment on en est arrivé là', { exact: false }).first().waitFor();
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
 test('« Retour » revient à la réplique précédente, et annule un choix', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s05-choix-societe');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f02-esplanade');
   assert.equal(await page.locator('#back').isDisabled(), true, 'rien avant la première réplique');
-  await page.click('#next');
+  for (let i = 0; i < 40 && !(await page.locator('#choices').isVisible()); i++) await page.click('#next');
   await page.locator('#choices button').first().click();
   await page.click('#back');
   assert.ok(await page.locator('#choices').isVisible(), 'le choix revient');
@@ -270,15 +271,14 @@ test('« Retour » revient à la réplique précédente, et annule un choix', as
 async function nextUntilText(page, sel, text, n = 40) {
   const target = page.locator(sel).getByText(text, { exact: false });
   for (let i = 0; i < n && !(await target.count()); i++) {
-    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
-    else if (await page.locator('#travel').isVisible()) await page.click('#travel');
-    else await page.click('#next');
+    if (await page.locator('#travel').isVisible()) await page.click('#travel');
+    else await step(page);
   }
   return target.count();
 }
 
 test('carnet : la page 2046 arrive avec une notification, le badge, puis la lecture', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s07-carnet');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret&objectif=0');
   assert.equal(await page.locator('#carnet-badge').isVisible(), false);
   assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2046'));
   assert.equal(await page.locator('#carnet-badge').textContent(), '1');
@@ -295,16 +295,16 @@ test('carnet : la page 2046 arrive avec une notification, le badge, puis la lect
   await ctx.close();
 });
 
-test('carnet : découvrir 2023 après 2025 annonce une page antérieure, et la frise reste datée', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s11-2025');
-  assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2025'));
-  assert.ok(await nextUntilText(page, '#toasts', 'PAGE ANTÉRIEURE RETROUVÉE', 60));
+test('carnet : 2022, 2023 puis 2025 rejoignent la frise datée et la salle « IA et société »', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f11-2022');
+  assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2022'));
+  assert.ok(await nextUntilText(page, '#toasts', 'NOUVELLE DÉCOUVERTE — 2025', 60));
   await page.click('#carnet-btn');
   const years = await page.locator('#carnet .frise [data-page]').evaluateAll((els) => els.map((e) => e.dataset.annee));
   assert.deepEqual(years, ['2014', '2022', '2023', '2025']);
   // musée : les archives trouvées sont dans la salle « IA et société »
   await page.locator('#carnet .salle').getByText('IA et société').waitFor();
-  assert.equal(await page.locator('#carnet .salle[data-salle="IA et société"] li').count(), 2);
+  assert.equal(await page.locator('#carnet .salle[data-salle="IA et société"] li').count(), 3);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -346,11 +346,11 @@ async function connorChoice(page, n) {
 }
 
 test('S10 : esquiver Connor lance la course ; Espace démarre, objectif atteint, l’histoire reprend', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s10-connor&objectif=15');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f10-connor&objectif=15');
   await connorChoice(page, 2);
   for (let i = 0; i < 5 && !(await page.locator('#runner').isVisible()); i++) await page.click('#next');
   assert.ok(await page.locator('#runner').isVisible(), 'la course s’ouvre');
-  await page.locator('#runner').getByText('Connor le suit', { exact: false }).waitFor();
+  await page.locator('#runner').getByText('Connor finira bien', { exact: false }).waitFor();
   assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'ready');
   await page.keyboard.press('Space');
   assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
@@ -365,7 +365,7 @@ test('S10 : esquiver Connor lance la course ; Espace démarre, objectif atteint,
 });
 
 test('S10 : répondre normalement à Connor ne lance pas de course', async () => {
-  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=s10-connor');
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=f10-connor');
   await connorChoice(page, 0);
   for (let i = 0; i < 6; i++) await page.click('#next');
   assert.equal(await page.locator('#runner').isVisible(), false);
@@ -375,7 +375,7 @@ test('S10 : répondre normalement à Connor ne lance pas de course', async () =>
 test('téléphone : toucher l’écran de la course démarre et fait sauter', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(`${base}?scene=s10-connor&objectif=1000`);
+  await page.goto(`${base}?scene=f10-connor&objectif=1000`);
   await connorChoice(page, 2);
   for (let i = 0; i < 5 && !(await page.locator('#runner').isVisible()); i++) await page.click('#next');
   const canvas = await box(page, '#runner-canvas');
@@ -395,10 +395,10 @@ async function openGame(page) {
 }
 
 test('S06 : le serpent de Margaret avance tout seul après une flèche, et s’arrête au bord', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s06-margaret');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret');
   await openGame(page);
   assert.equal(await page.locator('#runner').getAttribute('data-game'), 'serpent');
-  await page.locator('#runner').getByText('Aide Margaret à réparer la borne', { exact: false }).waitFor();
+  await page.locator('#runner').getByText('Aide Margaret à relancer la borne', { exact: false }).waitFor();
   assert.equal(await page.locator('#runner-canvas').getAttribute('width'), '480');
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
@@ -408,11 +408,11 @@ test('S06 : le serpent de Margaret avance tout seul après une flèche, et s’a
 });
 
 test('S06 : objectif atteint, la borne redémarre et l’histoire reprend', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s06-margaret&objectif=0');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret&objectif=0');
   await openGame(page);
   await winRace(page);
   await page.locator('#terminal').getByText('Réparation réussie', { exact: false }).first().waitFor();
-  assert.ok(await nextUntil(page, '#terminal >> text=Dépôt mémoriel', 3));
+  assert.ok(await nextUntil(page, '#bubble >> text=Une machine qui décide', 3));
   assert.deepEqual(errors, []);
   await ctx.close();
 });
@@ -420,7 +420,7 @@ test('S06 : objectif atteint, la borne redémarre et l’histoire reprend', asyn
 test('téléphone : flèches à l’écran pour le serpent', async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
   const page = await ctx.newPage();
-  await page.goto(`${base}?scene=s06-margaret`);
+  await page.goto(`${base}?scene=f03-margaret`);
   await openGame(page);
   assert.ok(await page.locator('#runner-pad').isVisible(), 'les flèches sont visibles');
   await page.tap('#runner-pad [data-dir="down"]');
@@ -431,17 +431,17 @@ test('téléphone : flèches à l’écran pour le serpent', async () => {
 });
 
 test('S18 : le vol de Valentin ; sans coup d’aile il tombe, puis on gagne et l’histoire reprend', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s18-revelation');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f14-retour');
   assert.equal(await page.locator('#runner').isVisible(), true, 'le vol ouvre la scène');
   assert.equal(await page.locator('#runner').getAttribute('data-game'), 'vol');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'over', null, { timeout: 5000 });
   await ctx.close();
 
-  const won = await open({ width: 1280, height: 720 }, '?scene=s18-revelation&objectif=0');
+  const won = await open({ width: 1280, height: 720 }, '?scene=f14-retour&objectif=0');
   await winRace(won.page);
   await won.page.locator('#terminal').getByText('Vol réussi', { exact: false }).first().waitFor();
-  await won.page.locator('#terminal').getByText('Flash blanc', { exact: false }).first().waitFor();
+  await won.page.locator('#terminal').getByText('quelques secondes après le départ', { exact: false }).first().waitFor();
   assert.deepEqual(won.errors, []);
   await won.ctx.close();
 });
@@ -449,14 +449,14 @@ test('S18 : le vol de Valentin ; sans coup d’aile il tombe, puis on gagne et l
 // ---------- Mission de Valchat (énigmes) et secousse du voyage ----------
 
 test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s01-batiment-g');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f01-prologue');
   assert.equal(await page.locator('#pieces').textContent(), '0');
   await page.click('#mission-btn');
   assert.equal(await page.locator('#mission .enigme--ouverte').count(), 0, 'aucune énigme avant 2046');
   await page.click('#mission-close');
   await ctx.close();
 
-  const { page: p2, ctx: c2 } = await open({ width: 1280, height: 720 }, '?scene=s03-esplanade');
+  const { page: p2, ctx: c2 } = await open({ width: 1280, height: 720 }, '?scene=f02-esplanade');
   await p2.click('#mission-btn');
   const e1 = p2.locator('#mission [data-enigme="E1"]');
   await e1.locator('input').fill('01/01/2000');
@@ -470,10 +470,10 @@ test('mission : rien au début, puis l’énigme du panneau rapporte 4 pièces',
   await c2.close();
 });
 
-test('mission : remettre les archives dans l’ordre (E2) en cliquant', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s14-depot');
+test('mission : remettre les archives dans l’ordre (E3) en cliquant', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f13-2025');
   await page.click('#mission-btn');
-  const e2 = page.locator('#mission [data-enigme="E2"]');
+  const e2 = page.locator('#mission [data-enigme="E3"]');
   for (const id of ['A01', 'A02', 'A03', 'A04']) await e2.locator(`[data-item="${id}"]`).click();
   await e2.getByText('Résolue', { exact: false }).waitFor();
   assert.equal(await page.locator('#pieces').textContent(), '4');
@@ -482,11 +482,46 @@ test('mission : remettre les archives dans l’ordre (E2) en cliquant', async ()
 });
 
 test('voyage : l’écran tremble légèrement à chaque changement d’époque', async () => {
-  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=s08-roue');
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret&objectif=0');
   assert.equal(await page.locator('body').getAttribute('data-secousses'), null);
-  assert.ok(await nextUntil(page, '#travel', 20));
+  assert.ok(await nextUntil(page, '#travel', 30));
   await page.click('#travel');
   await page.waitForFunction(() => document.body.dataset.year === '2014');
   assert.equal(await page.locator('body').getAttribute('data-secousses'), '1');
+  await ctx.close();
+});
+
+// ---------- Version finale : images de Jessy et expressions de Delbot ----------
+
+test('Oslo : la salle du Nobel en fond et Malala avec son portrait', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f04-oslo');
+  assert.equal(await page.locator('#decor img').getAttribute('src'), 'assets/decors/2014-oslo.jpg');
+  assert.equal(await page.locator('[data-crowd="malala"] img').getAttribute('src'), 'assets/personnages/malala.png');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('2018 : le décor change au bon moment, et l’expression de Delbot change avec ses répliques', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f09-2018');
+  assert.equal(await page.locator('#decor').getAttribute('data-decor'), 'assets/decors/2018-lancement.jpg');
+  const poses = new Set();
+  for (let i = 0; i < 8; i++) {
+    await page.click('#next');
+    if (await page.locator('#bubble').isVisible()) poses.add(await page.locator('#delbo').getAttribute('data-pose'));
+  }
+  assert.notEqual(await page.locator('#decor').getAttribute('data-decor'), 'assets/decors/2018-lancement.jpg');
+  assert.ok(poses.size >= 3, `expressions vues : ${[...poses]}`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('2042 : le mini-jeu « Rendre la nuit » s’ouvre, puis l’histoire reprend avec Eli', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=f08-2042');
+  for (let i = 0; i < 20 && !(await page.locator('#minigame').isVisible()); i++) await page.click('#next');
+  assert.ok(await page.locator('#minigame').isVisible());
+  await page.click('#mg-done');
+  assert.ok(await nextUntil(page, '[data-crowd="eli"] .crowd-say', 4));
+  assert.equal(await page.locator('[data-crowd="eli"] img').getAttribute('src'), 'assets/personnages/eli.png');
+  assert.deepEqual(errors, []);
   await ctx.close();
 });

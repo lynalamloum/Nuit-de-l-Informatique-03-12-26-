@@ -1,22 +1,30 @@
 // Mission de Valchat : 3 énigmes liées à l'histoire, qui rapportent des pièces (logique pure, testée).
-// Une énigme apparaît quand le joueur a atteint la scène `after` du parcours S01 → S18.
-import { V3_SCENES } from './story-v3.js';
+// Une énigme apparaît quand le joueur a atteint la scène `after` du parcours (js/story-final.js).
+import { FINAL_SCENES } from './story-final.js';
 
 export const REWARD = 4; // pièces par énigme résolue (une seule fois)
 
 export const ENIGMES = [
   {
-    id: 'E1', after: 's03-esplanade', type: 'texte',
-    titre: 'La date du panneau',
-    question: 'Valchat : « Pour calibrer la roue, j’ai besoin de la date exacte affichée sur le panneau de l’esplanade, à votre réveil. »',
-    indice: 'Le jour où Delbot est arrivé, vingt ans après la Nuit de l’Info. Format JJ/MM/AAAA.',
+    id: 'E1', after: 'f02-esplanade', type: 'texte',
+    titre: 'La date de l’arrivée',
+    question: 'Valchat : « Pour calibrer la roue, j’ai besoin de la date exacte de votre arrivée sur l’esplanade de 2046. »',
+    indice: 'Vingt ans jour pour jour après la Nuit de l’Info du 3 décembre 2026. Format JJ/MM/AAAA.',
     reponses: ['03122046', '3122046', '3decembre2046'],
   },
   {
-    id: 'E2', after: 's13-2022', type: 'ordre',
+    id: 'E2', after: 'f10-connor', type: 'texte',
+    titre: 'Le dossier chiffré de Connor',
+    question: 'Connor : « Le nom du dossier confidentiel est chiffré dans le système central : PROJET RUSKHXV. Pouvez-vous le lire ? »',
+    chiffre: 'RUSKHXV',
+    indice: 'Chaque lettre a avancé de 3 places dans l’alphabet (A devient D). Reculez de 3 pour lire le nom.',
+    reponses: ['orpheus', 'projetorpheus'],
+  },
+  {
+    id: 'E3', after: 'f13-2025', type: 'ordre',
     titre: 'Les archives en désordre',
-    question: 'Margaret : « Les archives sont arrivées en vrac au dépôt. Remettez-les dans l’ordre, de la plus ancienne à la plus récente. »',
-    indice: 'Delbot les a découvertes à l’envers : 2025, 2023, 2022… mais Oslo vient avant tout le reste.',
+    question: 'Valchat : « Les archives de votre carnet sont arrivées en vrac au musée. Remettez-les dans l’ordre, de la plus ancienne à la plus récente. »',
+    indice: 'Oslo vient avant tout le reste ; ChatGPT arrive avant les alertes des créateurs, et l’étude de juin 2025 en dernier.',
     items: [
       { id: 'A03', label: 'Les alertes publiques sur les risques de l’IA' },
       { id: 'A01', label: 'Malala et le droit à l’éducation' },
@@ -25,17 +33,9 @@ export const ENIGMES = [
     ],
     solution: ['A01', 'A02', 'A03', 'A04'],
   },
-  {
-    id: 'E3', after: 's16-salle-technique', type: 'texte',
-    titre: 'Le message chiffré de Valentin',
-    question: 'Dans la salle technique, la fin du message de Valentin est chiffrée : « Le but n’était pas de prédire… mais de montrer une SRVVLELOLWH. »',
-    chiffre: 'SRVVLELOLWH',
-    indice: 'Chaque lettre a avancé de 3 places dans l’alphabet (A devient D). Reculez de 3 pour lire le mot.',
-    reponses: ['possibilite'],
-  },
 ];
 
-const ORDER = V3_SCENES.map((s) => s.id);
+const ORDER = FINAL_SCENES.map((s) => s.id);
 const byId = new Map(ENIGMES.map((e) => [e.id, e]));
 
 /** Minuscules, sans accents, espaces ni ponctuation : « 3 Décembre » → « 3decembre ». */

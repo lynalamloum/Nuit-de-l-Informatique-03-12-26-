@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENES, START_SCENE } from '../../js/histoire.js';
-import { V3_SCENES } from '../../js/story-v3.js';
+import { FINAL_SCENES } from '../../js/story-final.js';
 import * as partie from '../../js/story-data.js';
 
 const byId = new Map(SCENES.map((s) => [s.id, s]));
@@ -16,21 +16,21 @@ function parcours() {
   return ids;
 }
 
-test('l’histoire commence en S01, au bâtiment G de la Nuit de l’Info', () => {
-  assert.equal(START_SCENE, 's01-batiment-g');
+test('l’histoire commence au bâtiment G de la Nuit de l’Info (prologue 2026)', () => {
+  assert.equal(START_SCENE, 'f01-prologue');
 });
 
-test('le parcours suit le scénario v3 dans l’ordre, de S01 à S18', () => {
-  assert.deepEqual(parcours(), V3_SCENES.map((s) => s.id));
+test('le parcours suit la version finale dans l’ordre, du prologue au musée', () => {
+  assert.deepEqual(parcours(), FINAL_SCENES.map((s) => s.id));
 });
 
-test('S18 termine le jeu', () => {
-  assert.equal(byId.get('s18-revelation').exit, undefined);
+test('l’ouverture du musée termine le jeu', () => {
+  assert.equal(byId.get('f15-musee').exit, undefined);
 });
 
 test('la roue ne sert que pour changer d’année, sinon on continue', () => {
   for (const s of SCENES) {
-    if (!s.exit || !s.id.startsWith('s')) continue;
+    if (!s.exit || !s.id.startsWith('f')) continue;
     const to = byId.get(s.exit.to);
     const label = to.year === s.year ? 'Continuer ▸' : `Tourner la roue → ${to.year}`;
     assert.equal(s.exit.label, label, s.id);
