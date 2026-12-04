@@ -22,3 +22,14 @@ test('spritePixels : les pixels colorés, sans les transparents', () => {
     { x: 0, y: 1, color: '#222' },
   ]);
 });
+
+test('petit Valentin (16 × 16, pull bleu marine) et tête de Margaret (12 × 12, lunettes)', async () => {
+  const { VALENTIN_FLY, MARGARET_HEAD } = await import('../../js/pixel-art.js');
+  assert.equal(VALENTIN_FLY.length, 16);
+  VALENTIN_FLY.forEach((r) => assert.equal(r.length, 16));
+  assert.equal(MARGARET_HEAD.length, 12);
+  MARGARET_HEAD.forEach((r) => assert.equal(r.length, 12));
+  for (const c of [...VALENTIN_FLY, ...MARGARET_HEAD].join('')) if (c !== '.') assert.ok(PALETTE[c], `lettre inconnue ${c}`);
+  assert.ok(VALENTIN_FLY.join('').includes('n'), 'pull bleu marine');
+  assert.ok(MARGARET_HEAD.join('').includes('g'), 'lunettes');
+});
