@@ -3,7 +3,7 @@
 /** Les 8 poses des planches (assets/<perso>/<pose>.png). */
 export const POSES = ['default', 'content', 'reflechit', 'choque', 'sceptique', 'serieux', 'depite', 'fier'];
 
-const SPRITES = new Set(['delbo', 'connor', 'valentin']);
+const SPRITES = new Set(['delbo', 'connor', 'valentin', 'margaret']);
 const CALM = ['default', 'fier', 'serieux'];
 const IDLE = ['default', 'reflechit', 'default', 'sceptique', 'default', 'fier'];
 

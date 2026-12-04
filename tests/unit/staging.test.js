@@ -30,10 +30,11 @@ test('idlePose : les personnages changent doucement de pose sans qu’on clique'
   assert.equal(idlePose('connor', 5), idlePose('connor', 5), 'même temps → même pose');
 });
 
-test('spriteDir : Delbo, Connor et Valentin ont des images, pas les autres', () => {
+test('spriteDir : Delbo, Connor, Valentin et Margaret ont des images, pas les autres', () => {
   assert.equal(spriteDir('connor'), 'assets/connor');
   assert.equal(spriteDir('valentin'), 'assets/valentin');
   assert.equal(spriteDir('delbo'), 'assets/delbo');
+  assert.equal(spriteDir('margaret'), 'assets/margaret');
   assert.equal(spriteDir('mina'), null);
 });
 
