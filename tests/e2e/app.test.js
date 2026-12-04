@@ -50,10 +50,18 @@ async function nextUntil(page, sel, n = 12) {
   const target = page.locator(sel);
   for (let i = 0; i < n && !(await target.isVisible()); i++) {
     // un choix bloque « Continuer » : on prend la première option (sauf si c'est le choix qu'on attend)
-    if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
+    if (await page.locator('#runner').isVisible()) await winRace(page);
+    else if (await page.locator('#choices').isVisible()) await page.locator('#choices button').first().click();
     else await page.click('#next');
   }
   return target.isVisible();
+}
+
+// Course de Delbo (ouverte avec ?objectif=15) : on démarre et on attend la victoire.
+async function winRace(page) {
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'won', null, { timeout: 8000 });
+  await page.click('#runner-done');
 }
 
 async function goTo2034(page) {
@@ -197,7 +205,7 @@ test('sans ?scene, le jeu commence en S01 : Delbot et Valentin au bâtiment G', 
 });
 
 test('histoire complète du scénario v3, de S01 à « Le futur n’est pas écrit. »', async () => {
-  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '');
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?objectif=15');
   for (const year of [2046, 2014, 2046, 2025, 2023, 2022, 2046, 2026]) {
     assert.ok(await nextUntil(page, '#travel', 200), `voyage vers ${year} proposé`);
     await page.click('#travel');
@@ -324,5 +332,55 @@ test('Valentin a son image ; Delbo passe derrière quand un autre parle', async 
   assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), true);
   assert.ok(await nextUntil(page, '#bubble'));
   assert.equal(await page.locator('#delbo').evaluate((d) => d.classList.contains('is-back')), false, 'Delbo devant quand il parle');
+  await ctx.close();
+});
+
+// ---------- Mini-jeu de course (S10, selon les choix face à Connor) ----------
+
+// Avance jusqu'au premier choix de S10 et prend l'option `n` (0, 1 ou 2).
+async function connorChoice(page, n) {
+  assert.ok(await nextUntil(page, '#choices', 30));
+  await page.locator('#choices button').nth(n).click();
+}
+
+test('S10 : esquiver Connor lance la course ; Espace démarre, objectif atteint, l’histoire reprend', async () => {
+  const { page, errors, ctx } = await open({ width: 1280, height: 720 }, '?scene=s10-connor&objectif=15');
+  await connorChoice(page, 2);
+  for (let i = 0; i < 5 && !(await page.locator('#runner').isVisible()); i++) await page.click('#next');
+  assert.ok(await page.locator('#runner').isVisible(), 'la course s’ouvre');
+  await page.locator('#runner').getByText('Connor le suit', { exact: false }).waitFor();
+  assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'ready');
+  await page.keyboard.press('Space');
+  assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
+  await page.waitForFunction(() => document.querySelector('#runner').dataset.phase === 'won', null, { timeout: 8000 });
+  assert.match(await page.locator('#runner-score').textContent(), /\d+/);
+  await page.click('#runner-done');
+  assert.equal(await page.locator('#runner').isVisible(), false);
+  await page.locator('#terminal').getByText('Course réussie', { exact: false }).first().waitFor();
+  assert.ok(await nextUntil(page, '[data-crowd="connor"] .crowd-say', 5), 'l’histoire continue avec Connor');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('S10 : répondre normalement à Connor ne lance pas de course', async () => {
+  const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=s10-connor');
+  await connorChoice(page, 0);
+  for (let i = 0; i < 6; i++) await page.click('#next');
+  assert.equal(await page.locator('#runner').isVisible(), false);
+  await ctx.close();
+});
+
+test('téléphone : toucher l’écran de la course démarre et fait sauter', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(`${base}?scene=s10-connor&objectif=1000`);
+  await connorChoice(page, 2);
+  for (let i = 0; i < 5 && !(await page.locator('#runner').isVisible()); i++) await page.click('#next');
+  const canvas = await box(page, '#runner-canvas');
+  assert.ok(canvas.width <= 390 && canvas.width > 300, `canvas à la largeur du téléphone (${canvas.width})`);
+  await page.tap('#runner-canvas');
+  assert.equal(await page.locator('#runner').getAttribute('data-phase'), 'running');
+  await page.tap('#runner-canvas');
+  await page.waitForFunction(() => Number(document.querySelector('#runner').dataset.jumpY) > 0, null, { timeout: 2000 });
   await ctx.close();
 });
