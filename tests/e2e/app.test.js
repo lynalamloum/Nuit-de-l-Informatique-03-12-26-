@@ -502,9 +502,11 @@ test('voyage : l’écran tremble légèrement à chaque changement d’époque'
   const { page, ctx } = await open({ width: 1280, height: 720 }, '?scene=f03-margaret&objectif=0');
   assert.equal(await page.locator('body').getAttribute('data-secousses'), null);
   assert.ok(await nextUntil(page, '#travel', 30));
+  // 1re secousse : les remous de la traversée sous la Manche (avant Oslo)
+  assert.equal(await page.locator('body').getAttribute('data-secousses'), '1');
   await page.click('#travel');
   await page.waitForFunction(() => document.body.dataset.year === '2014');
-  assert.equal(await page.locator('body').getAttribute('data-secousses'), '1');
+  assert.equal(await page.locator('body').getAttribute('data-secousses'), '2', 'puis à l’arrivée à Oslo');
   await ctx.close();
 });
 
