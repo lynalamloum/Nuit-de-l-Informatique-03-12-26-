@@ -63,9 +63,45 @@ On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refact
 | `js/svg.js` | décors par époque, figurants, disque de la roue |
 | `js/layout.js` | `bubbleShift` : garde les bulles des figurants dans la scène |
 | `js/parts.js` | assemblage avec les parties des coéquipiers |
+| `js/game-state.js` | variables des choix, archives, scène courante, sauvegarde |
 | `js/main.js` | branchement au DOM (couvert par les tests e2e) |
 
 Tous les modules sauf `main.js` sont purs (sans DOM) et testés avec `node --test`.
+
+## Choix, variables et sauvegarde (`js/game-state.js`)
+
+Moteur décrit dans la bible (§5 et §9). Il n'est pas encore branché aux scènes.
+
+| Variable | Valeurs |
+|---|---|
+| `confianceConnor` | 0 à 3 |
+| `confianceMina` | 0 à 2 |
+| `visionProgres` | `'prudence'`, `'equilibre'` (départ), `'liberte'` |
+| `archives` | liste d'identifiants (sans doublon) |
+| `equilibreNuit` | 0 à 4 |
+| `preuvesValentin` | 0 à 3 |
+
+```js
+import { createGameState, loadGameState, hasSave } from './game-state.js';
+
+const game = hasSave(localStorage) ? loadGameState(localStorage) : createGameState();
+
+game.setVariable('visionProgres', 'liberte');
+game.addVariable('confianceConnor', 1);         // reste toujours dans les bornes
+game.unlockArchive('malala-2014');               // true si nouvelle archive
+game.condition('archives', '>=', 4);             // nombre d'archives
+game.condition('archives', 'contient', 'malala-2014');
+game.condition('confianceConnor', '>=', 2);      // opérateurs : == != > >= < <=
+game.nextScene('acte1_2046');
+
+// Effets d'un choix (Choice : label, effects, nextLine)
+game.applyEffects({ set: { visionProgres: 'prudence' }, add: { confianceMina: 1 }, unlock: ['iss-2006'] });
+
+game.save(localStorage);                         // false si le stockage est bloqué
+```
+
+Une sauvegarde abîmée ou modifiée à la main ne bloque jamais le jeu : on repart
+d'une nouvelle partie, ou les valeurs sont remises dans leurs bornes.
 
 ## Brancher avec les autres parties
 
