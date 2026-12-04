@@ -15,6 +15,7 @@ import { createCarnetUI } from './carnet-ui.js';
 import { codeObjectifs } from './archives-environnement.js';
 import { createMissionUI } from './mission-ui.js';
 import { createMiniGamesUI } from './minijeux-ui.js';
+import { createTraverseeUI } from './traversee-ui.js';
 
 const $ = (id) => document.getElementById(id);
 const store = (() => { try { return localStorage; } catch { return null; } })(); // null si le navigateur le bloque
@@ -40,7 +41,7 @@ const engine = createStoryEngine(SCENES, startId, { game });
 const carnet = createCarnetUI(game);
 const mission = createMissionUI(game, {
   sceneId: () => engine.scene().id,
-  onNew: (e) => logLine('choice', `Nouvelle énigme dans la mission de Valchat : « ${e.titre} » (bouton 🎯 Mission).`),
+  onNew: (e) => logLine('choice', `Nouvelle énigme du Cyber Escape Challenge : « ${e.titre} » (bouton 🔐 en haut).`),
 });
 // ?objectif=0 : mini-jeux gagnés tout de suite (tests, démonstration)
 const objectif = new URLSearchParams(location.search).get('objectif');
@@ -201,7 +202,8 @@ function renderStep(step) {
       break;
     case 'minigame':
       logLine('narration', step.text);
-      playParc(); // « Parc vivant » : la mission de 2042 se joue dans le décor
+      if (step.id === 'traversee') traversee.open();
+      else playParc(); // « Parc vivant » : la mission de 2042 se joue dans le décor
       break;
     default: // valchat, narration
       logLine(step.who, step.text, { typed: true });
@@ -265,7 +267,7 @@ function choose(key) {
 }
 
 function goBack() {
-  if (busy || parc.isOpen() || miniGames.isOpen()) return;
+  if (busy || parc.isOpen() || traversee.isOpen() || miniGames.isOpen()) return;
   typer?.skip();
   const r = engine.back();
   if (!r) return;
@@ -307,7 +309,7 @@ addEventListener('resize', () => {
 
 /* ---------- Avancer dans le dialogue ---------- */
 function advance() {
-  if (busy || pendingTravel || parc.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
+  if (busy || pendingTravel || parc.isOpen() || traversee.isOpen() || engine.awaitingChoice() || miniGames.isOpen()) return;
   if (typer && !typer.isDone()) { typer.skip(); return; }
   handle(engine.next());
 }
@@ -339,7 +341,7 @@ function afterTransition(node, ms) {
   });
 }
 
-/* « Remous sous la Manche » : l'écran tremble un peu à l'arrivée dans une autre époque. */
+/* Petite secousse de l'écran à l'arrivée dans une autre époque et pendant les remous sous la Manche. */
 let shakes = 0;
 function shake() {
   shakes += 1;
@@ -420,6 +422,14 @@ function contempler(ms) {
   setTimeout(() => { busy = false; el.next.disabled = false; updateControls(); }, ms);
 }
 
+/* ---------- Traversée sous la Manche (défi Eurotunnel), entre 2046 et Oslo ---------- */
+const traversee = createTraverseeUI(game, {
+  secouer: shake,
+  onPieces: () => mission.refresh(),
+  onFin: () => { el.next.focus({ preventScroll: true }); advance(); },
+});
+pressEffect($('tr-next'));
+
 /* ---------- Démarrage ---------- */
 el.disc.innerHTML = wheelSVG(WHEEL_YEARS);
 setRotation(computeTargetRotation(0, indexOfYear(engine.scene().year), WHEEL_YEARS.length, { turns: 0 }), false);
@@ -434,6 +444,7 @@ document.addEventListener('keydown', (e) => {
   if (!acc.root.hidden) { accueilKey(e); return; }
   if (miniGames.isOpen()) { miniGames.key(e); return; }
   if (parc.isOpen()) { parc.key(e); return; } // le mini-jeu de 2042 garde ses touches
+  if (traversee.isOpen()) { if (e.key === 'Escape') traversee.close(); return; }
   if (carnet.isOpen()) { if (e.key === 'Escape') carnet.close(); return; }
   if (mission.isOpen()) { if (e.key === 'Escape') mission.close(); return; }
   if (e.target instanceof HTMLButtonElement) return; // le bouton gère déjà Entrée/Espace

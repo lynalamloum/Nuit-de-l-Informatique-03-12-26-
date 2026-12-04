@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { ENIGMES, REWARD, available, isCorrect, solve, normalize } from '../../js/enigmes.js';
 import { createGameState } from '../../js/game-state.js';
 import { FINAL_SCENES } from '../../js/story-final.js';
-import { PAGES, genre } from '../../js/carnet.js';
+import { PAGES } from '../../js/carnet.js';
 
-// Mission de Valchat : 3 énigmes liées à l'histoire, qui rapportent des pièces.
+// Cyber Escape Challenge (mission de Valchat) : 3 énigmes liées à l'histoire, qui rapportent des pièces.
 
 test('3 énigmes, chacune débloquée après une scène du parcours, dans l’ordre de l’histoire', () => {
   assert.deepEqual(ENIGMES.map((e) => e.id), ['E1', 'E2', 'E3']);
@@ -17,14 +17,15 @@ test('3 énigmes, chacune débloquée après une scène du parcours, dans l’or
 
 test('available : rien au début, puis les énigmes arrivent au fil des scènes', () => {
   assert.deepEqual(available('f01-prologue'), []);
-  assert.deepEqual(available('f02-esplanade').map((e) => e.id), ['E1']);
+  assert.deepEqual(available('f02-esplanade'), []);
+  assert.deepEqual(available('f03-margaret').map((e) => e.id), ['E1']);
   assert.deepEqual(available('f10-connor').map((e) => e.id), ['E1', 'E2']);
   assert.deepEqual(available('f13-2025').map((e) => e.id), ['E1', 'E2', 'E3']);
   assert.deepEqual(available('f15-musee').map((e) => e.id), ['E1', 'E2', 'E3']);
   assert.deepEqual(available('intro-2014'), [], 'hors du parcours : pas de mission');
 });
 
-test('E1 : la date de l’arrivée en 2046, écrite de plusieurs façons', () => {
+test('E1 : la borne de maintenance 1202 demande la date du jour, écrite de plusieurs façons', () => {
   const e = ENIGMES[0];
   for (const a of ['03122046', '03/12/2046', '3/12/2046', ' 03.12.2046 ', '3 décembre 2046', '3 Decembre 2046']) {
     assert.ok(isCorrect(e, a), a);
@@ -32,15 +33,29 @@ test('E1 : la date de l’arrivée en 2046, écrite de plusieurs façons', () =>
   assert.ok(!isCorrect(e, '03122026'));
 });
 
-test('E3 : remettre les 4 archives dans l’ordre des dates (comme la frise du carnet)', () => {
+test('E3 : le tableau d’enquête relie chaque difficulté à la solution humaine (dernier dialogue)', () => {
   const e = ENIGMES[2];
-  assert.equal(e.type, 'ordre');
-  // les quatre archives de l'énigme : les faits historiques hors salle Environnement (A05 et la fiche S01 n'en font pas partie)
-  const byDate = PAGES.filter((p) => genre(p) === 'fait' && p.salle !== 'Environnement').sort((a, b) => a.date.localeCompare(b.date)).map((p) => p.id);
-  assert.deepEqual([...e.items.map((i) => i.id)].sort(), [...byDate].sort());
-  assert.notDeepEqual(e.items.map((i) => i.id), byDate, 'proposées dans le désordre');
-  assert.ok(isCorrect(e, byDate));
-  assert.ok(!isCorrect(e, [...byDate].reverse()));
+  assert.equal(e.type, 'relier');
+  assert.equal(e.items.length, 4);
+  const good = Object.fromEntries(e.items.map((it) => [it.id, e.solution[it.id]]));
+  assert.ok(isCorrect(e, good));
+  const swapped = { ...good, [e.items[0].id]: good[e.items[1].id], [e.items[1].id]: good[e.items[0].id] };
+  assert.ok(!isCorrect(e, swapped));
+  assert.ok(!isCorrect(e, {}), 'tout doit être relié');
+  // chaque solution proposée est une vraie option, et les options ne sont pas dans l'ordre des difficultés
+  const ids = e.options.map((o) => o.id);
+  assert.deepEqual([...ids].sort(), Object.values(e.solution).sort());
+  assert.notDeepEqual(ids, e.items.map((it) => e.solution[it.id]));
+});
+
+test('aide graduée : indice après 2 erreurs, solution accompagnée après 3', async () => {
+  const { aide } = await import('../../js/enigmes.js');
+  assert.equal(aide(0), 'aucune');
+  assert.equal(aide(1), 'aucune');
+  assert.equal(aide(2), 'indice');
+  assert.equal(aide(3), 'solution');
+  assert.equal(aide(7), 'solution');
+  for (const e of ENIGMES) assert.ok(e.indice && e.solutionTexte, `${e.id} : indice et solution écrits`);
 });
 
 test('E2 : le dossier chiffré de Connor (décalage de 3 lettres) cache PROJET ORPHEUS', () => {

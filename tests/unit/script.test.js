@@ -211,3 +211,8 @@ test('Jeu nuit : lance le mini-jeu « Parc vivant » de la partie environnement'
   const { steps } = parseScript('Jeu nuit : Règle les lampadaires.');
   assert.deepEqual(steps, [{ who: 'minigame', id: 'parc-vivant', text: 'Règle les lampadaires.' }]);
 });
+
+test('Jeu manche : lance la traversée sous la Manche (défi Eurotunnel)', () => {
+  const { steps } = parseScript('Jeu manche : Le tunnel approche.');
+  assert.deepEqual(steps, [{ who: 'minigame', id: 'traversee', text: 'Le tunnel approche.' }]);
+});

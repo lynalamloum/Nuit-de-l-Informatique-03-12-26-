@@ -78,7 +78,7 @@ test('final : choix gardés (société, Connor, 2022, 2023, 2025), sans répliqu
 
 test('final : mini-jeux (serpent avec Margaret, « Parc vivant » en 2042, course avec Connor, vol au retour)', () => {
   const games = all.filter((st) => st.who === 'game' || st.who === 'minigame').map((st) => `${st.scene}:${st.game ?? st.id}`);
-  assert.deepEqual(games, ['f03-margaret:serpent', 'f08-2042:parc-vivant', 'f10-connor:course', 'f10-connor:course', 'f14-retour:vol']);
+  assert.deepEqual(games, ['f03-margaret:serpent', 'f03-margaret:traversee', 'f08-2042:parc-vivant', 'f10-connor:course', 'f10-connor:course', 'f14-retour:vol']);
 });
 
 test('final : chaque page du carnet est obtenue quelque part', () => {
@@ -88,4 +88,19 @@ test('final : chaque page du carnet est obtenue quelque part', () => {
     (st.options ?? []).forEach((o) => (o.effects?.unlock ?? []).forEach((id) => unlocked.add(id)));
   }
   assert.deepEqual([...unlocked].sort(), PAGES.map((p) => p.id).sort());
+});
+
+test('final : dernier dialogue Delbot / Valentin (Nanterre, décembre 2026), mot pour mot', () => {
+  const t = texts('f14-retour');
+  const joined = t.join(' ');
+  assert.ok(t.includes('Le terminal de la salle de réunion de Nanterre crépite une dernière fois avant de stabiliser sa fréquence. Nous sommes revenus en décembre 2026. Face à Valentin, l\'unité Delbot projette sur l\'écran mural l\'ensemble des archives restaurées, du badge 1202 de Margaret Hamilton jusqu\'aux relevés environnementaux de 2042.'));
+  assert.match(joined, /Tu\.\.\. tu as remonté tout le fil \? Les journaux de 2038, l'accès au serveur, les alertes de 2023\.\.\./);
+  assert.match(joined, /Une page blanche ne protège personne, Valentin\./);
+  assert.match(joined, /Margaret Hamilton n'a pas renoncé\. Elle a inventé la rigueur de l'ingénierie logicielle/);
+  assert.match(joined, /On ne cache plus les erreurs, on s'en sert comme d'une boussole\./);
+  assert.equal(t.at(-1), 'L\'avenir n\'est pas écrit : il reste entre nos mains.');
+  // les didascalies deviennent des expressions de Valentin, pas du texte
+  assert.ok(!joined.includes('reculant d\'un pas'));
+  const valentin = byId.get('f14-retour').steps.filter((st) => st.crowd === 'valentin').map((st) => st.pose);
+  assert.ok(new Set(valentin).size >= 3, `expressions de Valentin : ${valentin}`);
 });
