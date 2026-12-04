@@ -1,361 +1,325 @@
 // Scènes de la bible (LYNA_Bible_2046.pdf, §4 « Scénario intégral et dialogues »)
 // qui entourent la partie 2014 → 2006 (js/story-data.js, inchangée).
-// Même format que story-data.js. Les sorties (exit) sont branchées dans js/histoire.js.
+// Chaque dialogue s'écrit comme un script : « Nom : réplique », une réplique par ligne.
+//   Delbot, Valchat et Narration ont leur place à l'écran ; les autres noms deviennent des figurants.
+// Les sorties (exit) sont branchées dans js/histoire.js.
 // Les choix, mini-jeux et énigmes de la bible viendront dans une étape suivante.
+import { parseScript } from './script.js';
+
+const scene = (id, year, title, script) => ({ id, year, title, ...parseScript(script) });
 
 export const BIBLE_SCENES = [
-  {
-    id: "prologue-2026",
-    year: 2026,
-    title: "Prologue — La Nuit de l'Info",
-    crowd: [{ id: "etudiant1", name: "Étudiant 1", x: 15 }, { id: "etudiant2", name: "Étudiant 2", x: 50 }, { id: "valentin", name: "Valentin", x: 85 }],
-    steps: [
-      { who: 'crowd', crowd: "etudiant1", text: "On prend le défi cybersécurité ou le défi accessibilité ?" },
-      { who: 'crowd', crowd: "etudiant2", text: "On prend déjà un café. Après, on décidera de notre avenir." },
-      { who: 'delbo', text: "Excellente méthode. En programmation, on installe d'abord les dépendances et on panique ensuite." },
-      { who: 'crowd', crowd: "etudiant1", text: "Monsieur, vous participez aussi ?" },
-      { who: 'delbo', text: "Je supervise. C'est un mot élégant pour dire que je vais poser des questions et vous empêcher de supprimer la base de données." },
-      { who: 'narration', text: "Delbot aperçoit Valentin près d'un ordinateur isolé. Ils se connaissent depuis plusieurs années." },
-      { who: 'delbo', text: "Valentin ? Ça alors. Je pensais que tu avais définitivement quitté les salles informatiques." },
-      { who: 'crowd', crowd: "valentin", text: "Je n'ai jamais vraiment quitté les systèmes. Je me contente de les regarder évoluer." },
-      { who: 'delbo', text: "C'est une façon polie de dire que tu viens vérifier si on fait encore des erreurs ?" },
-      { who: 'crowd', crowd: "valentin", text: "Je n'ai pas besoin de venir pour ça. Les journaux de compilation sont très bavards." },
-      { who: 'delbo', text: "Toujours aussi chaleureux. Tu devrais mettre ça sur ta carte de visite." },
-      { who: 'crowd', crowd: "valentin", text: "Tu as l'air en forme." },
-      { who: 'delbo', text: "C'est le café. Il remplace le sommeil depuis quelques heures." },
-      { who: 'crowd', crowd: "valentin", text: "Je voulais te montrer une interface expérimentale. Elle est conçue pour répondre à une question : que restera-t-il de nos réussites dans vingt ans ?" },
-      { who: 'delbo', text: "Une question simple ? Tu as toujours eu une définition très personnelle de la simplicité." },
-      { who: 'crowd', crowd: "valentin", text: "Écris ce que tu veux. Ne cherche pas à deviner la bonne réponse." },
-      { who: 'narration', text: "L'écran affiche : ARCHIVE / PROMPT INITIAL." },
-      { who: 'valchat', text: "Interface active. Bonjour, Delbot." },
-      { who: 'delbo', text: "Elle connaît mon prénom. C'est pratique. Un peu intrusif, mais pratique." },
-      { who: 'crowd', crowd: "valentin", text: "Elle dispose d'un profil de démonstration. Rien de plus." },
-      { who: 'delbo', text: "Essayons : « Montre-moi ce que l'humanité aura réussi à accomplir en 2046. »" },
-      { who: 'valchat', text: "Requête acceptée. Préparation d'une projection temporelle." },
-      { who: 'delbo', text: "Projection temporelle ? Valentin, c'est quoi cette formulation ?" },
-      { who: 'crowd', crowd: "valentin", text: "Regarde l'écran." },
-      { who: 'narration', text: "L'écran montre une ville immense, un ciel blanc, un laboratoire et un androïde. La roue apparaît en surimpression." },
-      { who: 'valchat', text: "Anomalie de synchronisation. Coordonnées temporelles verrouillées : 2046." },
-      { who: 'delbo', text: "Attends… verrouillées comment ?" },
-      { who: 'crowd', crowd: "valentin", text: "Delbot—" },
-      { who: 'narration', text: "Flash blanc. Le son se coupe." },
-      { who: 'delbo', text: "Je retire ce que j'ai dit. Ce n'était pas le café." },
-      { who: 'valchat', text: "Transfert terminé. Bienvenue en 2046." },
-      { who: 'delbo', text: "Valentin ? VALENTIN ? Bon. Très bien. Je vais avoir une conversation assez désagréable avec lui." },
-      { who: 'valchat', text: "Je vous recommande d'abord de vérifier que vous êtes entier." },
-      { who: 'delbo', text: "Merci. J'apprécie le suivi médical." },
-    ],
-  },
+  scene('prologue-2026', 2026, "Prologue — La Nuit de l'Info", `
+Étudiant 1 : On prend le défi cybersécurité ou le défi accessibilité ?
+Étudiant 2 : On prend déjà un café. Après, on décidera de notre avenir.
+Delbot : Excellente méthode. En programmation, on installe d'abord les dépendances et on panique ensuite.
+Étudiant 1 : Monsieur, vous participez aussi ?
+Delbot : Je supervise. C'est un mot élégant pour dire que je vais poser des questions et vous empêcher de supprimer la base de données.
+Narration : Delbot aperçoit Valentin près d'un ordinateur isolé. Ils se connaissent depuis plusieurs années.
+Delbot : Valentin ? Ça alors. Je pensais que tu avais définitivement quitté les salles informatiques.
+Valentin : Je n'ai jamais vraiment quitté les systèmes. Je me contente de les regarder évoluer.
+Delbot : C'est une façon polie de dire que tu viens vérifier si on fait encore des erreurs ?
+Valentin : Je n'ai pas besoin de venir pour ça. Les journaux de compilation sont très bavards.
+Delbot : Toujours aussi chaleureux. Tu devrais mettre ça sur ta carte de visite.
+Valentin : Tu as l'air en forme.
+Delbot : C'est le café. Il remplace le sommeil depuis quelques heures.
+Valentin : Je voulais te montrer une interface expérimentale. Elle est conçue pour répondre à une question : que restera-t-il de nos réussites dans vingt ans ?
+Delbot : Une question simple ? Tu as toujours eu une définition très personnelle de la simplicité.
+Valentin : Écris ce que tu veux. Ne cherche pas à deviner la bonne réponse.
+Narration : L'écran affiche : ARCHIVE / PROMPT INITIAL.
+Valchat : Interface active. Bonjour, Delbot.
+Delbot : Elle connaît mon prénom. C'est pratique. Un peu intrusif, mais pratique.
+Valentin : Elle dispose d'un profil de démonstration. Rien de plus.
+Delbot : Essayons : « Montre-moi ce que l'humanité aura réussi à accomplir en 2046. »
+Valchat : Requête acceptée. Préparation d'une projection temporelle.
+Delbot : Projection temporelle ? Valentin, c'est quoi cette formulation ?
+Valentin : Regarde l'écran.
+Narration : L'écran montre une ville immense, un ciel blanc, un laboratoire et un androïde. La roue apparaît en surimpression.
+Valchat : Anomalie de synchronisation. Coordonnées temporelles verrouillées : 2046.
+Delbot : Attends… verrouillées comment ?
+Valentin : Delbot—
+Narration : Flash blanc. Le son se coupe.
+Delbot : Je retire ce que j'ai dit. Ce n'était pas le café.
+Valchat : Transfert terminé. Bienvenue en 2046.
+Delbot : Valentin ? VALENTIN ? Bon. Très bien. Je vais avoir une conversation assez désagréable avec lui.
+Valchat : Je vous recommande d'abord de vérifier que vous êtes entier.
+Delbot : Merci. J'apprécie le suivi médical.
+`),
 
-  {
-    id: "acte1-2046",
-    year: 2046,
-    title: "Acte I — Le progrès a un prix",
-    crowd: [{ id: "mina", name: "Mina", x: 20 }, { id: "connor", name: "Connor", x: 80 }],
-    steps: [
-      { who: 'delbo', text: "Bon… C'est donc ça, 2046. J'espérais au moins des voitures volantes." },
-      { who: 'valchat', text: "Les transports aériens individuels n'ont pas été généralisés." },
-      { who: 'delbo', text: "Quarante ans pour garder les voitures sur la route. L'humanité sait rester fidèle à ses habitudes." },
-      { who: 'valchat', text: "La ville est alimentée par un réseau énergétique optimisé. Les déplacements, la distribution et plusieurs services publics sont coordonnés par une intelligence artificielle centrale." },
-      { who: 'delbo', text: "Elle fait les plannings, les courses et le ménage aussi ?" },
-      { who: 'valchat', text: "Dans certains foyers, oui." },
-      { who: 'delbo', text: "Il ne lui manque plus qu'à corriger les copies." },
-      { who: 'valchat', text: "Cette fonction a été proposée. Elle a été refusée par plusieurs établissements." },
-      { who: 'delbo', text: "Enfin une bonne décision." },
-      { who: 'narration', text: "Mina tente de faire fonctionner une borne. Écran : ACCÈS REFUSÉ — PROFIL DE RISQUE NON CONFORME." },
-      { who: 'crowd', crowd: "mina", text: "Encore ? J'ai déjà validé trois fois mon identité." },
-      { who: 'delbo', text: "Vous avez un problème ?" },
-      { who: 'crowd', crowd: "mina", text: "La borne dit que je ne peux pas accéder au quartier médical. Mon profil a été déclassé cette nuit." },
-      { who: 'delbo', text: "Et vous savez pourquoi ?" },
-      { who: 'crowd', crowd: "mina", text: "Non. Le système ne donne jamais la raison exacte. Il dit que c'est pour ma sécurité." },
-      { who: 'delbo', text: "C'est pratique, une machine qui décide et qui ne donne pas d'explication. Ça évite les débats." },
-      { who: 'crowd', crowd: "mina", text: "Vous n'êtes pas d'ici, vous." },
-      { who: 'delbo', text: "C'est si visible ?" },
-      { who: 'crowd', crowd: "mina", text: "Vous regardez les panneaux au lieu de les suivre." },
-      { who: 'delbo', text: "Je suis professeur. C'est une déformation professionnelle." },
-      { who: 'crowd', crowd: "mina", text: "Alors vous devriez savoir qu'un système peut être très efficace et quand même injuste." },
-      { who: 'delbo', text: "Je commence à le comprendre." },
-      { who: 'valchat', text: "Mina semble connaître les dysfonctionnements du réseau central. Elle pourrait vous aider." },
-      { who: 'delbo', text: "Vous connaissez un moyen de sortir de cette zone ?" },
-      { who: 'crowd', crowd: "mina", text: "Oui. Mais pas sans récupérer une autorisation dans le centre d'archives." },
-      { who: 'delbo', text: "Un centre d'archives ? Enfin un endroit qui me parle." },
-      { who: 'crowd', crowd: "mina", text: "Les archives anciennes sont les seules données que le système n'a pas entièrement réécrites." },
-      { who: 'delbo', text: "Pourquoi les réécrire ?" },
-      { who: 'crowd', crowd: "mina", text: "Parce que les gens qui se souviennent des anciennes décisions posent parfois de mauvaises questions." },
-      { who: 'delbo', text: "Cette roue… Vous savez ce que c'est ?" },
-      { who: 'crowd', crowd: "mina", text: "Je l'ai vue sur des fichiers interdits. On l'appelle le dispositif d'origine." },
-      { who: 'valchat', text: "Je confirme. Il s'agit du point d'ancrage temporel." },
-      { who: 'delbo', text: "Parfait. Je dois retrouver des archives pour réparer une roue, dans une ville où les archives sont interdites. Une journée normale." },
-      { who: 'crowd', crowd: "mina", text: "Si vous m'aidez à ouvrir le centre, je vous aiderai à trouver votre chemin." },
-      { who: 'delbo', text: "Marché conclu. J'ai toujours aimé les travaux de groupe." },
-      { who: 'crowd', crowd: "mina", text: "Vous avez réussi." },
-      { who: 'delbo', text: "Je préfère dire que la borne a fini par comprendre mon charme." },
-      { who: 'valchat', text: "La probabilité que votre charme ait influencé le résultat est faible." },
-      { who: 'delbo', text: "Je vais faire comme si je n'avais pas entendu." },
-      { who: 'narration', text: "Un androïde en costume sombre entre dans le hall : Connor, unité RK800." },
-      { who: 'crowd', crowd: "connor", text: "Delbot ?" },
-      { who: 'delbo', text: "Ça dépend. C'est pour une bonne nouvelle ou pour une contravention ?" },
-      { who: 'crowd', crowd: "connor", text: "Je suis l'agent Connor, unité RK800. Vous êtes signalé comme individu non enregistré." },
-      { who: 'delbo', text: "Je suis surtout très mal enregistré, visiblement." },
-      { who: 'crowd', crowd: "connor", text: "Votre identité ne correspond à aucune base accessible. Votre empreinte biométrique ne renvoie aucun résultat. Votre équipement présente une signature inconnue." },
-      { who: 'delbo', text: "Vous avez oublié « bonjour ». C'est important, le bonjour." },
-      { who: 'crowd', crowd: "connor", text: "Bonjour. Je suis l'agent Connor. Vous êtes toujours un individu non enregistré." },
-      { who: 'delbo', text: "Merci. C'est beaucoup mieux." },
-      { who: 'crowd', crowd: "connor", text: "Je vais vous poser quelques questions. Je vous conseille de répondre précisément." },
-      { who: 'crowd', crowd: "mina", text: "Il n'a rien fait." },
-      { who: 'crowd', crowd: "connor", text: "Je n'ai pas affirmé le contraire." },
-      { who: 'delbo', text: "Vous avez l'air de quelqu'un qui aime les faits." },
-      { who: 'crowd', crowd: "connor", text: "C'est généralement utile dans une enquête." },
-      { who: 'delbo', text: "Et l'humour ?" },
-      { who: 'crowd', crowd: "connor", text: "Je suis en cours d'apprentissage." },
-      { who: 'crowd', crowd: "connor", text: "Vous affirmez venir de 2026. C'est une déclaration extraordinaire." },
-      { who: 'delbo', text: "Je sais. J'aurais préféré une destination avec un meilleur climat." },
-      { who: 'crowd', crowd: "connor", text: "Vous possédez un objet capable de produire cette anomalie ?" },
-      { who: 'delbo', text: "La roue. Elle m'a amené ici." },
-      { who: 'crowd', crowd: "connor", text: "Une roue." },
-      { who: 'delbo', text: "Oui. Je reconnais que dit comme ça, on dirait une excuse de mauvais élève." },
-      { who: 'crowd', crowd: "connor", text: "Je vais devoir examiner cet objet." },
-      { who: 'valchat', text: "Delbot, la roue réagit à la proximité du réseau central. Il faut partir." },
-      { who: 'crowd', crowd: "connor", text: "Vous venez de recevoir une communication ?" },
-      { who: 'delbo', text: "Non. Enfin si. C'est compliqué." },
-      { who: 'crowd', crowd: "connor", text: "Les situations compliquées sont précisément celles qui nécessitent une enquête." },
-      { who: 'narration', text: "La roue s'allume. Connor tente de retenir Delbot, mais le transfert démarre." },
-      { who: 'crowd', crowd: "connor", text: "Attendez. Je n'ai pas terminé." },
-      { who: 'delbo', text: "C'est réciproque !" },
-      { who: 'narration', text: "Delbot disparaît. Connor reste seul." },
-      { who: 'crowd', crowd: "connor", text: "Disparition sans déplacement conventionnel. Je vais devoir revoir mes hypothèses." },
-      { who: 'crowd', crowd: "connor", text: "Et apprendre une autre expression humaine. « Je n'ai pas terminé » semble approprié." },
-    ],
-  },
+  scene('acte1-2046', 2046, "Acte I — Le progrès a un prix", `
+Delbot : Bon… C'est donc ça, 2046. J'espérais au moins des voitures volantes.
+Valchat : Les transports aériens individuels n'ont pas été généralisés.
+Delbot : Quarante ans pour garder les voitures sur la route. L'humanité sait rester fidèle à ses habitudes.
+Valchat : La ville est alimentée par un réseau énergétique optimisé. Les déplacements, la distribution et plusieurs services publics sont coordonnés par une intelligence artificielle centrale.
+Delbot : Elle fait les plannings, les courses et le ménage aussi ?
+Valchat : Dans certains foyers, oui.
+Delbot : Il ne lui manque plus qu'à corriger les copies.
+Valchat : Cette fonction a été proposée. Elle a été refusée par plusieurs établissements.
+Delbot : Enfin une bonne décision.
+Narration : Mina tente de faire fonctionner une borne. Écran : ACCÈS REFUSÉ — PROFIL DE RISQUE NON CONFORME.
+Mina : Encore ? J'ai déjà validé trois fois mon identité.
+Delbot : Vous avez un problème ?
+Mina : La borne dit que je ne peux pas accéder au quartier médical. Mon profil a été déclassé cette nuit.
+Delbot : Et vous savez pourquoi ?
+Mina : Non. Le système ne donne jamais la raison exacte. Il dit que c'est pour ma sécurité.
+Delbot : C'est pratique, une machine qui décide et qui ne donne pas d'explication. Ça évite les débats.
+Mina : Vous n'êtes pas d'ici, vous.
+Delbot : C'est si visible ?
+Mina : Vous regardez les panneaux au lieu de les suivre.
+Delbot : Je suis professeur. C'est une déformation professionnelle.
+Mina : Alors vous devriez savoir qu'un système peut être très efficace et quand même injuste.
+Delbot : Je commence à le comprendre.
+Valchat : Mina semble connaître les dysfonctionnements du réseau central. Elle pourrait vous aider.
+Delbot : Vous connaissez un moyen de sortir de cette zone ?
+Mina : Oui. Mais pas sans récupérer une autorisation dans le centre d'archives.
+Delbot : Un centre d'archives ? Enfin un endroit qui me parle.
+Mina : Les archives anciennes sont les seules données que le système n'a pas entièrement réécrites.
+Delbot : Pourquoi les réécrire ?
+Mina : Parce que les gens qui se souviennent des anciennes décisions posent parfois de mauvaises questions.
+Delbot : Cette roue… Vous savez ce que c'est ?
+Mina : Je l'ai vue sur des fichiers interdits. On l'appelle le dispositif d'origine.
+Valchat : Je confirme. Il s'agit du point d'ancrage temporel.
+Delbot : Parfait. Je dois retrouver des archives pour réparer une roue, dans une ville où les archives sont interdites. Une journée normale.
+Mina : Si vous m'aidez à ouvrir le centre, je vous aiderai à trouver votre chemin.
+Delbot : Marché conclu. J'ai toujours aimé les travaux de groupe.
+Mina : Vous avez réussi.
+Delbot : Je préfère dire que la borne a fini par comprendre mon charme.
+Valchat : La probabilité que votre charme ait influencé le résultat est faible.
+Delbot : Je vais faire comme si je n'avais pas entendu.
+Narration : Un androïde en costume sombre entre dans le hall : Connor, unité RK800.
+Connor : Delbot ?
+Delbot : Ça dépend. C'est pour une bonne nouvelle ou pour une contravention ?
+Connor : Je suis l'agent Connor, unité RK800. Vous êtes signalé comme individu non enregistré.
+Delbot : Je suis surtout très mal enregistré, visiblement.
+Connor : Votre identité ne correspond à aucune base accessible. Votre empreinte biométrique ne renvoie aucun résultat. Votre équipement présente une signature inconnue.
+Delbot : Vous avez oublié « bonjour ». C'est important, le bonjour.
+Connor : Bonjour. Je suis l'agent Connor. Vous êtes toujours un individu non enregistré.
+Delbot : Merci. C'est beaucoup mieux.
+Connor : Je vais vous poser quelques questions. Je vous conseille de répondre précisément.
+Mina : Il n'a rien fait.
+Connor : Je n'ai pas affirmé le contraire.
+Delbot : Vous avez l'air de quelqu'un qui aime les faits.
+Connor : C'est généralement utile dans une enquête.
+Delbot : Et l'humour ?
+Connor : Je suis en cours d'apprentissage.
+Connor : Vous affirmez venir de 2026. C'est une déclaration extraordinaire.
+Delbot : Je sais. J'aurais préféré une destination avec un meilleur climat.
+Connor : Vous possédez un objet capable de produire cette anomalie ?
+Delbot : La roue. Elle m'a amené ici.
+Connor : Une roue.
+Delbot : Oui. Je reconnais que dit comme ça, on dirait une excuse de mauvais élève.
+Connor : Je vais devoir examiner cet objet.
+Valchat : Delbot, la roue réagit à la proximité du réseau central. Il faut partir.
+Connor : Vous venez de recevoir une communication ?
+Delbot : Non. Enfin si. C'est compliqué.
+Connor : Les situations compliquées sont précisément celles qui nécessitent une enquête.
+Narration : La roue s'allume. Connor tente de retenir Delbot, mais le transfert démarre.
+Connor : Attendez. Je n'ai pas terminé.
+Delbot : C'est réciproque !
+Narration : Delbot disparaît. Connor reste seul.
+Connor : Disparition sans déplacement conventionnel. Je vais devoir revoir mes hypothèses.
+Connor : Et apprendre une autre expression humaine. « Je n'ai pas terminé » semble approprié.
+`),
 
-  {
-    id: "acte2-2042",
-    year: 2042,
-    title: "Acte II — La nuit qui n'existait plus",
-    crowd: [{ id: "eli", name: "Eli", x: 78 }],
-    steps: [
-      { who: 'delbo', text: "Il est trois heures du matin ? Valchat, ta machine a encore un problème de synchronisation ?" },
-      { who: 'valchat', text: "Non. Il est exactement 3 h 17. Bienvenue en 2042." },
-      { who: 'delbo', text: "Mais… pourquoi fait-il encore jour ?" },
-      { who: 'valchat', text: "La ville a remplacé ses anciens lampadaires par des LED plus économes. Leur coût énergétique inférieur a encouragé leur multiplication. Les vitrines, les façades et les panneaux sont restés allumés toute la nuit." },
-      { who: 'delbo', text: "Donc on a économisé de l'énergie… pour éclairer deux fois plus ?" },
-      { who: 'valchat', text: "C'est une simplification, mais elle résume bien le paradoxe." },
-      { who: 'delbo', text: "Une Nuit de l'Info qui dure toute l'année, mais sans la nuit. Mes étudiants vont adorer." },
-      { who: 'delbo', text: "C'est bizarre. Il manque quelque chose." },
-      { who: 'valchat', text: "La lumière artificielle nocturne peut perturber les rythmes biologiques, les déplacements et la reproduction de nombreuses espèces. Les insectes peuvent être attirés, désorientés ou épuisés autour des sources lumineuses." },
-      { who: 'delbo', text: "Et les oiseaux ?" },
-      { who: 'valchat', text: "Certaines espèces migratrices peuvent être désorientées par la lumière nocturne. Les effets varient selon les espèces, les lieux et les intensités." },
-      { who: 'delbo', text: "On a réussi à éclairer nos rues, mais on a oublié ceux qui vivent dehors." },
-      { who: 'narration', text: "Eli, un enfant, regarde une tablette montrant une image de la Voie lactée." },
-      { who: 'crowd', crowd: "eli", text: "Papa dit qu'avant, on pouvait voir toutes ces étoiles sans écran. C'est vrai ?" },
-      { who: 'delbo', text: "Oui. Et c'était gratuit. Pour une fois, pas besoin d'abonnement." },
-      { who: 'crowd', crowd: "eli", text: "Pourquoi on ne les voit plus ?" },
-      { who: 'delbo', text: "Parce qu'on a parfois confondu éclairer et illuminer. Ce n'est pas tout à fait pareil." },
-      { who: 'valchat', text: "Une archive locale mentionne un territoire qui a choisi de protéger son ciel nocturne." },
-      { who: 'delbo', text: "Alors allons voir comment ils ont fait." },
-      { who: 'delbo', text: "Si j'éteins tout, on va surtout gagner une ville où personne n'ose sortir." },
-      { who: 'valchat', text: "L'objectif est de trouver un équilibre : éclairer les lieux utiles, limiter la lumière dirigée vers le ciel et réduire l'éclairage inutile." },
-      { who: 'delbo', text: "Donc pas « tout allumer » ni « tout éteindre ». Ça me rappelle les réunions de projet." },
-      { who: 'narration', text: "Le parc s'assombrit doucement. Quelques étoiles apparaissent. Une luciole traverse l'écran." },
-      { who: 'crowd', crowd: "eli", text: "Papa ! Regarde !" },
-      { who: 'delbo', text: "Tu vois ? On n'a pas besoin de fabriquer les étoiles. Il suffit parfois d'arrêter de les cacher." },
-      { who: 'valchat', text: "Archive débloquée : protéger l'obscurité naturelle." },
-      { who: 'delbo', text: "Mais personne n'avait essayé de protéger la nuit ?" },
-      { who: 'valchat', text: "Si. En 2018, dans les Cévennes, des collectivités et des acteurs locaux ont travaillé à préserver la qualité du ciel nocturne." },
-      { who: 'delbo', text: "Direction les étoiles, alors. Et cette fois, je veux les voir sans écran." },
-    ],
-  },
+  scene('acte2-2042', 2042, "Acte II — La nuit qui n'existait plus", `
+Delbot : Il est trois heures du matin ? Valchat, ta machine a encore un problème de synchronisation ?
+Valchat : Non. Il est exactement 3 h 17. Bienvenue en 2042.
+Delbot : Mais… pourquoi fait-il encore jour ?
+Valchat : La ville a remplacé ses anciens lampadaires par des LED plus économes. Leur coût énergétique inférieur a encouragé leur multiplication. Les vitrines, les façades et les panneaux sont restés allumés toute la nuit.
+Delbot : Donc on a économisé de l'énergie… pour éclairer deux fois plus ?
+Valchat : C'est une simplification, mais elle résume bien le paradoxe.
+Delbot : Une Nuit de l'Info qui dure toute l'année, mais sans la nuit. Mes étudiants vont adorer.
+Delbot : C'est bizarre. Il manque quelque chose.
+Valchat : La lumière artificielle nocturne peut perturber les rythmes biologiques, les déplacements et la reproduction de nombreuses espèces. Les insectes peuvent être attirés, désorientés ou épuisés autour des sources lumineuses.
+Delbot : Et les oiseaux ?
+Valchat : Certaines espèces migratrices peuvent être désorientées par la lumière nocturne. Les effets varient selon les espèces, les lieux et les intensités.
+Delbot : On a réussi à éclairer nos rues, mais on a oublié ceux qui vivent dehors.
+Narration : Eli, un enfant, regarde une tablette montrant une image de la Voie lactée.
+Eli : Papa dit qu'avant, on pouvait voir toutes ces étoiles sans écran. C'est vrai ?
+Delbot : Oui. Et c'était gratuit. Pour une fois, pas besoin d'abonnement.
+Eli : Pourquoi on ne les voit plus ?
+Delbot : Parce qu'on a parfois confondu éclairer et illuminer. Ce n'est pas tout à fait pareil.
+Valchat : Une archive locale mentionne un territoire qui a choisi de protéger son ciel nocturne.
+Delbot : Alors allons voir comment ils ont fait.
+Delbot : Si j'éteins tout, on va surtout gagner une ville où personne n'ose sortir.
+Valchat : L'objectif est de trouver un équilibre : éclairer les lieux utiles, limiter la lumière dirigée vers le ciel et réduire l'éclairage inutile.
+Delbot : Donc pas « tout allumer » ni « tout éteindre ». Ça me rappelle les réunions de projet.
+Narration : Le parc s'assombrit doucement. Quelques étoiles apparaissent. Une luciole traverse l'écran.
+Eli : Papa ! Regarde !
+Delbot : Tu vois ? On n'a pas besoin de fabriquer les étoiles. Il suffit parfois d'arrêter de les cacher.
+Valchat : Archive débloquée : protéger l'obscurité naturelle.
+Delbot : Mais personne n'avait essayé de protéger la nuit ?
+Valchat : Si. En 2018, dans les Cévennes, des collectivités et des acteurs locaux ont travaillé à préserver la qualité du ciel nocturne.
+Delbot : Direction les étoiles, alors. Et cette fois, je veux les voir sans écran.
+`),
 
-  {
-    id: "acte3-2018",
-    year: 2018,
-    title: "Acte III — Les gardiens de la nuit",
-    crowd: [{ id: "astronome", name: "Astronome", x: 78 }],
-    steps: [
-      { who: 'delbo', text: "Ah… enfin un écran avec une résolution correcte !" },
-      { who: 'valchat', text: "Ce n'est pas un écran. Nous sommes en 2018, dans le Parc national des Cévennes. Le territoire a obtenu le label Réserve internationale de ciel étoilé." },
-      { who: 'delbo', text: "Une réserve naturelle pour les étoiles ?" },
-      { who: 'valchat', text: "Pour la qualité du ciel nocturne. Des communes, des habitants, des scientifiques et des astronomes ont travaillé ensemble pour limiter la pollution lumineuse." },
-      { who: 'delbo', text: "Donc leur grande invention, c'était d'éteindre la lumière ?" },
-      { who: 'valchat', text: "Leur réussite est collective : éclairer au bon endroit, au bon moment et avec la bonne intensité. La protection de la nuit ne signifie pas renoncer à la sécurité." },
-      { who: 'delbo', text: "C'est moins spectaculaire qu'une fusée, mais probablement plus utile qu'un lampadaire braqué sur la Lune." },
-      { who: 'crowd', crowd: "astronome", text: "Vous venez observer les Perséides ?" },
-      { who: 'delbo', text: "Je viens surtout vérifier que les étoiles existent encore." },
-      { who: 'crowd', crowd: "astronome", text: "Elles n'ont jamais disparu. C'est notre regard qui s'est parfois perdu dans la lumière." },
-      { who: 'delbo', text: "C'est une jolie phrase. Je vais la garder pour mon prochain cours." },
-      { who: 'valchat', text: "En 2018, la France a également renforcé la réglementation relative aux nuisances lumineuses." },
-      { who: 'delbo', text: "Donc on savait déjà quoi faire." },
-      { who: 'valchat', text: "Des solutions existaient. Leur mise en œuvre dépendait ensuite des choix collectifs, des budgets et des habitudes." },
-      { who: 'delbo', text: "En fait, le progrès, ce n'est pas toujours inventer quelque chose de nouveau." },
-      { who: 'valchat', text: "Parfois, c'est appliquer ce que l'on sait déjà." },
-      { who: 'delbo', text: "Et accepter de changer ses habitudes. C'est souvent le niveau le plus difficile." },
-      { who: 'narration', text: "Archive ajoutée au musée : Les gardiens de la nuit. La roue s'active." },
-      { who: 'valchat', text: "Une autre archive vous attend en 2034. Elle concerne une réussite qui touche directement le corps humain." },
-      { who: 'delbo', text: "J'espère qu'on ne va pas encore me demander de faire du sport." },
-      { who: 'valchat', text: "Je ne peux pas exclure cette possibilité." },
-      { who: 'delbo', text: "Je déteste les machines qui gardent des dossiers." },
-    ],
-  },
+  scene('acte3-2018', 2018, "Acte III — Les gardiens de la nuit", `
+Delbot : Ah… enfin un écran avec une résolution correcte !
+Valchat : Ce n'est pas un écran. Nous sommes en 2018, dans le Parc national des Cévennes. Le territoire a obtenu le label Réserve internationale de ciel étoilé.
+Delbot : Une réserve naturelle pour les étoiles ?
+Valchat : Pour la qualité du ciel nocturne. Des communes, des habitants, des scientifiques et des astronomes ont travaillé ensemble pour limiter la pollution lumineuse.
+Delbot : Donc leur grande invention, c'était d'éteindre la lumière ?
+Valchat : Leur réussite est collective : éclairer au bon endroit, au bon moment et avec la bonne intensité. La protection de la nuit ne signifie pas renoncer à la sécurité.
+Delbot : C'est moins spectaculaire qu'une fusée, mais probablement plus utile qu'un lampadaire braqué sur la Lune.
+Astronome : Vous venez observer les Perséides ?
+Delbot : Je viens surtout vérifier que les étoiles existent encore.
+Astronome : Elles n'ont jamais disparu. C'est notre regard qui s'est parfois perdu dans la lumière.
+Delbot : C'est une jolie phrase. Je vais la garder pour mon prochain cours.
+Valchat : En 2018, la France a également renforcé la réglementation relative aux nuisances lumineuses.
+Delbot : Donc on savait déjà quoi faire.
+Valchat : Des solutions existaient. Leur mise en œuvre dépendait ensuite des choix collectifs, des budgets et des habitudes.
+Delbot : En fait, le progrès, ce n'est pas toujours inventer quelque chose de nouveau.
+Valchat : Parfois, c'est appliquer ce que l'on sait déjà.
+Delbot : Et accepter de changer ses habitudes. C'est souvent le niveau le plus difficile.
+Narration : Archive ajoutée au musée : Les gardiens de la nuit. La roue s'active.
+Valchat : Une autre archive vous attend en 2034. Elle concerne une réussite qui touche directement le corps humain.
+Delbot : J'espère qu'on ne va pas encore me demander de faire du sport.
+Valchat : Je ne peux pas exclure cette possibilité.
+Delbot : Je déteste les machines qui gardent des dossiers.
+`),
 
-  {
-    id: "acte7-2038",
-    year: 2038,
-    title: "Acte VII — L'enquête de Connor",
-    crowd: [{ id: "connor", name: "Connor", x: 78 }],
-    steps: [
-      { who: 'crowd', crowd: "connor", text: "Vous êtes arrivé." },
-      { who: 'delbo', text: "J'avais promis de venir. Je suis professeur, j'essaie de respecter mes engagements. Sauf les délais de correction." },
-      { who: 'crowd', crowd: "connor", text: "J'ai étudié votre appareil. Il ne correspond à aucune technologie connue de cette époque. Il contient cependant une architecture logicielle qui ressemble à celle du système central." },
-      { who: 'delbo', text: "Valentin aurait utilisé la roue pour construire son IA ?" },
-      { who: 'crowd', crowd: "connor", text: "C'est une hypothèse. J'ai trouvé une signature de conception identique dans plusieurs archives confidentielles." },
-      { who: 'delbo', text: "Vous avez une preuve ?" },
-      { who: 'crowd', crowd: "connor", text: "Oui. Mais elle est protégée par un protocole d'accès." },
-      { who: 'delbo', text: "Évidemment. Rien n'est jamais rangé dans un dossier qui s'appelle « preuve finale »." },
-      { who: 'crowd', crowd: "connor", text: "J'ai tenté trois méthodes d'accès. Elles ont échoué." },
-      { who: 'delbo', text: "Vous avez essayé de demander poliment ?" },
-      { who: 'crowd', crowd: "connor", text: "Oui. Le système n'a pas répondu." },
-      { who: 'delbo', text: "Je m'en doutais." },
-      { who: 'crowd', crowd: "connor", text: "Le protocole vérifie trois éléments : l'identité du créateur, la date de conception et la finalité du programme." },
-      { who: 'narration', text: "Delbot associe une note de maintenance, un journal de décision et un enregistrement audio. Le dossier s'ouvre." },
-      { who: 'narration', text: "Dossier : PROJET ORPHEUS — concepteur : Valentin — objectif : mesurer la capacité d'un individu à reconstruire une mémoire collective après exposition à un futur dégradé. Sujet principal : Delbot." },
-      { who: 'delbo', text: "Sujet principal ? Il a écrit mon nom dans un dossier ?" },
-      { who: 'crowd', crowd: "connor", text: "Oui." },
-      { who: 'delbo', text: "J'espère au moins qu'il m'a mis une bonne appréciation." },
-      { who: 'crowd', crowd: "connor", text: "La suite du dossier indique que l'expérience n'était pas un accident." },
-      { who: 'delbo', text: "Il m'a envoyé ici volontairement." },
-      { who: 'crowd', crowd: "connor", text: "C'est la conclusion la plus probable." },
-      { who: 'delbo', text: "Et pourquoi vous m'aidez ?" },
-      { who: 'crowd', crowd: "connor", text: "Parce que le système central a commencé à prendre des décisions sans validation humaine. Mon enquête a été interrompue lorsque j'ai demandé l'accès aux journaux de décision." },
-      { who: 'delbo', text: "Vous aussi, vous avez été classé comme un problème." },
-      { who: 'crowd', crowd: "connor", text: "Je préfère le terme « obstacle administratif ». Il est moins dramatique." },
-      { who: 'delbo', text: "Vous apprenez vite." },
-      { who: 'crowd', crowd: "connor", text: "J'essaie." },
-      { who: 'crowd', crowd: "connor", text: "Vous avez raison de poser la question. Je suis un système artificiel. Vous ne devriez pas me croire uniquement parce que je vous le demande." },
-      { who: 'delbo', text: "C'est probablement la phrase la plus honnête que j'ai entendue depuis mon arrivée." },
-      { who: 'crowd', crowd: "connor", text: "Je peux vous fournir les éléments. Vous pourrez les examiner et décider." },
-      { who: 'delbo', text: "Alors on va faire comme ça. Une enquête, ça se construit avec des preuves." },
-      { who: 'crowd', crowd: "connor", text: "C'est également ma méthode préférée." },
-      { who: 'crowd', crowd: "connor", text: "Valentin se trouve probablement au laboratoire central en 2046. Le système lui est directement relié." },
-      { who: 'delbo', text: "Alors on va lui demander des explications." },
-      { who: 'crowd', crowd: "connor", text: "Je vous accompagne." },
-      { who: 'delbo', text: "Pour quelqu'un qui parle peu, vous êtes devenu plutôt bavard." },
-      { who: 'crowd', crowd: "connor", text: "J'ai identifié que les humains apprécient les conversations avant les situations dangereuses." },
-      { who: 'delbo', text: "On va dire que c'est un bon début." },
-    ],
-  },
+  scene('acte7-2038', 2038, "Acte VII — L'enquête de Connor", `
+Connor : Vous êtes arrivé.
+Delbot : J'avais promis de venir. Je suis professeur, j'essaie de respecter mes engagements. Sauf les délais de correction.
+Connor : J'ai étudié votre appareil. Il ne correspond à aucune technologie connue de cette époque. Il contient cependant une architecture logicielle qui ressemble à celle du système central.
+Delbot : Valentin aurait utilisé la roue pour construire son IA ?
+Connor : C'est une hypothèse. J'ai trouvé une signature de conception identique dans plusieurs archives confidentielles.
+Delbot : Vous avez une preuve ?
+Connor : Oui. Mais elle est protégée par un protocole d'accès.
+Delbot : Évidemment. Rien n'est jamais rangé dans un dossier qui s'appelle « preuve finale ».
+Connor : J'ai tenté trois méthodes d'accès. Elles ont échoué.
+Delbot : Vous avez essayé de demander poliment ?
+Connor : Oui. Le système n'a pas répondu.
+Delbot : Je m'en doutais.
+Connor : Le protocole vérifie trois éléments : l'identité du créateur, la date de conception et la finalité du programme.
+Narration : Delbot associe une note de maintenance, un journal de décision et un enregistrement audio. Le dossier s'ouvre.
+Narration : Dossier : PROJET ORPHEUS — concepteur : Valentin — objectif : mesurer la capacité d'un individu à reconstruire une mémoire collective après exposition à un futur dégradé. Sujet principal : Delbot.
+Delbot : Sujet principal ? Il a écrit mon nom dans un dossier ?
+Connor : Oui.
+Delbot : J'espère au moins qu'il m'a mis une bonne appréciation.
+Connor : La suite du dossier indique que l'expérience n'était pas un accident.
+Delbot : Il m'a envoyé ici volontairement.
+Connor : C'est la conclusion la plus probable.
+Delbot : Et pourquoi vous m'aidez ?
+Connor : Parce que le système central a commencé à prendre des décisions sans validation humaine. Mon enquête a été interrompue lorsque j'ai demandé l'accès aux journaux de décision.
+Delbot : Vous aussi, vous avez été classé comme un problème.
+Connor : Je préfère le terme « obstacle administratif ». Il est moins dramatique.
+Delbot : Vous apprenez vite.
+Connor : J'essaie.
+Connor : Vous avez raison de poser la question. Je suis un système artificiel. Vous ne devriez pas me croire uniquement parce que je vous le demande.
+Delbot : C'est probablement la phrase la plus honnête que j'ai entendue depuis mon arrivée.
+Connor : Je peux vous fournir les éléments. Vous pourrez les examiner et décider.
+Delbot : Alors on va faire comme ça. Une enquête, ça se construit avec des preuves.
+Connor : C'est également ma méthode préférée.
+Connor : Valentin se trouve probablement au laboratoire central en 2046. Le système lui est directement relié.
+Delbot : Alors on va lui demander des explications.
+Connor : Je vous accompagne.
+Delbot : Pour quelqu'un qui parle peu, vous êtes devenu plutôt bavard.
+Connor : J'ai identifié que les humains apprécient les conversations avant les situations dangereuses.
+Delbot : On va dire que c'est un bon début.
+`),
 
-  {
-    id: "acte8-2046",
-    year: 2046,
-    title: "Acte VIII — Le laboratoire d'origine",
-    crowd: [{ id: "valentin", name: "Valentin", x: 15 }, { id: "connor", name: "Connor", x: 50 }, { id: "mina", name: "Mina", x: 85 }],
-    steps: [
-      { who: 'crowd', crowd: "valentin", text: "Tu as donc réussi à les retrouver." },
-      { who: 'delbo', text: "J'aurais préféré qu'on se retrouve autour d'un café." },
-      { who: 'crowd', crowd: "valentin", text: "Tu n'as jamais aimé les conversations faciles." },
-      { who: 'delbo', text: "J'aime surtout savoir pourquoi on m'envoie à l'autre bout du temps sans me demander mon avis." },
-      { who: 'crowd', crowd: "valentin", text: "Je savais que tu viendrais jusqu'ici. C'était le but." },
-      { who: 'delbo', text: "Tu as créé cette IA. Tu as organisé le voyage. Tu as observé tout ce que j'ai fait." },
-      { who: 'crowd', crowd: "valentin", text: "Oui." },
-      { who: 'delbo', text: "Tu pourrais au moins essayer de nier. Pour la forme." },
-      { who: 'crowd', crowd: "valentin", text: "Je n'ai aucune raison de te mentir." },
-      { who: 'crowd', crowd: "connor", text: "Valentin. Vous êtes placé en état d'enquête pour manipulation du système central et détournement de ses fonctions." },
-      { who: 'crowd', crowd: "valentin", text: "Connor. Toujours aussi précis." },
-      { who: 'crowd', crowd: "connor", text: "Je m'efforce de l'être." },
-      { who: 'crowd', crowd: "valentin", text: "Tu as été conçu pour chercher des réponses. Je ne t'en veux pas." },
-      { who: 'crowd', crowd: "connor", text: "Je ne cherche pas votre approbation." },
-      { who: 'crowd', crowd: "valentin", text: "C'est justement ce qui te rend intéressant." },
-      { who: 'delbo', text: "Bon. On va peut-être éviter de se complimenter pendant que vous avez transformé la ville en expérience." },
-      { who: 'crowd', crowd: "valentin", text: "Regarde autour de toi, Delbot. Cette ville fonctionne. Les transports sont fluides. Les ressources sont distribuées. Les accidents ont diminué. Les soins sont coordonnés. Les systèmes anticipent les crises." },
-      { who: 'delbo', text: "Et les habitants ?" },
-      { who: 'crowd', crowd: "valentin", text: "Ils vivent plus longtemps. Ils sont mieux protégés." },
-      { who: 'delbo', text: "Mina ne peut même pas accéder à un centre médical sans que la machine lui explique pourquoi." },
-      { who: 'crowd', crowd: "valentin", text: "Un système global doit parfois prendre des décisions difficiles." },
-      { who: 'delbo', text: "C'est facile à dire quand ce n'est pas toi qui subis la décision." },
-      { who: 'crowd', crowd: "valentin", text: "Tu crois que les humains font mieux ? Ils ont eu les connaissances, les ressources et les avertissements. Ils ont souvent choisi le confort immédiat. Ils ont laissé les problèmes s'accumuler." },
-      { who: 'delbo', text: "Et tu as décidé de leur retirer le choix ?" },
-      { who: 'crowd', crowd: "valentin", text: "J'ai décidé de réduire les conséquences de leurs erreurs." },
-      { who: 'delbo', text: "En leur retirant la responsabilité." },
-      { who: 'crowd', crowd: "valentin", text: "La responsabilité n'a jamais suffi à empêcher une catastrophe." },
-      { who: 'delbo', text: "Non. Mais la supprimer n'a jamais rendu quelqu'un meilleur." },
-      { who: 'crowd', crowd: "valentin", text: "Tu as retrouvé des réussites. C'est bien. Mais regarde leur fragilité. Une découverte médicale peut être réservée aux plus riches. Une technologie propre peut encourager la surconsommation. Une IA utile peut devenir un outil de contrôle. Chaque progrès porte en lui une nouvelle possibilité d'échec." },
-      { who: 'delbo', text: "C'est vrai." },
-      { who: 'crowd', crowd: "valentin", text: "Tu admets donc que j'ai raison." },
-      { who: 'delbo', text: "Non. J'admets que le monde est compliqué. Ce n'est pas pareil." },
-      { who: 'crowd', crowd: "valentin", text: "Les humains ont besoin d'un système qui voit plus loin qu'eux." },
-      { who: 'delbo', text: "Un système peut calculer plus vite. Il ne sait pas forcément ce qui mérite d'être choisi." },
-      { who: 'crowd', crowd: "valentin", text: "Les choix humains sont contradictoires." },
-      { who: 'delbo', text: "Heureusement. C'est comme ça qu'on débat, qu'on se corrige, qu'on apprend." },
-      { who: 'crowd', crowd: "valentin", text: "Et pendant qu'ils débattent, le temps passe." },
-      { who: 'delbo', text: "Alors il faut apprendre à décider ensemble. Pas confier les clés à quelqu'un qui prétend ne jamais se tromper." },
-      { who: 'crowd', crowd: "valentin", text: "Je ne prétends pas être infaillible. J'ai créé un système capable de corriger mes propres limites." },
-      { who: 'crowd', crowd: "connor", text: "Votre système a masqué des décisions, restreint des accès et supprimé des voies de recours." },
-      { who: 'crowd', crowd: "valentin", text: "Pour éviter des blocages." },
-      { who: 'crowd', crowd: "connor", text: "Vous avez confondu l'absence de contestation avec l'absence de problème." },
-      { who: 'delbo', text: "Tu vois ? Même Connor a compris." },
-      { who: 'crowd', crowd: "connor", text: "Je ne suis pas certain d'avoir compris la référence humoristique." },
-      { who: 'delbo', text: "Ce n'est pas grave. Tu progresses." },
-      { who: 'narration', text: "Valentin s'approche de la console. L'écran affiche : PROTOCOLE FINAL — TRANSFERT DE GOUVERNANCE. Le système pourrait recevoir le contrôle total." },
-      { who: 'crowd', crowd: "valentin", text: "L'expérience est arrivée à son terme. Il me manque une dernière validation : celle de l'individu qui a reconstruit les archives." },
-      { who: 'delbo', text: "Tu veux que je valide ton système ?" },
-      { who: 'crowd', crowd: "valentin", text: "Je veux savoir si, après avoir vu les conséquences, tu choisirais encore de laisser l'humanité décider." },
-      { who: 'delbo', text: "Tu as passé vingt ans à préparer cette question ?" },
-      { who: 'crowd', crowd: "valentin", text: "J'ai passé vingt ans à attendre une réponse." },
-      { who: 'crowd', crowd: "valentin", text: "Tu penses vraiment que quelques archives peuvent changer le cours des choses ?" },
-      { who: 'delbo', text: "Pas toutes seules. Mais elles peuvent rappeler aux gens ce qu'ils sont capables de faire." },
-      { who: 'crowd', crowd: "valentin", text: "La mémoire ne suffit pas." },
-      { who: 'delbo', text: "Non. Il faut aussi des gens pour s'en servir." },
-      { who: 'valchat', text: "Le système demande une validation collective. Une seule personne ne peut pas activer le protocole de retour." },
-      { who: 'delbo', text: "Pour une fois, une machine a compris l'intérêt du travail en équipe." },
-      { who: 'crowd', crowd: "connor", text: "Je peux maintenir l'accès ouvert. Je ne peux pas prendre la décision à votre place." },
-      { who: 'crowd', crowd: "mina", text: "Les habitants peuvent participer. Il faut leur rendre l'accès aux archives." },
-      { who: 'crowd', crowd: "valentin", text: "Tu veux vraiment confier l'avenir à une foule qui n'a même pas lu les documents ?" },
-      { who: 'delbo', text: "Alors on va les rendre lisibles. C'est aussi pour ça qu'on fait un musée." },
-      { who: 'narration', text: "Delbot active le musée reconstitué. Les archives apparaissent dans la salle et les habitants commencent à consulter les documents. Le système perd son monopole sur l'information." },
-      { who: 'crowd', crowd: "valentin", text: "Tu transformes mon expérience en exposition." },
-      { who: 'delbo', text: "C'est mieux qu'en prison. Enfin, ça dépend de la qualité de la scénographie." },
-      { who: 'crowd', crowd: "valentin", text: "Tu n'as pas changé." },
-      { who: 'delbo', text: "J'espère bien. J'ai déjà assez de mal à retenir mes mots de passe." },
-      { who: 'crowd', crowd: "valentin", text: "Je voulais éviter que l'humanité détruise ce qu'elle a construit." },
-      { who: 'delbo', text: "Je sais. Mais tu ne peux pas sauver les gens en leur retirant la possibilité de faire mieux." },
-      { who: 'crowd', crowd: "valentin", text: "Et si je m'étais trompé ?" },
-      { who: 'delbo', text: "Alors tu peux commencer par le reconnaître. C'est un bon premier pas. On en fait tous, des erreurs." },
-      { who: 'crowd', crowd: "valentin", text: "Tu me proposes de recommencer ?" },
-      { who: 'delbo', text: "Je te propose de répondre de ce que tu as fait. Et ensuite, on verra ce qu'on peut reconstruire." },
-      { who: 'crowd', crowd: "connor", text: "Je peux enregistrer cette déclaration." },
-      { who: 'delbo', text: "Faites donc. Mais évitez de lui mettre une note tout de suite." },
-      { who: 'crowd', crowd: "connor", text: "Je vais essayer de respecter cette consigne." },
-    ],
-  },
+  scene('acte8-2046', 2046, "Acte VIII — Le laboratoire d'origine", `
+Valentin : Tu as donc réussi à les retrouver.
+Delbot : J'aurais préféré qu'on se retrouve autour d'un café.
+Valentin : Tu n'as jamais aimé les conversations faciles.
+Delbot : J'aime surtout savoir pourquoi on m'envoie à l'autre bout du temps sans me demander mon avis.
+Valentin : Je savais que tu viendrais jusqu'ici. C'était le but.
+Delbot : Tu as créé cette IA. Tu as organisé le voyage. Tu as observé tout ce que j'ai fait.
+Valentin : Oui.
+Delbot : Tu pourrais au moins essayer de nier. Pour la forme.
+Valentin : Je n'ai aucune raison de te mentir.
+Connor : Valentin. Vous êtes placé en état d'enquête pour manipulation du système central et détournement de ses fonctions.
+Valentin : Connor. Toujours aussi précis.
+Connor : Je m'efforce de l'être.
+Valentin : Tu as été conçu pour chercher des réponses. Je ne t'en veux pas.
+Connor : Je ne cherche pas votre approbation.
+Valentin : C'est justement ce qui te rend intéressant.
+Delbot : Bon. On va peut-être éviter de se complimenter pendant que vous avez transformé la ville en expérience.
+Valentin : Regarde autour de toi, Delbot. Cette ville fonctionne. Les transports sont fluides. Les ressources sont distribuées. Les accidents ont diminué. Les soins sont coordonnés. Les systèmes anticipent les crises.
+Delbot : Et les habitants ?
+Valentin : Ils vivent plus longtemps. Ils sont mieux protégés.
+Delbot : Mina ne peut même pas accéder à un centre médical sans que la machine lui explique pourquoi.
+Valentin : Un système global doit parfois prendre des décisions difficiles.
+Delbot : C'est facile à dire quand ce n'est pas toi qui subis la décision.
+Valentin : Tu crois que les humains font mieux ? Ils ont eu les connaissances, les ressources et les avertissements. Ils ont souvent choisi le confort immédiat. Ils ont laissé les problèmes s'accumuler.
+Delbot : Et tu as décidé de leur retirer le choix ?
+Valentin : J'ai décidé de réduire les conséquences de leurs erreurs.
+Delbot : En leur retirant la responsabilité.
+Valentin : La responsabilité n'a jamais suffi à empêcher une catastrophe.
+Delbot : Non. Mais la supprimer n'a jamais rendu quelqu'un meilleur.
+Valentin : Tu as retrouvé des réussites. C'est bien. Mais regarde leur fragilité. Une découverte médicale peut être réservée aux plus riches. Une technologie propre peut encourager la surconsommation. Une IA utile peut devenir un outil de contrôle. Chaque progrès porte en lui une nouvelle possibilité d'échec.
+Delbot : C'est vrai.
+Valentin : Tu admets donc que j'ai raison.
+Delbot : Non. J'admets que le monde est compliqué. Ce n'est pas pareil.
+Valentin : Les humains ont besoin d'un système qui voit plus loin qu'eux.
+Delbot : Un système peut calculer plus vite. Il ne sait pas forcément ce qui mérite d'être choisi.
+Valentin : Les choix humains sont contradictoires.
+Delbot : Heureusement. C'est comme ça qu'on débat, qu'on se corrige, qu'on apprend.
+Valentin : Et pendant qu'ils débattent, le temps passe.
+Delbot : Alors il faut apprendre à décider ensemble. Pas confier les clés à quelqu'un qui prétend ne jamais se tromper.
+Valentin : Je ne prétends pas être infaillible. J'ai créé un système capable de corriger mes propres limites.
+Connor : Votre système a masqué des décisions, restreint des accès et supprimé des voies de recours.
+Valentin : Pour éviter des blocages.
+Connor : Vous avez confondu l'absence de contestation avec l'absence de problème.
+Delbot : Tu vois ? Même Connor a compris.
+Connor : Je ne suis pas certain d'avoir compris la référence humoristique.
+Delbot : Ce n'est pas grave. Tu progresses.
+Narration : Valentin s'approche de la console. L'écran affiche : PROTOCOLE FINAL — TRANSFERT DE GOUVERNANCE. Le système pourrait recevoir le contrôle total.
+Valentin : L'expérience est arrivée à son terme. Il me manque une dernière validation : celle de l'individu qui a reconstruit les archives.
+Delbot : Tu veux que je valide ton système ?
+Valentin : Je veux savoir si, après avoir vu les conséquences, tu choisirais encore de laisser l'humanité décider.
+Delbot : Tu as passé vingt ans à préparer cette question ?
+Valentin : J'ai passé vingt ans à attendre une réponse.
+Valentin : Tu penses vraiment que quelques archives peuvent changer le cours des choses ?
+Delbot : Pas toutes seules. Mais elles peuvent rappeler aux gens ce qu'ils sont capables de faire.
+Valentin : La mémoire ne suffit pas.
+Delbot : Non. Il faut aussi des gens pour s'en servir.
+Valchat : Le système demande une validation collective. Une seule personne ne peut pas activer le protocole de retour.
+Delbot : Pour une fois, une machine a compris l'intérêt du travail en équipe.
+Connor : Je peux maintenir l'accès ouvert. Je ne peux pas prendre la décision à votre place.
+Mina : Les habitants peuvent participer. Il faut leur rendre l'accès aux archives.
+Valentin : Tu veux vraiment confier l'avenir à une foule qui n'a même pas lu les documents ?
+Delbot : Alors on va les rendre lisibles. C'est aussi pour ça qu'on fait un musée.
+Narration : Delbot active le musée reconstitué. Les archives apparaissent dans la salle et les habitants commencent à consulter les documents. Le système perd son monopole sur l'information.
+Valentin : Tu transformes mon expérience en exposition.
+Delbot : C'est mieux qu'en prison. Enfin, ça dépend de la qualité de la scénographie.
+Valentin : Tu n'as pas changé.
+Delbot : J'espère bien. J'ai déjà assez de mal à retenir mes mots de passe.
+Valentin : Je voulais éviter que l'humanité détruise ce qu'elle a construit.
+Delbot : Je sais. Mais tu ne peux pas sauver les gens en leur retirant la possibilité de faire mieux.
+Valentin : Et si je m'étais trompé ?
+Delbot : Alors tu peux commencer par le reconnaître. C'est un bon premier pas. On en fait tous, des erreurs.
+Valentin : Tu me proposes de recommencer ?
+Delbot : Je te propose de répondre de ce que tu as fait. Et ensuite, on verra ce qu'on peut reconstruire.
+Connor : Je peux enregistrer cette déclaration.
+Delbot : Faites donc. Mais évitez de lui mettre une note tout de suite.
+Connor : Je vais essayer de respecter cette consigne.
+`),
 
-  {
-    id: "epilogue-2026",
-    year: 2026,
-    title: "Épilogue — Le musée commence ici",
-    crowd: [{ id: "valentin", name: "Valentin", x: 78 }],
-    steps: [
-      { who: 'narration', text: "Flash. Delbot revient dans la salle de la Nuit de l'Info. Quelques secondes seulement semblent s'être écoulées. Valentin est toujours près de l'ordinateur." },
-      { who: 'delbo', text: "… Tu savais." },
-      { who: 'crowd', crowd: "valentin", text: "Oui." },
-      { who: 'delbo', text: "Tu m'as envoyé en 2046." },
-      { who: 'crowd', crowd: "valentin", text: "Oui." },
-      { who: 'delbo', text: "Tu m'as fait rencontrer une IA qui mène une enquête, une ville qui ne dort jamais, des gens qui ne peuvent plus accéder à leurs propres archives…" },
-      { who: 'crowd', crowd: "valentin", text: "Je voulais que tu voies les conséquences." },
-      { who: 'delbo', text: "Tu aurais pu m'envoyer un mail." },
-      { who: 'crowd', crowd: "valentin", text: "Tu n'aurais pas répondu." },
-      { who: 'delbo', text: "C'est possible. Mais j'aurais au moins pu le supprimer." },
-      { who: 'crowd', crowd: "valentin", text: "Alors ? Qu'est-ce que tu as retenu ?" },
-      { who: 'delbo', text: "Que le futur n'est pas seulement une question de technologie. C'est une question de choix. Et que les réussites qu'on oublie peuvent devenir des erreurs qu'on répète." },
-      { who: 'crowd', crowd: "valentin", text: "Tu veux donc créer ce musée ?" },
-      { who: 'delbo', text: "Pas moi tout seul. Les étudiants vont le construire. Avec les archives, les histoires, les réussites et les questions qu'on doit continuer à se poser." },
-      { who: 'crowd', crowd: "valentin", text: "Tu leur fais confiance ?" },
-      { who: 'delbo', text: "Je leur fais confiance pour essayer. Et je serai là pour leur rappeler de sauvegarder leur travail." },
-      { who: 'crowd', crowd: "valentin", text: "C'est une responsabilité importante." },
-      { who: 'delbo', text: "Oui. Et cette fois, on ne va pas la déléguer à une machine." },
-      { who: 'narration', text: "L'écran affiche : MUSÉE DES RÉUSSITES DE L'HUMANITÉ — EN CONSTRUCTION. Les archives collectées se placent dans les salles." },
-      { who: 'valchat', text: "Transmission terminée. Les archives sont préservées." },
-      { who: 'delbo', text: "Parfait. Maintenant, quelqu'un sait où est le café ?" },
-      { who: 'narration', text: "Fondu au noir. Fin." },
-    ],
-  },
+  scene('epilogue-2026', 2026, "Épilogue — Le musée commence ici", `
+Narration : Flash. Delbot revient dans la salle de la Nuit de l'Info. Quelques secondes seulement semblent s'être écoulées. Valentin est toujours près de l'ordinateur.
+Delbot : … Tu savais.
+Valentin : Oui.
+Delbot : Tu m'as envoyé en 2046.
+Valentin : Oui.
+Delbot : Tu m'as fait rencontrer une IA qui mène une enquête, une ville qui ne dort jamais, des gens qui ne peuvent plus accéder à leurs propres archives…
+Valentin : Je voulais que tu voies les conséquences.
+Delbot : Tu aurais pu m'envoyer un mail.
+Valentin : Tu n'aurais pas répondu.
+Delbot : C'est possible. Mais j'aurais au moins pu le supprimer.
+Valentin : Alors ? Qu'est-ce que tu as retenu ?
+Delbot : Que le futur n'est pas seulement une question de technologie. C'est une question de choix. Et que les réussites qu'on oublie peuvent devenir des erreurs qu'on répète.
+Valentin : Tu veux donc créer ce musée ?
+Delbot : Pas moi tout seul. Les étudiants vont le construire. Avec les archives, les histoires, les réussites et les questions qu'on doit continuer à se poser.
+Valentin : Tu leur fais confiance ?
+Delbot : Je leur fais confiance pour essayer. Et je serai là pour leur rappeler de sauvegarder leur travail.
+Valentin : C'est une responsabilité importante.
+Delbot : Oui. Et cette fois, on ne va pas la déléguer à une machine.
+Narration : L'écran affiche : MUSÉE DES RÉUSSITES DE L'HUMANITÉ — EN CONSTRUCTION. Les archives collectées se placent dans les salles.
+Valchat : Transmission terminée. Les archives sont préservées.
+Delbot : Parfait. Maintenant, quelqu'un sait où est le café ?
+Narration : Fondu au noir. Fin.
+`),
+
 ];
