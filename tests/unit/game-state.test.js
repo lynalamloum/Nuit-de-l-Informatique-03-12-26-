@@ -342,11 +342,11 @@ test('v3 : markRead marque une page lue, une seule fois', () => {
 
 // --- Pièces temporelles, cartes mémoire, énigmes résolues (demande de Jessy) ---
 
-test('pièces : on commence avec 2 pièces, jamais en dessous de 0', () => {
+test('pièces : compteur à 0 au départ, jamais en dessous de 0', () => {
   const g = createGameState();
-  assert.equal(g.get('pieces'), 2);
+  assert.equal(g.get('pieces'), 0);
   g.addVariable('pieces', 5);
-  assert.equal(g.get('pieces'), 7);
+  assert.equal(g.get('pieces'), 5);
   g.addVariable('pieces', -20);
   assert.equal(g.get('pieces'), 0);
 });
