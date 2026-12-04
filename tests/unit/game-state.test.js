@@ -75,3 +75,31 @@ test('variables() renvoie une copie : la modifier ne change pas le jeu', () => {
   assert.equal(g.get('confianceConnor'), 0);
   assert.deepEqual(g.get('archives'), []);
 });
+
+// --- unlockArchive(id) ---
+
+test('unlockArchive ajoute une archive et dit si elle est nouvelle', () => {
+  const g = createGameState();
+  assert.equal(g.unlockArchive('malala-2014'), true);
+  assert.deepEqual(g.get('archives'), ['malala-2014']);
+});
+
+test('unlockArchive ne compte pas deux fois la même archive', () => {
+  const g = createGameState();
+  g.unlockArchive('malala-2014');
+  assert.equal(g.unlockArchive('malala-2014'), false);
+  assert.deepEqual(g.get('archives'), ['malala-2014']);
+});
+
+test('unlockArchive garde l’ordre de découverte', () => {
+  const g = createGameState();
+  g.unlockArchive('b');
+  g.unlockArchive('a');
+  assert.deepEqual(g.get('archives'), ['b', 'a']);
+  assert.equal(g.hasArchive('a'), true);
+  assert.equal(g.hasArchive('z'), false);
+});
+
+test('unlockArchive refuse un identifiant vide', () => {
+  assert.throws(() => createGameState().unlockArchive(''), /archive/i);
+});
