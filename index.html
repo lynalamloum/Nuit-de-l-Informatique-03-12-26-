@@ -74,6 +74,24 @@
     </div>
   </div>
 
+  <!-- ===== Mini-jeu : la course de Delbo (S10, selon les choix face à Connor) ===== -->
+  <div id="runner" class="runner" role="dialog" aria-modal="true" aria-labelledby="runner-titre" data-phase="ready" hidden>
+    <div class="runner-box">
+      <p id="runner-titre" class="runner-titre"></p>
+      <div class="runner-hud">
+        <span>Score <b id="runner-score">0</b></span>
+        <span>Objectif <b id="runner-goal">500</b></span>
+        <span>Record <b id="runner-best">0</b></span>
+      </div>
+      <canvas id="runner-canvas" class="runner-canvas" width="640" height="200" aria-label="Course : Delbo saute par-dessus les obstacles"></canvas>
+      <p id="runner-msg" class="runner-msg" aria-live="polite"></p>
+      <div class="runner-actions">
+        <button id="runner-skip" class="btn btn--back" type="button" hidden>Passer la course</button>
+        <button id="runner-done" class="btn btn--travel" type="button" hidden>Continuer l'histoire ▸</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== La roue du temps (s'affiche pendant le voyage) ===== -->
   <div id="wheel-overlay" class="wheel-overlay" hidden>
     <div class="wheel">
