@@ -18,6 +18,8 @@ Pour démarrer directement sur une scène (pratique pour tester ou brancher) :
 `http://localhost:8080/?scene=kyoto-2006`. Si l'id est inconnu, on démarre sur 2014.
 
 Commandes : bouton **Continuer ▸**, clic sur la BD, ou **Entrée / Espace**.
+**◂ Retour** (ou flèche gauche / retour arrière) revient à la réplique précédente, et annule un choix.
+Pendant un choix : cliquer sur une option, ou taper **1**, **2** ou **3**.
 
 ## Ajouter les images de Delbo
 
@@ -52,6 +54,33 @@ npm run test:e2e
 Le test e2e lance son propre petit serveur HTTP, pas besoin de `npm start`.
 On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refactor.
 
+## Écrire un dialogue, un choix
+
+Les scènes de la bible (`js/story-bible.js`) s'écrivent comme un script :
+
+```
+Delbot : Une réplique de Delbot.
+Narration : Une phrase du narrateur.
+Connor : Un autre personnage (il devient un figurant de la scène).
+Choix : Delbot fait-il confiance à Connor ?
+A) « Je vous crois. » [confianceConnor+1]
+B) « Je veux vérifier. » [preuvesValentin+1]
+C) « Vous êtes une IA. »
+[C] Connor : Cette réplique ne s'affiche que si on a pris l'option C.
+```
+
+Effets possibles entre crochets : `nom+1`, `nom-1`, `nom=valeur`, `archive:id`.
+
+## Images
+
+| Dossier | Contenu |
+|---|---|
+| `assets/delbo/`, `assets/connor/`, `assets/valentin/` | 8 poses : `default`, `content`, `reflechit`, `choque`, `sceptique`, `serieux`, `depite`, `fier` |
+| `assets/decors/` | 4 vues des locaux de la Nuit de l'Info, qui défilent dans les scènes de 2026 |
+
+Les personnages changent de pose tout seuls toutes les quelques secondes ; quand Delbo
+parle, sa pose suit la réplique (`pose:` si elle est écrite, sinon d'après la ponctuation).
+
 ## Organisation du code
 
 | Fichier | Rôle |
@@ -65,6 +94,8 @@ On travaille en **TDD** : test d'abord (rouge), code minimal (vert), puis refact
 | `js/parts.js` | assemblage avec les parties des coéquipiers |
 | `js/story-bible.js` | scènes de la bible autour de cette partie (prologue, actes I, II, III, VII, VIII, épilogue) |
 | `js/histoire.js` | histoire complète dans l'ordre du PDF (c'est ce que charge `main.js`) |
+| `js/script.js` | lit les dialogues écrits comme un script (répliques, choix) |
+| `js/staging.js` | mise en scène : poses, images des personnages et des décors |
 | `js/game-state.js` | variables des choix, archives, scène courante, sauvegarde |
 | `js/main.js` | branchement au DOM (couvert par les tests e2e) |
 
